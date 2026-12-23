@@ -1,0 +1,7 @@
+# The same line endings on Windows and on GitHub, so a file nobody edited never
+# shows up as changed.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.woff2 binary

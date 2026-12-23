@@ -1,0 +1,88 @@
+"use client";
+
+import Link from "next/link";
+import { BuddySays } from "@/components/buddy/BuddySays";
+import { useLine } from "@/components/buddy/useLine";
+import { Staircase } from "@/components/path/Staircase";
+import { ButtonLink } from "@/components/ui/Button";
+import { formatDayLong } from "@/lib/dates";
+import { learnerFrom } from "@/lib/memory";
+import { emptyRecord, statusOf, stepStates } from "@/lib/path";
+import { CURRENT_SKILL_ID, TITLES, UP_NEXT_SKILL_ID, findSkill } from "@/lib/sample/course";
+import { CHILD } from "@/lib/sample/family";
+import { useHome } from "@/lib/store";
+import { testLine, todayJob, todayMoment } from "@/lib/today";
+
+export default function Today() {
+  const { today, nextOf, prefs, records, stoppedOn } = useHome();
+  const { skill } = findSkill(CURRENT_SKILL_ID)!;
+  const next = nextOf(skill.id);
+  const job = todayJob({
+    today,
+    prefs,
+    records,
+    stoppedOn,
+    titles: TITLES,
+    current: { id: skill.id, title: skill.title },
+    upNext: { id: UP_NEXT_SKILL_ID, title: TITLES[UP_NEXT_SKILL_ID]! },
+  });
+  const jobSkill = findSkill(job.skill.id)!;
+  const checkOpen = job.kind === "check-open";
+  const learner = learnerFrom({ records, titles: TITLES, currentId: skill.id, today, prefs });
+  const line = useLine(todayMoment(job, next, learner.daysAway), `today:${today}:${job.kind}:${job.heading}`, { title: job.skill.title, done: skill.title, step: learner.step ?? "" });
+  const mastered = Object.entries(records).filter(([, r]) => statusOf(r, today) === "mastered");
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-8">
+      <div className="min-w-0">
+        <p className="font-semibold text-content-muted">{formatDayLong(today)}</p>
+        <h1 className="mt-1 font-display text-display-md font-semibold md:text-display-lg">Hello, {CHILD.firstName}</h1>
+
+        <BuddySays mood={next.kind === "mastered" || next.kind === "wait" ? "proud" : checkOpen ? "waiting" : "ready"} className="mt-6">
+          <p className="sm:text-lg">{line}</p>
+        </BuddySays>
+
+        <section aria-labelledby="job" className="on-ink mt-6 overflow-hidden rounded-4xl bg-brand-gradient text-white shadow-panel">
+          <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] sm:items-end sm:p-9">
+            <div className="flex flex-col items-start">
+              <p className="text-content-inverse-muted">
+                {job.skill.title}, Chapter {jobSkill.chapter.number}
+              </p>
+              <h2 id="job" className="mt-1.5 font-display text-display-md font-semibold sm:text-display-lg">
+                {job.heading}
+              </h2>
+              <p className="mt-2 max-w-sm leading-relaxed text-content-inverse-muted">{job.detail}</p>
+              <ButtonLink href={job.href} variant="accent" size="lg" className="mt-6 w-full sm:w-auto">
+                {job.action}
+              </ButtonLink>
+              {job.more ? (
+                <Link href={job.more.href} className="mt-3 inline-flex min-h-11 items-center font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                  {job.more.label}
+                </Link>
+              ) : null}
+            </div>
+            <Staircase states={stepStates(records[job.skill.id] ?? emptyRecord(), today)} onInk className="order-first max-w-44 justify-self-center sm:order-none sm:max-w-none" />
+          </div>
+        </section>
+        <p className="mt-3 text-sm text-content-muted">
+          {job.note}
+        </p>
+      </div>
+
+      <aside className="grid content-start gap-4 lg:pt-28">
+        <Link href="/plan" className="rounded-3xl border border-line bg-surface p-5 transition-colors hover:border-brand-300">
+          <h2 className="font-display text-lg font-semibold">This Week’s Plan</h2>
+          <p className="mt-1 text-sm leading-relaxed text-content-muted">
+            {testLine(prefs.testOn, today) ?? "What comes after today, and why."}
+          </p>
+        </Link>
+        {mastered.map(([id]) => (
+          <Link key={id} href={`/proof/${id}`} className="rounded-3xl border border-jade-200 bg-jade-50 p-5 transition-colors hover:border-jade-400">
+            <h2 className="font-display text-lg font-semibold">{findSkill(id)?.skill.title}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-jade-800">Mastered. See the proof.</p>
+          </Link>
+        ))}
+      </aside>
+    </div>
+  );
+}

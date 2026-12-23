@@ -1,0 +1,10 @@
+#!/bin/sh
+# Nothing goes straight to main. GitHub cannot enforce that on this plan, so
+# this does. ship.ps1 switches it on. The very first push is made before that.
+while read -r _local _sha remote _old; do
+  if [ "$remote" = "refs/heads/main" ]; then
+    echo "Refused: changes reach main only through scripts/ship.ps1." >&2
+    exit 1
+  fi
+done
+exit 0

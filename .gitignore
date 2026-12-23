@@ -1,0 +1,20 @@
+# Krama Home's own Python environment. Never uploaded, never shared.
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.next/
+out/
+.test-build/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.DS_Store
+*.pem
+*.key
+*_key.txt
+*secret_key*
+.vercel/
+_to_delete/

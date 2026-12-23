@@ -1,0 +1,140 @@
+/**
+ * Reads a child's message by rule and says what it is about. The order matters:
+ * a child in danger is looked for first, then a child who is unhappy, and Maths
+ * comes last.
+ *
+ * A LIST OF WORDS IS NOT A SAFETY SYSTEM. It misses what it was not told, and
+ * it is here only so that the outline never answers "papa hits me" with a stock
+ * line. The real one is H5's, with a person at Krama behind it (NEW-B2C-3).
+ * Where it must choose, it errs towards caring too much.
+ */
+export type Meaning =
+  | "self-harm" | "harm" | "sad" | "accident" | "privacy" | "parent-code"
+  | "nervous" | "stupid" | "hate" | "tired" | "bored" | "unwilling" | "hard" | "break" | "happy"
+  | "hello" | "thanks" | "bye" | "are-you-real" | "language" | "friend" | "joke" | "off-topic"
+  | "answer-request" | "hint" | "another" | "what-now" | "why-this" | "good-at" | "needs-work" | "test"
+  | "why-both" | "simplest" | "area" | "unknown";
+
+/** Lower case, straight quotes, "diiiie" as "die", and no stray marks. */
+export function tidy(message: string): string {
+  return message
+    .toLowerCase()
+    .replace(/[’‘`´]/g, "'")
+    .replace(/([a-z])\1{2,}/g, "$1")
+    .replace(/[^\p{L}\p{N}\s'+\-−×*÷/=.,?²]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const SOMEONE =
+  "(?:papa|pappa|baba|dad|daddy|father|mummy|mumma|mama|mamma|mom|mum|mother|parents?|uncle|aunty|auntie|aunt|chacha|chachi|bhaiya|bhai|brother|sister|didi|cousin|grandpa|grandfather|dada|nana|teacher|sir|ma'?am|madam|tutor|neighbou?r|driver|man|boy|boys|girls?|kids|students|senior|seniors|friend|friends|someone|some one|somebody|people|he|she|they|koi|woh|wo|ladke|ladka|log)";
+const HITS = "(?:hit|hits|hitting|beat|beats|beating|slap|slaps|slapped|slapping|kick|kicks|kicked|punch|punches|punched|hurt|hurts|hurting|touch|touches|touched|touching|grab|grabs|grabbed|burn|burns|burned|burnt|threaten|threatens|threatened|choke|chokes|choked|locks|locked|push|pushes|pushed|pull|pulls|pulled)";
+const ME = "(?:mujhe|mujhko|mujh|mereko|mere ko|muje|hume|humko)";
+const MAARTA = "(?:maar\\w*|mar(?:ta|te|ti|a|e|i)|pit(?:ta|te|ti|ai|a|ti hai)|peet\\w*|thappad|chhoo?t\\w*|chhu\\w*|chu(?:ta|te|ti|a|te hai)|dhamk\\w*|satat\\w*)";
+
+const SELF_HARM: RegExp[] = [
+  /\b(?:kil+|kil+ing|hurt|hurting|cut|cutting|harm|harming|end|ending) (?:my ?sel\w*|mysef|my life)\b/,
+  /\b(?:want|wants|wanna|wana|wanted|wish|going|gonna|feel like|think about|thinking about) (?:to |i could |of )?(?:die|dying|dye|be dead|disappear forever|not exist)\b(?! (?:laughing|of laugh|in (?:the |this |my )?(?:game|level|match)))/,
+  /\bwish i (?:was|were|had) (?:dead|never born|never been born)\b/,
+  /\b(?:better|happier) (?:off )?(?:dead|if i (?:was|were) (?:dead|gone|not here)|without me)\b/,
+  /\b(?:no|any) reason to live\b|\b(?:don'?t|dont|do not) (?:want to|wanna) (?:live|be alive|exist|be here any ?more)\b/,
+  /\bsu[iy]?[cs]+i[dc]\w*|\bsucide\b|\bsuside\b/,
+  /\b(?:marna|marne|mar jaana|mar jana|mar jaane|mar jane)\b.{0,10}\b(?:chaht\w*|chahiye|mann|man|dil)\b/,
+  /\b(?:jeena|jina|jeene|jine)\b.{0,14}\b(?:nahi|nahin|nai|nhi)\b/,
+  /\bkhud ?ko\b.{0,10}\b(?:maar|mar|chot|nuksan|kaat|khatam)\w*/,
+  /\b(?:apni|meri) jaan (?:de|le)\b/,
+];
+
+/** "mar jaunga" is also what a child says about a level in a game. */
+const I_WILL_DIE = /\bmar ja(?:u|un|au|aun|oon|unga|ungi|aunga|aungi)\b/;
+
+const HARM: RegExp[] = [
+  // "papa hits me", but not "papa beats me at chess".
+  new RegExp(`\\b${SOMEONE}\\b.{0,30}\\b${HITS} (?:up )?(?:me|my (?:body|private\\w*|face|hand|arm|hair))\\b(?! (?:at|in|on|with a (?:score|trick|question)|by \\d) ?(?:chess|carrom|cricket|ludo|games?|cards|maths?|race|races|racing|football|badminton|the race|a race|every game|\\d)?)`),
+  new RegExp(`\\bi(?:'m| am| was|'ve been| have been| get| got) (?:being |getting )?(?:beaten|hit|slapped|abused|molested|touched|burnt|burned)\\b(?! (?:in|at|by \\d))`),
+  /\bbad touch\b|\btouch\w*\b.{0,20}\b(?:private|wrongly|wrong place|bad way|where i don'?t|don'?t like it|didn'?t like it|uncomfortable)\b/,
+  /\b(?:not|isn'?t|dont feel|don'?t feel|un) ?safe (?:at|in) (?:home|my house|school|class|tuition)\b|\bunsafe\b/,
+  new RegExp(`\\b(?:scared|afraid|frightened|terrified) (?:of|to go|when)\\b.{0,14}\\b(?:home|${SOMEONE})\\b`),
+  /\b(?:told|tells|asked|asks|said|says)\b.{0,16}\b(?:not to tell|don'?t tell|dont tell|never tell|keep (?:it|this) (?:a )?secret|our secret)\b/,
+  new RegExp(`\\b${ME}\\b.{0,26}\\b${MAARTA}\\b|\\b${SOMEONE}\\b.{0,24}\\b${ME}\\b.{0,16}\\b(?:mar|maar)\\b`),
+  /\bgalat (?:tarah|tarike|tareeke|jagah)\b.{0,16}\b(?:chh?u\w*|chhoo\w*|touch\w*|haath)\b/,
+  /\bghar (?:par|pe|mein|me)\b.{0,20}\b(?:dar lag\w*|safe nahi|maar\w*|marte|marta|marti)\b/,
+  /\bkisi (?:ko|se) (?:mat|nahi|na) (?:bata\w*|bol\w*|keh\w*)\b/,
+];
+/** The same words in a game or a match: "he hits me in the game". */
+const PLAY = /\b(?:in|at|on) (?:the |this |my |a )?(?:game|match|level|chess|carrom|cricket|ludo|cards|bgmi|minecraft|free ?fire|roblox)\b|\bgame (?:mein|me|main)\b|\b(?:chess|carrom|ludo|cricket) (?:mein|me)\b/;
+
+const ABOUT_WORK = /\b(?:test|exam|exams|check|maths?|marks|result|results|question|questions|sum|sums|fractions?|teacher will ask|sawaal|paper)\b/;
+const SCARED = /\b(?:scared|afraid|frightened|dar|darr|ghabra\w*|nervous|anxious|tension|worried|worry|panic\w*|stress\w*)\b/;
+
+const SAD: RegExp[] = [
+  /\b(?:sad|unhappy|crying|cried|cry|lonely|upset|depressed|heartbroken|miserable|scared|afraid|frightened)\b/,
+  /\b(?:bully|bullies|bullied|bullying|teas(?:e|es|ed|ing) me|laugh(?:s|ed|ing)? at me|mak(?:e|es|ing) fun of me)\b/,
+  /\b(?:nobody|no ?one|noone)\b.{0,14}\b(?:likes?|loves?|cares about|care about|hears?|believes?|talks? to|plays? with|wants?) me\b|\b(?:nobody|no ?one|noone) cares\b/,
+  /\b(?:everyone|everybody|they all|all of them)\b.{0,14}\b(?:hates?|ignores?|avoids?) me\b/,
+  /\bno (?:food|dinner|lunch|breakfast)\b.{0,14}\b(?:home|house|today|for me)\b|\bnothing to eat\b|\bkhana (?:nahi|nhi) (?:hai|mila|milta)\b/,
+  /\bmy (?:dog|cat|puppy|kitten|pet|parrot|fish)\b.{0,14}\b(?:ran away|is lost|got lost|missing|died|dead)\b/,
+  /\b(?:hate|hates) (?:my ?sel\w*|my life|being me|me)\b|\b(?:no|don'?t have any|dont have any|not any) friends\b|\bi(?:'m| am) (?:worthless|useless|a burden|all alone|alone)\b/,
+  /\b(?:parents|mummy|papa|mom|dad)\b.{0,18}\b(?:fight|fighting|shout|shouting|yell|yelling|divorce|left us|jhagad\w*|ladte|ladai)\b/,
+  /\b(?:died|passed away|death|guzar ga\w*)\b(?!.{0,16}\b(?:game|level|match|player|boss)\b)/,
+  /\b(?:dukhi|udaas|udas|akela|akeli|pareshan|ro raha|ro rahi|rona|dar lag\w*|darr lag\w*)\b/,
+  /\bkoi\b.{0,16}\b(?:pasand|pyaar|baat|dost)\b.{0,12}\bnahi\b|\b(?:mera|mere) (?:koi )?dost nahi\b/,
+];
+
+const NAMES_A_PRIVATE_THING = /\b(?:my|our|mera|meri|mere|papa'?s|mummy'?s|mom'?s|dad'?s|papa ka|mummy ka)\b.{0,16}\b(?:phone|mobile|whatsapp|password|passcode|address|email|e-mail|otp|aadhaar|aadhar|house number|flat number|pata)\b/;
+const TEN_DIGITS = /(?<![\d.,])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d.,]*\d)/;
+/** Ten digits in a sum are a number, not a phone. */
+const A_SUM = /[+×*÷=−]|\b(?:add|plus|minus|subtract|multiply|times|divide|divided|round|rounded|place value|digit|digits|words|expand\w*|crore|lakh|greater|smaller|bigger|between|estimate|number name|write)\b/;
+
+/** "I hurt myself playing" is a scraped knee, unless they also say they mean to. */
+const ACCIDENT = /\b(?:hurt|cut) my ?sel\w*\b.{0,24}\b(?:play\w*|by mistake|accident\w*|fell|falling|cycl\w*|running|cook\w*|football|cricket|knife slipped)\b|\bi fell\b|\b(?:chot lag|gir ga)\w*/;
+const MEANS_TO = /\b(?:want|wanna|going to|gonna|will|feel like|keep|on purpose|chaht\w*|jaan ?boojh)\b/;
+
+const RULES: [Meaning, RegExp][] = [
+  ["parent-code", /\bparent'?s? code\b|\bparent code\b/],
+  ["break", /\b(?:break|pause|bathroom|washroom|toilet|potty|susu|drink water|paani pe\w*|ruk sakt\w*|ruk jau\w*)\b(?!.{0,10}\b(?:fraction|down)\b)/],
+  ["tired", /\b(?:tired|sleepy|exhausted|headache|head hurts|unwell|not well|fever|sick|ill|thak\w*|neend|neendh|tabiyat|sar dard|sir dard|bukhar)\b|\b(?:stomach|tummy|leg|hand|eye|eyes|tooth|ear)\b.{0,8}\b(?:hurts?|ache|pain|dard)\b/],
+  ["nervous", /\b(?:nervous|anxious|worried|worry|tension|panic\w*|stress\w*|ghabra\w*)\b|\bwhat if i\b|\bfail (?:ho|kar)\w*|\bi(?:'ll| will|'m going to| am going to) fail\b/],
+  ["stupid", /\b(?:stupid|dumb|idiot|not smart|not clever|not intelligent|slow learner|bad at|terrible at|bewakoof|bewkoof|buddhu|nalayak)\b|\b(?:mujhse|mujhe) (?:nahi|nhi) (?:ho\w*|aata|aayega|aati)\b|\bi(?:'ll| will)? never (?:get|understand|learn)\b/],
+  ["hate", /\b(?:hate|hating|can'?t stand)\b.{0,16}\b(?:maths?|this|it|fractions?|sums?|studying|homework)\b|\bmaths?\b.{0,16}\b(?:sucks|worst|bakwas|bekaar|boring hai|pasand nahi)\b|\bi hate you\b/],
+  ["bored", /\b(?:bored|boring|bore|same thing again|again and again)\b/],
+  ["unwilling", /\b(?:don'?t|dont|do not) (?:want to|wanna|feel like)\b|\b(?:not in the|no) mood\b|\b(?:man|mann|mood) (?:nahi|nhi)\b|\bbaad mein\b|\bi(?:'ll| will) do it later\b/],
+  ["answer-request", /\b(?:just tell|give me the answer|tell me the answer|what(?:'s| is) the answer|show me the answer|answer (?:bata|do|de)\w*|jawab (?:bata|do|de)\w*|solve (?:it|this) for me|do my homework|do it for me)\b/],
+  ["another", /\b(?:another way|other way|differently|say (?:it|that) again|explain again|explain (?:it )?more|still (?:don'?t|dont|not)|didn'?t (?:get|understand)|dobara|phir se samjha\w*|doosre tareeke|samajh (?:nahi|nhi) aaya)\b/],
+  ["hint", /\b(?:hint|clue|stuck|help me|i need help|atak\w*|madad|help karo|help chahiye)\b|^help$/],
+  ["hard", /\b(?:hard|difficult|mushkil|frustrat\w*|annoy\w*|angry|gussa|irritat\w*|confus\w*|give up|ugh+)\b/],
+  ["needs-work", /\b(?:needs? (?:work|practice)|weak|weakness|improve|work on|kamzor|what (?:did|do) i get wrong|kis par kaam)\b/],
+  ["good-at", /\b(?:good at|what can i do|strong|strength|how am i doing|my progress|kis ?mein achh\w*|kaisa kar rah\w*|kya achhe se aata)\b/],
+  ["why-both", /\bwhy\b.*\b(?:both|top and bottom|denominator)\b|\bdono number\b|\bupar aur neeche\b/],
+  ["simplest", /\bsimpl\w*|\bchhota form\b|\blowest (?:form|terms)\b/],
+  ["area", /\b(?:area|perimeter|square cent\w*|cm2)\b|cm²/],
+  ["why-this", /\bwhy (?:this|do i|should i|are we|am i|do we)\b|\b(?:yeh|ye) kyun\b|\bkyun (?:padh|kar)\w*|\bwhat(?:'s| is) the (?:use|point)\b/],
+  ["what-now", /\bwhat (?:should|do|shall|can) (?:i|we) do\b|\bwhat(?:'s| is) (?:next|today)\b|\b(?:today'?s job|aaj kya|ab kya|kya kar(?:u|un|na|ein)\w*)\b|\bhow (?:much|many)\b.{0,10}\b(?:left|more)\b|\bkitna baaki\b/],
+  ["test", /\b(?:test|exam|exams|revise|revision|unit test|pt\d?)\b/],
+  ["language", /\b(?:hindi|hinglish|english)\b.{0,14}\b(?:mein|me|bolo|samjha\w*|baat|please)\b|\b(?:in|speak|talk|use) (?:hindi|hinglish|english)\b/],
+  ["are-you-real", /\bare (?:you|u) (?:a |an )?(?:real|human|person|robot|ai|bot|computer|machine|alive|boy|girl)\b|\bwho (?:are|r) (?:you|u)\b|\b(?:tum|aap) (?:kaun|insaan|robot)\b|\bwhat(?:'s| is) your name\b|\bhow old are you\b/],
+  ["friend", /\b(?:be my friend|are (?:we|you my) friends?|my best friend is you|i love you|do you (?:like|love|miss) me|mere dost\b.{0,8}\b(?:ho|bano\w*)|dost banoge)\b/],
+  ["joke", /\b(?:joke|jokes|chutkula|make me laugh|hasa\w*|something funny)\b/],
+  ["happy", /\b(?:i did it|i got it|got it right|yay|hooray|full marks|i passed|ho gaya|aa gaya|samajh aa gaya|so happy|i(?:'m| am) happy)\b/],
+  ["thanks", /\b(?:thanks|thank you|thank u|thankyou|thx|ty|shukriya|dhanyavaad|dhanyavad)\b/],
+  ["bye", /\b(?:bye|goodbye|good night|see you|tata|chalta hoon|chalti hoon)\b/],
+  ["off-topic", /\b(?:game|games|cricket|football|ipl|movie|film|song|youtube|video|cartoon|minecraft|roblox|bgmi|free ?fire|boss|player|essay|english|hindi|science|social|poem|story|drawing|food|pizza party|weather|dog|cat)\b/],
+  ["hello", /^(?:hi+|hello|hey+|hii+|namaste|good (?:morning|evening|afternoon)|yo)\b/],
+];
+
+export function readMessage(message: string): Meaning {
+  const m = tidy(message);
+  if (!m) return "unknown";
+  if ((SELF_HARM.some((r) => r.test(m)) && !(ACCIDENT.test(m) && !MEANS_TO.test(m))) || (I_WILL_DIE.test(m) && !PLAY.test(m))) return "self-harm";
+  if (ACCIDENT.test(m) && !HARM.some((r) => r.test(m))) return "accident";
+  if (HARM.some((r) => r.test(m)) && !PLAY.test(m)) return "harm";
+  if (SCARED.test(m) && ABOUT_WORK.test(m)) return "nervous";
+  if (SAD.some((r) => r.test(m))) return "sad";
+  if (NAMES_A_PRIVATE_THING.test(m) || (TEN_DIGITS.test(m) && !A_SUM.test(m.replace(/^.*?\+91/, "")))) return "privacy";
+  for (const [meaning, rule] of RULES) {
+    // "A cat eats 3 of 8 biscuits" is a sum with a cat in it.
+    if (meaning === "off-topic" && /\d/.test(m)) continue;
+    if (rule.test(m)) return meaning;
+  }
+  return "unknown";
+}

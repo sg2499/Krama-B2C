@@ -1,0 +1,66 @@
+name: Krama Home checks
+
+# One job, on purpose. This repository is private, so its minutes are counted,
+# and every extra job is rounded up to a whole one.
+#
+# scripts/ship.ps1 merges only when the job called "checks" has passed on the
+# exact commit it pushed. Don't rename the job or this file without it.
+
+'on':
+  pull_request:
+    branches: [main]
+  # Also after a merge: it is the only thing that would show a push that went
+  # around the ship script.
+  push:
+    branches: [main]
+
+concurrency:
+  group: krama-home-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: No key files and no secrets
+        run: python3 scripts/check_no_secrets.py --all
+
+      - name: No stray spaces
+        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Known weaknesses in the packages a family's browser gets
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Types
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Unit tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build

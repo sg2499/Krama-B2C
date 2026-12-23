@@ -1,0 +1,93 @@
+# Krama Home
+
+Maths practice at home, for families. A product of Zetta Metrics.
+
+**This is a separate product from the school version of Krama.** It has its own
+code, address, servers, database and sign-ins. Never copy a database address,
+key or password from one to the other, and never import code across.
+
+## What is here now: H1, the outline, part (a)
+
+The child's screens, working on sample data: the first meeting with the Buddy,
+Today, the seven steps of a skill, the Buddy, the weekly plan, progress, the
+Recovery Session, the Proof Page, the Sunday Page and the account.
+
+- **No server, no accounts, no AI.** Everything is kept in the browser that
+  opens it. The Buddy's replies are written in advance and chosen by rules.
+- **The Buddy is on every screen,** checks included. While a check is open it
+  answers a worry and never a sum. `BUDDY_BESIDE_CHECKS` in
+  `frontend/lib/buddy.ts` takes it off the check screens.
+- **The word list in `listening.ts` is not a safety system.** The real one, with
+  a person at Krama behind it, comes with H5.
+- **All questions and replies are drafts.** Nothing here may be shown to a real
+  child before the academic sign-off.
+- Search engines are told not to list it (`next.config.mjs`, `app/layout.tsx`).
+
+## Its own environment
+
+Krama Home shares no environment with the school version.
+
+- **Python:** `.venv`, inside this folder. The server work from H2 on installs
+  here and nowhere else. The prompt shows `(krama-home)` when it is on.
+- **Node packages:** `frontend/node_modules`, inside this folder.
+
+Never activate the school's `school_enrichment` environment here. Make this one
+once, from this folder, in PowerShell:
+
+```
+python -m venv .venv --prompt krama-home
+.\.venv\Scripts\Activate.ps1
+```
+
+## Run it
+
+Needs Node 24.
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. **Sample Controls**, at the top of every page, skips
+ahead seven days, so the second check can be walked in one sitting.
+
+## How a change goes live
+
+There is one way, for every change, from this folder:
+
+```
+.\scripts\ship.ps1 -Branch "a-short-name" -Message "What changed" -AutoMerge
+```
+
+On GitHub this folder is the private repository `sg2499/Krama-B2C`.
+
+It puts the change on a branch, looks for key files and secrets, pushes, opens a
+pull request, waits for the checks, and merges only if they pass on that exact
+commit. Vercel then builds `main` and the site changes. If it stops, it says
+"Nothing was merged" and why. Fix that and run the same command again.
+
+- **Nothing goes straight to `main`.** GitHub enforces that only on a paid plan
+  for a private repository. Here the script is the gate, and `.githooks/pre-push`
+  (switched on by the first ship) stops an accident. Neither is a lock.
+- **The checks** are in `.github/workflows/ci.yml`: secrets, stray spaces, known
+  weaknesses in the packages, types, lint, unit tests and the build.
+- **`vercel deploy` from the PC is only the fallback,** for when Vercel does not
+  pick up a merge. It puts up whatever is in the folder, in GitHub or not.
+- **Git starts in this folder, never in the one above it.** That one holds key
+  files. The script checks this every time.
+
+## Where things are
+
+| Folder | What |
+|---|---|
+| `frontend/lib/path.ts` | The rules of the path: order, the two checks, the 7-day wait, when help is closed |
+| `frontend/lib/week.ts` | The weekly plan and the Sunday Page, worked out by rule |
+| `frontend/lib/store.tsx` | What the outline remembers. Server calls replace this from H3 |
+| `frontend/lib/sample/` | Sample family, course and questions. All of it goes in H8 |
+| `frontend/lib/sampleMarking.ts` | Marks the sample questions only. The real marking rules come in H2 |
+| `frontend/lib/today.ts` | The one job on Today, by the same rules as the plan |
+| `frontend/lib/lines.ts` | What the Buddy says first, moment by moment, in both languages, never the same twice running |
+| `frontend/lib/listening.ts` | What a child's message is about. Danger is looked for first, Maths last |
+| `frontend/lib/buddy.ts` | The Buddy's replies, and the lock that closes Maths during a check. The real Buddy comes in H5 behind the same function |
+| `frontend/lib/memory.ts` | What the Buddy knows, worked out from the child's own answers |
