@@ -38,7 +38,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   // whenever the action is the only one on offer; `secondary` when it is the
   // one to do next; `ghost` only beside a committed button.
   //
-  // Added 2 Oct 2026 (Shailesh, from a screenshot of the assignment view:
+  // Added 2 Oct 2026 (from a screenshot of the assignment view:
   // "the buttons... appear like floating text giving away a very casual and
   // lanky feel"). Those row actions were `ghost`, which has no fill, border
   // or shadow until hover -- correct for a Cancel next to a Save, where the

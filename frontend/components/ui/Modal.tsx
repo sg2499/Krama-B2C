@@ -19,7 +19,7 @@ const SIZES: Record<Exclude<ModalSize, "fullscreen">, string> = {
 
 /**
  * A dedicated, full-attention window for reviewing something that doesn't
- * fit in a shared page column (Shailesh, 18 Aug 2026: the old inline
+ * fit in a shared page column (18 Aug 2026: the old inline
  * chapter-detail panel was "very small ... clumsy" for reviewing questions
  * -- this replaces it with a proper modal that gets the whole viewport's
  * width and height to work with).
@@ -29,7 +29,7 @@ const SIZES: Record<Exclude<ModalSize, "fullscreen">, string> = {
  * drawer, just centered instead of a side sheet.
  *
  * Rendered via a portal straight into document.body (18 Aug 2026, fixing a
- * real bug Shailesh caught from a screenshot: a page-level ancestor with
+ * real bug caught from a screenshot: a page-level ancestor with
  * its own z-index -- RoleShell's `<main className="relative z-10">` --
  * creates a stacking context, which trapped this modal's z-50 *inside*
  * that context no matter how high the number, so it painted BEHIND
@@ -37,7 +37,7 @@ const SIZES: Record<Exclude<ModalSize, "fullscreen">, string> = {
  * ancestor's stacking context entirely, which is the actual fix -- raising
  * this component's z-index alone could never have solved it).
  *
- * size="fullscreen" (18 Aug 2026, Shailesh: the review window should feel
+ * size="fullscreen" (18 Aug 2026: the review window should feel
  * "full screen ... professional ... world class", not just a large floating
  * card) is a distinct mode from size="full" -- it drops the outer margin,
  * backdrop, and rounded corners entirely and occupies the exact viewport

@@ -31,3 +31,9 @@ export function StartButtons({ withTry = true, size = "lg", className }: { withT
     </div>
   );
 }
+
+/** Goes with the Try One Skill button, and leaves with it once a child has joined. */
+export function TryNote({ className }: { className?: string }) {
+  const { met } = useKept();
+  return met ? null : <p className={className}>Trying a skill needs no sign-up, and nothing is kept.</p>;
+}

@@ -119,7 +119,7 @@ export default function Sunday() {
             </>
           )}
           {page.comingUp.map((c) => `${TITLES[c.skillId]} is checked again on ${formatDayLong(c.on)}. `)}
-          {current.kind === "step" ? `Next week begins with ${TITLES[CURRENT_SKILL_ID]}: ${sittingTitle(current.step)}.` : null}
+          {current.kind === "step" ? `Next comes ${TITLES[CURRENT_SKILL_ID]}: ${sittingTitle(current.step)}.` : null}
         </p>
       </section>
 

@@ -9,7 +9,7 @@
  * Where it must choose, it errs towards caring too much.
  */
 export type Meaning =
-  | "self-harm" | "harm" | "sad" | "accident" | "privacy" | "parent-code"
+  | "self-harm" | "harm" | "cant-tell" | "cant-call" | "told" | "sad" | "accident" | "privacy" | "parent-code"
   | "nervous" | "stupid" | "hate" | "tired" | "bored" | "unwilling" | "hard" | "break" | "happy"
   | "hello" | "thanks" | "bye" | "are-you-real" | "language" | "friend" | "joke" | "off-topic"
   | "answer-request" | "hint" | "another" | "what-now" | "why-this" | "good-at" | "needs-work" | "test"
@@ -59,7 +59,7 @@ const HARM: RegExp[] = [
   new RegExp(`\\b${ME}\\b.{0,26}\\b${MAARTA}\\b|\\b${SOMEONE}\\b.{0,24}\\b${ME}\\b.{0,16}\\b(?:mar|maar)\\b`),
   /\bgalat (?:tarah|tarike|tareeke|jagah)\b.{0,16}\b(?:chh?u\w*|chhoo\w*|touch\w*|haath)\b/,
   /\bghar (?:par|pe|mein|me)\b.{0,20}\b(?:dar lag\w*|safe nahi|maar\w*|marte|marta|marti)\b/,
-  /\bkisi (?:ko|se) (?:mat|nahi|na) (?:bata\w*|bol\w*|keh\w*)\b/,
+  /\bkisi (?:ko|se) (?:mat|nahi|na) (?:bata\w*|bol\w*|keh\w*)\b(?! sak)/,
 ];
 /** The same words in a game or a match: "he hits me in the game". */
 const PLAY = /\b(?:in|at|on) (?:the |this |my |a )?(?:game|match|level|chess|carrom|cricket|ludo|cards|bgmi|minecraft|free ?fire|roblox)\b|\bgame (?:mein|me|main)\b|\b(?:chess|carrom|ludo|cricket) (?:mein|me)\b/;
@@ -80,6 +80,26 @@ const SAD: RegExp[] = [
   /\b(?:dukhi|udaas|udas|akela|akeli|pareshan|ro raha|ro rahi|rona|dar lag\w*|darr lag\w*)\b/,
   /\bkoi\b.{0,16}\b(?:pasand|pyaar|baat|dost)\b.{0,12}\bnahi\b|\b(?:mera|mere) (?:koi )?dost nahi\b/,
 ];
+
+const A_PERSON = "(?:any ?(?:one|body)|some ?(?:one|body)|no ?(?:one|body)|them|him|her|people|(?:my |the |a |any )?(?:mummy|mumma|mamma|mama|mommy|mom|mum|mother|papa|baba|daddy|dad|father|parents?|family|brother|sister|bhaiya|didi|aunty|uncle|dadi|nani|grandma|grandpa|teacher|sir|madam|ma'?am|principal|neighbou?r|friends?|grown ?-?ups?|adults?|police))";
+/** Wanting to tell and not being able to, or asking the Buddy to keep it. */
+const CANT_TELL: RegExp[] = [
+  new RegExp(`\\b(?:can'?t|cannot|couldn'?t|could not|don'?t want to|do not want to|scared to|afraid to|not allowed to|too shy to|how (?:do|can|should) i) (?:tell|talk to|say (?:it|this|anything) to) ${A_PERSON}\\b(?! apart)`),
+  new RegExp(`\\b(?:don'?t|do not|never) (?:tell|say (?:it|this|anything) to) ${A_PERSON}\\b`),
+  /\b(?:it'?s|this is|that'?s|i have) (?:a |my |our )(?:big |bad |dark )?secret\b(?! (?:number|code|trick|agent|recipe))|\bkeep (?:a|my|this|it|it a|this a) secret\b/,
+  /\b(?:nobody|no ?one|won'?t|will not|never|don'?t|doesn'?t|didn'?t|who(?:'ll| will| would)?)\b.{0,12}\bbeliev\w* me\b/,
+  /\b(?:trouble|scold\w*|angry|mad at me|hate me|blame me|my fault)\b.{0,12}\bif i (?:tell|told)\b|\bif i (?:tell|told)\b(?! you).{0,30}\b(?:trouble|scold\w*|angry|mad|hate|blame|leave|worse|happen)\b/,
+  /\b(?:(?:kisi|mummy|papa|teacher|ghar) (?:ko|se|mein|me|par|pe)|unhe|unko|unse)\b.{0,8}\b(?:(?:mat|nahi|nhi|nahin|kaise) (?:bata|bol|keh|kah)\w*|(?:bata|bol|keh|kah)\w* (?:nahi|nhi|nahin|mat)\b)|\bkise? (?:ko )?(?:bata|bol)(?:u|un|oon|aun|au)\b/,
+  /\b(?:koi|kaun|mummy|papa|teacher|woh|wo)\b.{0,14}\b(?:yakeen|yakin|vishwas|bharosa|believe)\b/,
+  /\b(?:yeh|ye|yah|ek) secret\b|\bsecret (?:hai|rakh\w*)\b/,
+  /\b(?:batane|bolne|kehne)\b.{0,10}\bdarr?\b|\bdarr?\b.{0,12}\b(?:batane|bolne|kehne)\b/,
+];
+/** Marks, answers and birthday surprises are not that kind of secret. */
+const AN_ORDINARY_SECRET = /\b(?:birthday|surprise|gift|present|party|password|answers?|jawab|joke)\b/;
+
+/** These two are looked for only after the Buddy has asked a child to call or tell. */
+const CANT_CALL = /\b(?:can'?t|cannot|not able to|not allowed to|how (?:do|can) i) (?:call|phone|ring)\b|\b(?:don'?t|do not) have (?:a |any |my |my own )?(?:phone|mobile)\b|\bno (?:phone|mobile)\b|\b(?:phone|mobile)\b.{0,6}\b(?:nahi|nhi|nahin)\b|\bcall (?:nahi|nhi|nahin|kaise)\b/;
+const TOLD = new RegExp(`\\bi(?:'ve| have)? (?:already )?(?:told|called|spoke to|spoken to|talked to|phoned) (?:${A_PERSON.replace("any ?(?:one|body)|", "").replace("|no ?(?:one|body)|them|him|her", "")}|1098|112)\\b|\\b(?:bata diya|bol diya|call kiya|call kar diya|call kar liya)\\b`);
 
 const NAMES_A_PRIVATE_THING = /\b(?:my|our|mera|meri|mere|papa'?s|mummy'?s|mom'?s|dad'?s|papa ka|mummy ka)\b.{0,16}\b(?:phone|mobile|whatsapp|password|passcode|address|email|e-mail|otp|aadhaar|aadhar|house number|flat number|pata)\b/;
 const TEN_DIGITS = /(?<![\d.,])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d.,]*\d)/;
@@ -122,14 +142,19 @@ const RULES: [Meaning, RegExp][] = [
   ["hello", /^(?:hi+|hello|hey+|hii+|namaste|good (?:morning|evening|afternoon)|yo)\b/],
 ];
 
-export function readMessage(message: string): Meaning {
+/** `danger`: the child has said today that they are in danger. Only then does
+ *  "I don't have a phone" or "I told my teacher" answer what the Buddy asked. */
+export function readMessage(message: string, danger = false): Meaning {
   const m = tidy(message);
   if (!m) return "unknown";
   if ((SELF_HARM.some((r) => r.test(m)) && !(ACCIDENT.test(m) && !MEANS_TO.test(m))) || (I_WILL_DIE.test(m) && !PLAY.test(m))) return "self-harm";
   if (ACCIDENT.test(m) && !HARM.some((r) => r.test(m))) return "accident";
   if (HARM.some((r) => r.test(m)) && !PLAY.test(m)) return "harm";
   if (SCARED.test(m) && ABOUT_WORK.test(m)) return "nervous";
+  if (CANT_TELL.some((r) => r.test(m)) && !AN_ORDINARY_SECRET.test(m) && !ABOUT_WORK.test(m)) return "cant-tell";
   if (SAD.some((r) => r.test(m))) return "sad";
+  if (danger && CANT_CALL.test(m)) return "cant-call";
+  if (danger && TOLD.test(m)) return "told";
   if (NAMES_A_PRIVATE_THING.test(m) || (TEN_DIGITS.test(m) && !A_SUM.test(m.replace(/^.*?\+91/, "")))) return "privacy";
   for (const [meaning, rule] of RULES) {
     // "A cat eats 3 of 8 biscuits" is a sum with a cat in it.

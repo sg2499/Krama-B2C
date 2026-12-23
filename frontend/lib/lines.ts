@@ -5,7 +5,7 @@ import type { Language } from "./types";
  * at least three wordings in each language, and chooseLine never gives the one
  * heard last, so a child who comes every day does not hear the same Buddy.
  *
- * All of these are drafts for Ashalatha. None of them teaches a new idea, and
+ * All of these are drafts for the academic reviewer. None of them teaches a new idea, and
  * none states a figure that is not handed to it from the child's own record.
  * The first-person Hinglish avoids "karta" and "karti": the Buddy is neither.
  */
@@ -328,11 +328,13 @@ export type Moment = keyof typeof LINES;
 export type LineFacts = Record<string, string | number>;
 
 /** The wording not heard yet, or the one heard longest ago. `recent` runs from
- *  oldest to newest. The same rule serves the Buddy's replies. */
-export function chooseFrom(name: string, count: number, recent: readonly string[]): string {
+ *  oldest to newest. The same rule serves the Buddy's replies. Wordings in
+ *  `without` are left out; at least one must remain. */
+export function chooseFrom(name: string, count: number, recent: readonly string[], without: readonly number[] = []): string {
   let best = `${name}.0`;
   let oldest = Infinity;
   for (let i = 0; i < count; i += 1) {
+    if (without.includes(i)) continue;
     const id = `${name}.${i}`;
     const heard = recent.lastIndexOf(id);
     if (heard === -1) return id;
@@ -344,8 +346,17 @@ export function chooseFrom(name: string, count: number, recent: readonly string[
   return best;
 }
 
-export function chooseLine(moment: Moment, recent: readonly string[]): string {
-  return chooseFrom(moment, LINES[moment].length, recent);
+/** Whether a line points the child to their home. After a child has said they
+ *  are in danger, home may be where it is. */
+export function namesHome(id: string): boolean {
+  const at = id.lastIndexOf(".");
+  const line = LINES[id.slice(0, at) as Moment]?.[Number(id.slice(at + 1))];
+  return /\bhome\b|\bghar\b/i.test(`${line?.en} ${line?.hi}`);
+}
+
+export function chooseLine(moment: Moment, recent: readonly string[], dangerToday = false): string {
+  const without = dangerToday ? LINES[moment].map((_, i) => i).filter((i) => namesHome(`${moment}.${i}`)) : [];
+  return chooseFrom(moment, LINES[moment].length, recent, without);
 }
 
 /** Puts the facts into a wording. A missing fact is a mistake in the code, and
