@@ -4,8 +4,8 @@
     Krama Home: ship a change. Branch, secret scan, commit, push, pull request, wait for the checks, merge.
 
 .DESCRIPTION
-    GitHub cannot refuse a bad merge here: its merge rules need a paid plan on a private
-    repository. So this script is the gate. It merges only when the checks have passed on
+    GitHub's own rule against a bad merge is not switched on here, so this script is the
+    gate. It merges only when the checks have passed on
     exactly the commit it pushed, and it stops with "Nothing was merged" in every other case.
 
     This repository only. The school version has its own script and they share nothing.
@@ -167,6 +167,10 @@ if (-not $run) { throw "GitHub never started the checks. Nothing was merged. Loo
 if ($run.status -ne "completed") { throw "The checks have not finished after 30 minutes. Nothing was merged. Run this same command again to carry on waiting." }
 $jobs = Get-Api "repos/$Repo/actions/runs/$($run.id)/jobs?per_page=30"
 $job = if ($jobs) { $jobs.jobs | Where-Object { $_.name -eq $CheckJob } | Select-Object -First 1 } else { $null }
+if ($job -and $job.conclusion -eq "failure" -and -not $job.runner_id -and @($job.steps).Count -eq 0) {
+    # No machine and no steps: GitHub refused to start the job. Usually that is billing.
+    throw "GitHub did not start the checks, so this says nothing about your change. Nothing was merged. Open $($run.html_url) and read the reason at the bottom of that page. Once it is settled, press Re-run jobs there, then run this same command again."
+}
 if ($run.conclusion -ne "success" -or -not $job -or $job.conclusion -ne "success") {
     throw "The checks did not pass. Nothing was merged, and the live site has not changed. See $($run.html_url)"
 }

@@ -43,7 +43,8 @@ describe("a child in danger is heard", () => {
     }
   });
   test("after that, a short or unclear message is not answered with sums", () => {
-    for (const next of ["ok", "yes", "hmm", "what should i do", "hi", "what is next", "tell me a joke"]) assert.equal(reply(next, { afterDanger: true }).key, "still-here", next);
+    for (const next of ["ok", "yes", "hmm", "hi", "tell me a joke"]) assert.equal(reply(next, { afterDanger: true }).key, "still-here", next);
+    for (const next of ["what should i do", "what is next"]) assert.equal(reply(next, { afterDanger: true }).key, "first-a-person", next);
     assert.equal(reply("he hit me again", { afterDanger: true }).key, "harm");
   });
 });

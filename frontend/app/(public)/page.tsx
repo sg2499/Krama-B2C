@@ -4,7 +4,7 @@ import { BuddySays } from "@/components/buddy/BuddySays";
 import { Maths } from "@/components/path/Maths";
 import { Staircase } from "@/components/path/Staircase";
 import { SampleProof } from "@/components/public/SampleProof";
-import { StartButtons } from "@/components/public/StartButtons";
+import { StartButtons, TryNote } from "@/components/public/StartButtons";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { STEPS, type StepState } from "@/lib/path";
 import { DINNER_QUESTION, buddyExample } from "@/lib/public";
@@ -34,7 +34,7 @@ export default function Home() {
             Krama Home is Maths practice for Class 5, a little on the days you choose. When a skill is learnt, you see the answers your child gave with all help closed, and again a week later.
           </p>
           <StartButtons className="mt-7" />
-          <p className="mt-4 text-content-inverse-muted">Trying a skill needs no sign-up, and nothing is kept.</p>
+          <TryNote className="mt-4 text-content-inverse-muted" />
           <div className="mt-10 sm:mt-14">
             <SampleProof />
           </div>

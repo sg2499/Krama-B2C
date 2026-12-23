@@ -75,7 +75,7 @@ export function planWeek(input: {
     if (due)
       return { day, skillId: due, title: `${titles[due] ?? "This Skill"}: Check Again`, why: "Two new questions, about a week after the first check.", kind: "check" };
     if (offset === 0 && (stopped || finishedToday(records[current.id] ?? emptyRecord(), today)))
-      return { day, skillId: null, title: "Done for Today", why: stopped ? "You stopped here. The rest is waiting for you." : "You finished today’s job.", kind: "rest" };
+      return { day, skillId: null, title: "Done for Today", why: stopped ? "You stopped here. The rest is waiting for you." : "You finished today’s part.", kind: "rest" };
     if (!prefs.days.includes(weekdayIndex(day))) return { day, skillId: null, title: "Rest Day", why: "You chose this day off.", kind: "rest" };
     const work = queue.shift();
     return work ? { day, ...work } : { day, skillId: null, title: "Rest Day", why: "Your plan for this chapter is done.", kind: "rest" };

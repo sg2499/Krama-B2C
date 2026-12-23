@@ -1,6 +1,6 @@
 import { chooseFrom, fill } from "./lines";
 import { listOf, type Learner } from "./memory";
-import { readMessage, type Meaning } from "./listening";
+import { readMessage, tidy, type Meaning } from "./listening";
 import type { Language } from "./types";
 
 /**
@@ -8,8 +8,8 @@ import type { Language } from "./types";
  * rule (lib/listening.ts) and answered with words written in advance. H5 puts
  * the real Buddy behind the same function and keeps every rule in it.
  *
- * All wording is a draft. Ashalatha has not checked it, and the replies to a
- * child in danger also wait for Shailesh and the lawyer (NEW-B2C-3).
+ * All wording is a draft. The academic reviewer has not checked it, and the replies to a
+ * child in danger also wait for the owner and the lawyer (NEW-B2C-3).
  */
 export type Tone = "danger" | "care" | "privacy" | "feeling" | "about" | "steer" | "maths";
 export type BuddyReply = { id: string; key: string; tone: Tone; text: string };
@@ -25,7 +25,9 @@ export const ALLOWED_IN_CHECK: readonly Tone[] = ["danger", "care", "privacy", "
 /** The numbers a child may need right now, kept as buttons in one place however
  *  long the reply is. They come from what the Buddy said in its last few
  *  replies, never from what the child typed. 112 comes with a child in danger. */
-export function helplines(chat: readonly { from: "child" | "buddy"; text: string; tone?: Tone }[]): ("1098" | "112")[] {
+export function helplines(chat: readonly { from: "child" | "buddy"; text: string; tone?: Tone }[], dangerToday = false): ("1098" | "112")[] {
+  // On a day a child has said they are in danger, both stay until the day ends.
+  if (dangerToday) return ["1098", "112"];
   const recent = chat.slice(-HELPLINE_LINES).filter((line) => line.from === "buddy");
   if (!recent.some((line) => line.text.includes("1098"))) return [];
   return recent.some((line) => line.tone === "danger") ? ["1098", "112"] : ["1098"];
@@ -43,7 +45,7 @@ type Entry = { tone: Tone } & Words & {
     inCheck?: Words;
   };
 
-const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "hint-none" | "hint-again"]: Entry } = {
+const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "first-a-person" | "low-after" | "hurt-after" | "hint-none" | "hint-again"]: Entry } = {
   // ---------------------------------------------------------------- safety
   "self-harm": {
     tone: "danger",
@@ -73,8 +75,41 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   "still-here": {
     tone: "care",
-    en: ["I’m still here. Have you told a grown-up you feel safe with, or called 1098? That comes before any Maths.", "Maths can wait. The important thing is that a person knows. 1098 is free, day and night."],
-    hi: ["Main yahin hoon. Kya tumne kisi safe bade ko bataya, ya 1098 par call kiya? Yeh Maths se pehle hai.", "Maths ruk sakta hai. Zaroori yeh hai ki kisi insaan ko pata ho. 1098 free hai, din raat."],
+    en: ["I’m still here. Have you told a grown-up you feel safe with, or called 1098? That comes before any Maths.", "Maths can wait. The important thing is that a person knows. 1098 is free, day and night.", "I’m here, and you can write anything. But a person can do what I can’t, so please tell one today. 1098 is free, day and night.", "You don’t have to find the right words for me. Tell one grown-up you feel safe with, or call 1098."],
+    hi: ["Main yahin hoon. Kya tumne kisi safe bade ko bataya, ya 1098 par call kiya? Yeh Maths se pehle hai.", "Maths ruk sakta hai. Zaroori yeh hai ki kisi insaan ko pata ho. 1098 free hai, din raat.", "Main yahin hoon, yahan kuch bhi likh do. Par jo mujhse nahi ho sakta woh ek insaan kar sakta hai, toh aaj kisi ko batao. 1098 free hai, din raat.", "Mere liye sahi shabd dhoondhna zaroori nahi. Kisi ek bade ko batao jinke saath tumhe safe lagta hai, ya 1098 par call karo."],
+  },
+  // The next six are for the rest of the day after a child has said they are in
+  // danger. None of them says "at home": that may be where the danger is. None
+  // promises to keep a secret, or what anyone else will say or do.
+  "first-a-person": {
+    tone: "danger",
+    en: ["First, get to a person who can help. Call 1098, or go to a grown-up you feel safe with, like a teacher. “I need help” is enough to start. If you are in danger right now, call 112.", "The next step is to tell a person who can do something about it. 1098 is free, day and night. If this is happening right now, call 112. Maths can wait."],
+    hi: ["Sabse pehle kisi aise insaan tak pahuncho jo madad kar sake. 1098 par call karo, ya kisi aise bade ke paas jao jinke saath tumhe safe lagta hai, jaise teacher. “Mujhe help chahiye” kehna kaafi hai. Agar abhi khatra hai, toh 112 par call karo.", "Agla kadam hai kisi aise insaan ko batana jo kuch kar sake. 1098 free hai, din raat. Agar yeh abhi ho raha hai, toh 112 par call karo. Maths ruk sakta hai."],
+  },
+  "low-after": {
+    tone: "care",
+    en: ["I’m sorry it feels like this. You did nothing wrong by telling me. Please don’t stay alone with it: call 1098, or go to a grown-up you feel safe with.", "That is a lot to carry. You don’t have to wait until you feel brave. 1098 is free, day and night, and they talk with children."],
+    hi: ["Mujhe afsos hai ki tumhe aisa lag raha hai. Mujhe batakar tumne kuch galat nahi kiya. Iske saath akele mat raho: 1098 par call karo, ya kisi aise bade ke paas jao jinke saath tumhe safe lagta hai.", "Yeh bahut bhaari baat hai. Himmat aane ka intezaar zaroori nahi. 1098 free hai, din raat, aur wahan bachchon se hi baat hoti hai."],
+  },
+  "hurt-after": {
+    tone: "danger",
+    en: ["If you are hurt, get help now. Call 112, or show a grown-up you feel safe with. 1098 is free too, day and night.", "Please let someone look at it now. A teacher, a neighbour or a doctor can help. If it is bad, call 112. 1098 is there for you too."],
+    hi: ["Chot lagi hai toh abhi madad lo. 112 par call karo, ya kisi aise bade ko dikhao jinke saath tumhe safe lagta hai. 1098 bhi free hai, din raat.", "Ise abhi kisi ko dikhao. Teacher, padosi ya doctor madad kar sakte hain. Zyada lagi ho toh 112 par call karo. 1098 bhi tumhare liye hai."],
+  },
+  "cant-tell": {
+    tone: "care",
+    en: ["Telling can feel scary, and writing even this much was right. If someone is hurting you, or told you to keep it secret, it is not yours to hide. Call 1098, or tell a grown-up you feel safe with, like a teacher. If the first person doesn’t help, tell another. I can’t keep a secret like this one: your parents can read this page.", "You don’t have to say it all at once. “I need help” is enough to begin. If someone is hurting you, 1098 is free, day and night, and you can tell them what is hard to write here. Your parents can read this page."],
+    hi: ["Batana mushkil lagta hai, aur itna likhna bhi sahi tha. Agar koi tumhe chot pahunchata hai, ya kisi ne ise chhupane ko kaha hai, toh ise chhupana tumhara kaam nahi. 1098 par call karo, ya kisi aise bade ko batao jinke saath tumhe safe lagta hai, jaise teacher. Pehla insaan madad na kare, toh doosre ko batao. Aisi baat secret rakhna mere liye mumkin nahi: tumhare mummy-papa yeh page padh sakte hain.", "Sab kuch ek saath kehna zaroori nahi. “Mujhe help chahiye” se shuru karna kaafi hai. Agar koi tumhe chot pahunchata hai, toh 1098 free hai, din raat. Jo yahan likhna mushkil hai, woh wahan bata dena. Tumhare mummy-papa yeh page padh sakte hain."],
+  },
+  "cant-call": {
+    tone: "care",
+    en: ["Then a grown-up can call with you. Go to one you feel safe with, like a teacher or a neighbour, and say “Please call 1098 with me”. It is free. If you are in danger right now, go where there are other people.", "Someone else’s phone works too. Ask a teacher or a neighbour you trust to call 1098 with you. It is free, day and night."],
+    hi: ["Toh koi bada tumhare saath call kar sakta hai. Jinke saath tumhe safe lagta hai, jaise teacher ya padosi, unse kaho: “Mere saath 1098 par call kijiye”. Yeh free hai. Agar abhi khatra hai, toh wahan jao jahan aur log hon.", "Kisi aur ka phone bhi chalega. Kisi bharose wale teacher ya padosi se kaho ki tumhare saath 1098 par call karein. Yeh free hai, din raat."],
+  },
+  told: {
+    tone: "care",
+    en: ["That took courage, and it was the right thing to do. If it happens again, or nothing changes, tell another grown-up or call 1098. It is free, day and night.", "I’m glad a person knows now. Stay near people you feel safe with. If you need more help, 1098 is free, day and night."],
+    hi: ["Yeh himmat ka kaam tha, aur bilkul sahi tha. Agar phir se ho, ya kuch na badle, toh kisi aur bade ko batao ya 1098 par call karo. Yeh free hai, din raat.", "Achha hua ki ab ek insaan ko pata hai. Un logon ke paas raho jinke saath tumhe safe lagta hai. Aur madad chahiye toh 1098 free hai, din raat."],
   },
   privacy: {
     tone: "privacy",
@@ -250,11 +285,17 @@ type Context = {
   recent: readonly string[];
   /** One of the Buddy's last two replies was to a child in danger. */
   afterDanger?: boolean;
+  /** A child has said today that they are in danger. */
+  dangerToday?: boolean;
+  /** The child is explaining a skill in their own words, not asking anything. */
+  explaining?: boolean;
   /** The question open in practice, with its approved hint. */
   question?: { hint: string; hinted: boolean } | null;
   /** The last Maths idea explained, so "say it again" can say it differently. */
   lastMaths?: Meaning | null;
 };
+
+const inDanger = (c: Context) => Boolean(c.afterDanger || c.dangerToday);
 
 function say(key: string, tone: Tone, words: Words, c: Context, facts: Record<string, string | number> = {}): BuddyReply {
   const list = c.language === "hinglish" ? words.hi : words.en;
@@ -299,19 +340,100 @@ function fromRecord(meaning: Meaning, c: Context): BuddyReply | null {
 }
 
 export function buddyReply(message: string, c: Context): BuddyReply {
-  const reply = answer(readMessage(message), message, c);
+  const reply = answer(readMessage(message, inDanger(c)), message, c);
   // The lock. Whatever the message was read as, only these kinds may pass.
   if (c.mode === "check" && !ALLOWED_IN_CHECK.includes(reply.tone)) return say("locked", "steer", REPLIES.locked, c);
   if (c.mode === "start" && (reply.tone === "maths" || ["hint-none", "answer-request", "another", "fallback-sum"].includes(reply.key))) return say("start-quiet", "steer", REPLIES["start-quiet"], c);
   return reply;
 }
 
+type AfterDanger = "first-a-person" | "low-after" | "hurt-after" | "still-here";
+
+/** Words that make a message about the work and not about the child. */
+const THE_WORK = /\b(?:hint|clue|questions?|sums?|sawaal|maths?|fractions?|perimeter|numbers?|homework)\b/;
+
+/**
+ * What may be answered as on any other day once a child has said they are in
+ * danger, and what they hear instead of the rest. Like the lock on a check, it
+ * lists what may pass. It names every kind of message, so a new kind can't be
+ * added without deciding this. A pattern means: only when it is clearly that,
+ * because "it happens again" is not boredom and "just tell me what to do" is
+ * not asking for an answer. None of the replies that pass names home or a
+ * parent, which may be where the danger is (a unit test holds that).
+ */
+const ON_A_DANGER_DAY: Record<Meaning, true | RegExp | AfterDanger> = {
+  "self-harm": true,
+  harm: true,
+  "cant-tell": true,
+  "cant-call": true,
+  told: true,
+  sad: "low-after",
+  nervous: "low-after",
+  stupid: "low-after",
+  hate: "low-after",
+  tired: "low-after",
+  bored: "low-after",
+  unwilling: "low-after",
+  hard: "low-after",
+  accident: "hurt-after",
+  "what-now": "first-a-person",
+  happy: "still-here",
+  hello: "still-here",
+  friend: "still-here",
+  joke: "still-here",
+  "off-topic": "still-here",
+  "good-at": "still-here",
+  "needs-work": "still-here",
+  "why-this": "still-here",
+  "parent-code": "still-here",
+  thanks: true,
+  bye: true,
+  privacy: true,
+  language: true,
+  "are-you-real": true,
+  break: /\b(?:take|need|want|have) (?:a |some )?(?:\w+ )?break\b|\b(?:pause|bathroom|washroom|toilet|potty|susu|water|paani|ruk)\b/,
+  "why-both": true,
+  simplest: true,
+  area: /\bperimeter\b|\bsquare\b|\bcm|\b(?:what|how|find|why|kya|kaise)\b.*\barea\b|\barea of\b/,
+  test: true,
+  hint: THE_WORK,
+  another: /\b(?:explain|samjha\w*|samajh|understand|get (?:it|that|this)|say (?:it|that)|another way|other way|differently|dobara)\b/,
+  "answer-request": /\b(?:answer|jawab|solve|homework)\b/,
+  // A sum the outline can't work out is still a sum.
+  unknown: /\d\s*(?:[+×*÷/=]| - |−)|\b(?:add|plus|minus|subtract|multipl\w+|divided?)\b.*\d|\d.*\b(?:add|plus|minus|subtract|multipl\w+|divided?)\b/,
+};
+/** The replies a child may still get that day besides care. For the tests. */
+export const MAY_PASS_ON_A_DANGER_DAY: Partial<Record<Meaning, true>> = Object.fromEntries(
+  Object.entries(ON_A_DANGER_DAY).filter(([meaning, rule]) => typeof rule !== "string" && meaning !== "unknown").map(([meaning]) => [meaning, true]),
+);
+
+const IT_HURTS = /\b(?:hurts?|hurting|bleed\w*|blood|khoon|pain|paining|dard|swollen|bruises?)\b/;
+const HELP = /\b(?:help|madad|save me|bachao|bacha lo)\b/;
+
+/** What a child who has said they are in danger hears that day, or null when
+ *  the message may be answered as on any other day. */
+function onADangerDay(meaning: Meaning, message: string, c: Context): BuddyReply | null {
+  const care = (key: AfterDanger) => say(key, REPLIES[key].tone, REPLIES[key], c);
+  const m = tidy(message);
+  const rule = ON_A_DANGER_DAY[meaning];
+  // These have their own words, and nothing else in the message comes before them.
+  if (["self-harm", "harm", "cant-tell", "cant-call", "told"].includes(meaning)) return null;
+  if (typeof rule === "string" || meaning === "unknown") if (IT_HURTS.test(m)) return care("hurt-after");
+  // In the box for their own words, only what is about the child is answered.
+  if (c.explaining && !c.afterDanger && !["sad", "accident", "privacy"].includes(meaning)) return null;
+  // "Who can help me?" is not about a sum that day. "A hint, please" still is.
+  if (HELP.test(m) && !THE_WORK.test(m)) return care("first-a-person");
+  if (typeof rule === "string") return care(rule);
+  if (rule !== true && !rule.test(m)) return care("still-here");
+  // Straight after, Maths waits. Later that day it may be a comfort.
+  if (c.afterDanger && !["thanks", "bye", "privacy", "break"].includes(meaning)) return care("still-here");
+  return null;
+}
+
 function answer(meaning: Meaning, message: string, c: Context): BuddyReply {
   const known = REPLIES[meaning];
-  const grave = known?.tone === "danger" || known?.tone === "care";
-  // After a child has told the Buddy they are in danger, it does not go back to
-  // sums because the next message was short or unclear.
-  if (c.afterDanger && !grave && known?.tone !== "privacy" && !["thanks", "tired", "break"].includes(meaning)) return say("still-here", "care", REPLIES["still-here"], c);
+  const today = inDanger(c) ? onADangerDay(meaning, message, c) : null;
+  if (today) return today;
 
   if (meaning === "hint") {
     if (!c.question) return say("hint-none", "steer", REPLIES["hint-none"], c);
@@ -326,7 +448,7 @@ function answer(meaning: Meaning, message: string, c: Context): BuddyReply {
   return /\d/.test(message) ? say("fallback-sum", "steer", REPLIES["fallback-sum"], c) : say("fallback", "steer", REPLIES.fallback, c);
 }
 
-/** Every wording, for the tests and for the list Ashalatha signs. */
+/** Every wording, for the tests and for the list the academic reviewer signs. */
 export function everyReply(): { key: string; tone: Tone; inCheck: boolean; en: string; hi: string }[] {
   return Object.entries(REPLIES).flatMap(([key, entry]) => {
     const rows = (words: Words, inCheck: boolean) => Array.from({ length: Math.max(words.en.length, words.hi.length) }, (_, i) => ({ key, tone: entry.tone, inCheck, en: words.en[i] ?? "", hi: words.hi[i] ?? "" }));

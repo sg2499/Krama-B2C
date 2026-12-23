@@ -40,7 +40,7 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
   /** Classes that hold the box in view on this surface. */
   sticky: string;
 }) {
-  const { chat, say, flag, language, mode } = useHome();
+  const { chat, say, flag, language, mode, dangerToday } = useHome();
   const [text, setText] = useState("");
   const latest = useRef<HTMLParagraphElement>(null);
   const seen = useRef(chat.length);
@@ -49,11 +49,13 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
   const [checkFrom] = useState(chat.length);
   const lines = chat.slice(mode === "check" ? Math.max(from, checkFrom) : from);
   const lastSaid = lines.findLast((line) => line.from === "child")?.id;
-  const urgent = lines.slice(-4).some((line) => line.tone === "danger");
+  // "Tell me a joke" is not for a child who has said they are in danger today.
+  // They can still type anything.
+  const urgent = dangerToday || lines.slice(-4).some((line) => line.tone === "danger");
   // From the whole conversation, not only what is shown here: a child who closed
   // this and opened it again to make the call must find the buttons waiting.
-  const numbers = helplines(chat);
-  const pinnedFrom = numbers.length ? chat.at(-HELPLINE_LINES)?.id ?? 0 : Infinity;
+  const numbers = helplines(chat, dangerToday);
+  const pinnedFrom = dangerToday ? 0 : numbers.length ? chat.at(-HELPLINE_LINES)?.id ?? 0 : Infinity;
   const chips = CHIPS[mode === "check" ? "check" : mode === "start" ? "start" : place][language];
 
   useEffect(() => {

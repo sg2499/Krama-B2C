@@ -65,7 +65,8 @@ There is one way, for every change, from this folder:
 .\scripts\ship.ps1 -Branch "a-short-name" -Message "What changed" -AutoMerge
 ```
 
-On GitHub this folder is the private repository `sg2499/Krama-B2C`.
+On GitHub this folder is the repository `sg2499/Krama-B2C`. **It is public: anyone can
+read every file and every old version. Nothing private goes in it, ever.**
 
 It puts the change on a branch, looks for key files and secrets, pushes, opens a
 pull request, waits for the checks, and merges only if they pass on that exact
@@ -73,8 +74,8 @@ commit. Vercel, connected to that repository on 23 Dec 2026, then builds `main`
 and the site changes at https://krama-home.vercel.app. If it stops, it says
 "Nothing was merged" and why. Fix that and run the same command again.
 
-- **Nothing goes straight to `main`.** GitHub enforces that only on a paid plan
-  for a private repository. Here the script is the gate, and `.githooks/pre-push`
+- **Nothing goes straight to `main`.** GitHub's own rule for that is not switched
+  on yet. Until it is, the script is the gate, and `.githooks/pre-push`
   (switched on by the first ship) stops an accident. Neither is a lock.
 - **The checks** are in `.github/workflows/ci.yml`: secrets, stray spaces, known
   weaknesses in the packages, types, lint, unit tests and the build.

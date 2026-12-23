@@ -2,7 +2,7 @@ import type { Skill } from "../types";
 
 /**
  * Sample content for the outline: two skills from the preview of 8 December
- * 2026. Every question here is a draft that Ashalatha has not signed off, and
+ * 2026. Every question here is a draft that the academic reviewer has not signed off, and
  * the Buddy's short questions (buddyAsk) are drafts written for this outline.
  * None of it may be shown to a real child. The approved course replaces this
  * file in H8.

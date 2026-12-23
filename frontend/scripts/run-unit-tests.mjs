@@ -35,6 +35,7 @@ const UNITS = [
   "lib/sample/questions.ts",
   "lib/sample/course.ts",
   "lib/sample/family.ts",
+  "lib/talk.ts",
   "lib/kept.ts",
   "lib/public.ts",
   "lib/publicPages.ts",

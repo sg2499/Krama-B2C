@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { chooseLine, lineText, type LineFacts, type Moment } from "@/lib/lines";
+import { chooseLine, lineText, namesHome, type LineFacts, type Moment } from "@/lib/lines";
 import { useHome } from "@/lib/store";
 
 /**
@@ -10,9 +10,9 @@ import { useHome } from "@/lib/store";
  * and when it changes the Buddy finds different ones.
  */
 export function useLine(moment: Moment | null, key: string, facts: LineFacts = {}): string {
-  const { spoken, recent, language, speak } = useHome();
+  const { spoken, recent, language, speak, dangerToday } = useHome();
   const before = spoken[key];
-  const id = !moment ? null : before?.startsWith(`${moment}.`) ? before : chooseLine(moment, recent);
+  const id = !moment ? null : before?.startsWith(`${moment}.`) && !(dangerToday && namesHome(before)) ? before : chooseLine(moment, recent, dangerToday);
   useEffect(() => {
     if (id && before !== id) speak(key, id);
   }, [id, before, key, speak]);
