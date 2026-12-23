@@ -93,7 +93,7 @@ describe("the weekly plan", () => {
     assert.equal(titles.length, 5);
   });
   test("a skill that has begun carries on from its own step", () => {
-    const plan = planWeek({ ...base, records: { "equivalent-fractions": { ...emptyRecord(), start: [1, 2].map(() => ({ right: true })), learnedOn: T } } });
+    const plan = planWeek({ ...base, records: { "equivalent-fractions": { ...emptyRecord(), start: [1, 2].map(() => ({ right: true })), learnedOn: "2026-12-22" } } });
     assert.match(plan[0].title, /: Practise and Apply$/);
     assert.match(plan[1].title, /: Check Alone$/);
   });

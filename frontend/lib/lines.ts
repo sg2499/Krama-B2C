@@ -104,6 +104,11 @@ export const LINES = {
     { en: "Knowing when to stop is a good habit. See you next time.", hi: "Kab rukna hai, yeh jaanna achhi aadat hai. Phir milte hain." },
     { en: "All saved. Go and do something fun.", hi: "Sab saved hai. Jao, kuch mazedaar karo." },
   ],
+  "today-part-done": [
+    { en: "That’s today’s part done. The rest will wait for you.", hi: "Aaj ka hissa ho gaya. Baaki tumhara intezaar karega." },
+    { en: "You did what today asked for. Go and play.", hi: "Aaj jitna karna tha, ho gaya. Ab jao, khelo." },
+    { en: "That’s enough for one day. I’ve kept your place in {title}.", hi: "Ek din ke liye itna bahut hai. {title} mein tumhari jagah mujhe yaad hai." },
+  ],
   "today-test": [
     { en: "Today is your test. Read each question twice, and start with one you know.", hi: "Aaj tumhara test hai. Har sawaal do baar padho, aur jo aata hai us se shuru karo." },
     { en: "Test day. If you feel nervous, take three slow breaths first.", hi: "Test ka din. Nervous lage toh pehle teen lambi saans lo." },

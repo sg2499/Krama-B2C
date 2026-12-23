@@ -5,6 +5,7 @@ import { addDays, type Day } from "./dates";
 import { buddyReply, type BuddyReply, type Mode, type Tone } from "./buddy";
 import { chooseLine, lineText } from "./lines";
 import type { Meaning } from "./listening";
+import { KEPT_KEY } from "./kept";
 import { learnerFrom } from "./memory";
 import { emptyRecord, nextFor, openCheck, STEP_SIZE, type Next } from "./path";
 import { CURRENT_SKILL_ID, TITLES, findSkill } from "./sample/course";
@@ -42,7 +43,7 @@ type State = {
 
 const KEEP = 150;
 
-const KEY = "krama-home-outline-1";
+const KEY = KEPT_KEY;
 
 function freshState(): State {
   return { met: false, prefs: DEFAULT_PREFERENCES, language: "english", daysAhead: 0, stoppedOn: null, records: startingRecords(), chat: [], openQuestion: null, spoken: {}, recent: [], ownWords: {} };
@@ -126,6 +127,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State | null>(null);
 
   useEffect(() => setState(load()), []);
+  // Two tabs, one child: when the other tab saves, this one takes it in. Without
+  // this, the older tab's next save would wipe out the newer tab's answers.
+  useEffect(() => {
+    const takeIn = (event: StorageEvent) => {
+      if (event.key === KEY || event.key === null) setState(load());
+    };
+    window.addEventListener("storage", takeIn);
+    return () => window.removeEventListener("storage", takeIn);
+  }, []);
   useEffect(() => {
     if (!state) return;
     try {

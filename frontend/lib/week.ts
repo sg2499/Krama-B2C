@@ -29,6 +29,12 @@ function restOfSitting(step: StepKey, sitting: number): string {
   return SITTINGS[sitting]![0] === step ? SITTING_WORDS[sitting]!.title : STEP_NAME[step];
 }
 
+/** What the plan calls the work that begins at this step. Any page that names
+ *  what comes next uses this, so it can never differ from the plan. */
+export function sittingTitle(step: StepKey): string {
+  return restOfSitting(step, SITTINGS.findIndex((steps) => steps.includes(step)));
+}
+
 /** The next seven days, starting today. */
 export function planWeek(input: {
   today: Day;
@@ -68,9 +74,9 @@ export function planWeek(input: {
     const due = dueOn.get(day);
     if (due)
       return { day, skillId: due, title: `${titles[due] ?? "This Skill"}: Check Again`, why: "Two new questions, about a week after the first check.", kind: "check" };
-    if (!prefs.days.includes(weekdayIndex(day))) return { day, skillId: null, title: "Rest Day", why: "You chose this day off.", kind: "rest" };
     if (offset === 0 && (stopped || finishedToday(records[current.id] ?? emptyRecord(), today)))
       return { day, skillId: null, title: "Done for Today", why: stopped ? "You stopped here. The rest is waiting for you." : "You finished today’s job.", kind: "rest" };
+    if (!prefs.days.includes(weekdayIndex(day))) return { day, skillId: null, title: "Rest Day", why: "You chose this day off.", kind: "rest" };
     const work = queue.shift();
     return work ? { day, ...work } : { day, skillId: null, title: "Rest Day", why: "Your plan for this chapter is done.", kind: "rest" };
   });

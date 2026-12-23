@@ -1,6 +1,6 @@
 import { STEP_ACTION, STEP_LINE } from "./copy";
 import { daysBetween, formatDayFull, formatDayLong, weekdayIndex, weekdayName, type Day } from "./dates";
-import { STEP_NAME, emptyRecord, finishedToday, followUpOpensOn, nextFor, openCheck, passedCheck, type Next } from "./path";
+import { STEP_NAME, emptyRecord, finishedToday, followUpOpensOn, nextFor, openCheck, partDoneToday, passedCheck, type Next } from "./path";
 import type { Moment } from "./lines";
 import type { Preferences, SkillRecord, StepKey } from "./types";
 import type { SkillLite } from "./week";
@@ -30,7 +30,7 @@ const ONE_JOB = "That is today’s one job. When it is done, you are done.";
 /** Two steps share the day after these, and the plan says so too. */
 const THEN: Partial<Record<StepKey, string>> = {
   start: "One short lesson comes after this. Then you are done for today.",
-  practise: "One question from daily life comes after this. Then you are done for today.",
+  practise: "One question from daily life comes after this, and one more only if something wobbled. Then you are done for today.",
 };
 
 export function todayJob(input: {
@@ -81,6 +81,17 @@ export function todayJob(input: {
       skill: current,
       heading: "Done for Today",
       detail: `You stopped at a good place. ${waitsFor} is waiting for you.`,
+      action: "Carry On Anyway",
+      href: go,
+      note: ENOUGH,
+    };
+
+  if (waitsFor && partDoneToday(record, today))
+    return {
+      kind: "done",
+      skill: current,
+      heading: "Done for Today",
+      detail: `You finished today’s part. ${waitsFor} comes next.`,
       action: "Carry On Anyway",
       href: go,
       note: ENOUGH,
@@ -139,6 +150,7 @@ export function todayMoment(job: TodayJob, next: Next, daysAway: number | null):
   if (job.kind === "rest") return "today-rest";
   if (job.kind === "stopped") return "today-stopped";
   if (job.kind === "next-skill") return "today-next";
+  if (job.kind === "done" && next.kind === "step") return "today-part-done";
   if (next.kind === "mastered") return "today-mastered";
   if (next.kind === "wait") return "today-wait";
   if (next.kind === "fresh-check") return "today-fresh";

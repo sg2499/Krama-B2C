@@ -72,7 +72,7 @@ export function AreaPicture() {
         <span className="font-display text-2xl font-semibold">{view === "edge" ? "Perimeter: 14 cm" : "Area: 10 cm²"}</span>
         <span className="mt-1 block text-content-muted">{view === "edge" ? "5 + 2 + 5 + 2, all the way round." : "Two rows of five squares."}</span>
       </figcaption>
-      <div className="mt-4 flex justify-center gap-2" role="group" aria-label="What to look at">
+      <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="What to look at">
         {(["edge", "inside"] as const).map((v) => (
           <button
             key={v}
@@ -80,7 +80,7 @@ export function AreaPicture() {
             aria-pressed={view === v}
             onClick={() => setView(v)}
             className={cn(
-              "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors",
+              "min-h-11 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors",
               view === v ? "border-brand-700 bg-brand-700 text-white" : "border-line-strong bg-surface hover:border-brand-400",
             )}
           >

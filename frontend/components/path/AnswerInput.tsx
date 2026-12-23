@@ -1,11 +1,12 @@
 "use client";
 
-import { OVER_ZERO } from "@/lib/sampleMarking";
+import { MEASURE_UNITS, OVER_ZERO, isMeasured } from "@/lib/sampleMarking";
 import { Maths } from "./Maths";
 import type { Question } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** The place an answer goes: four choices, or a top and a bottom number. */
+/** The place an answer goes: four choices, a top and a bottom number, or a
+ *  number with its unit chosen, so nobody has to find "²" on a phone. */
 export function AnswerInput({
   question,
   value,
@@ -61,6 +62,43 @@ export function AnswerInput({
       </fieldset>
     );
 
+  if (question.kind === "measure") {
+    const [number = "", unit = ""] = value.split(" ");
+    return (
+      <fieldset disabled={disabled}>
+        <legend className="sr-only">Write a number and choose its unit</legend>
+        <div className="flex flex-wrap items-center gap-3">
+          <label>
+            <span className="sr-only">Number</span>
+            <input
+              inputMode="numeric"
+              autoComplete="off"
+              value={number}
+              onChange={(e) => onChange(`${e.target.value.replace(/\D/g, "").slice(0, 5)} ${unit}`)}
+              className="h-16 w-32 rounded-2xl border border-line-field bg-surface text-center font-display text-3xl font-semibold tabular-nums disabled:opacity-70"
+            />
+          </label>
+          <div className="flex gap-2">
+            {MEASURE_UNITS.map((u) => (
+              <label
+                key={u}
+                className={cn(
+                  "flex h-16 min-w-16 items-center justify-center rounded-2xl border bg-surface px-4 text-xl font-semibold",
+                  "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500",
+                  unit === u ? "border-brand-600 bg-surface-brand ring-1 ring-brand-600" : "border-line-field",
+                  !disabled && "cursor-pointer hover:border-brand-500",
+                )}
+              >
+                <input type="radio" name={`${question.id}-unit`} value={u} checked={unit === u} onChange={() => onChange(`${number} ${u}`)} className="sr-only" />
+                {u}
+              </label>
+            ))}
+          </div>
+        </div>
+      </fieldset>
+    );
+  }
+
   const [top = "", bottom = ""] = value.split("/");
   const box = (which: "top" | "bottom", current: string) => (
     <label className="block">
@@ -98,5 +136,6 @@ export function NotYetAnAnswer({ show, message = OVER_ZERO }: { show: boolean; m
 }
 
 export function isAnswered(question: Question, value: string): boolean {
+  if (question.kind === "measure") return isMeasured(value);
   return question.kind === "choice" ? value !== "" : /^\d+\/\d+$/.test(value);
 }
