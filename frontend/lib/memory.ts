@@ -1,4 +1,4 @@
-import { STEP_NAME, countAlone, emptyRecord, isAlone, nextFor, statusOf } from "./path";
+import { STEP_NAME, countAlone, emptyRecord, isAlone, nextFor, statusOf, thenToday } from "./path";
 import { daysBetween, type Day } from "./dates";
 import type { Answer, Preferences, SkillRecord } from "./types";
 
@@ -15,6 +15,8 @@ export type Learner = {
   /** The skill in hand, and the name of its next step. */
   current: string;
   step: string | null;
+  /** The step that follows it on the same day, if one does. */
+  then: string | null;
   /** In the current skill, after the Starting Check. */
   answered: number;
   alone: number;
@@ -36,6 +38,7 @@ export function learnerFrom(input: { records: Record<string, SkillRecord>; title
   const record = records[currentId] ?? emptyRecord();
   const next = nextFor(record, today);
   const answers = counted(record);
+  const after = next.kind === "step" ? thenToday(next.step) : null;
   const days = mine.flatMap(([, r]) => [...r.start, ...counted(r)].map((a) => a.on)).sort();
   const last = days.at(-1);
   return {
@@ -44,6 +47,7 @@ export function learnerFrom(input: { records: Record<string, SkillRecord>; title
     notYet: withStatus("not-yet"),
     current: titles[currentId] ?? "",
     step: next.kind === "step" ? STEP_NAME[next.step] : next.kind === "recover" ? "Recovery Session" : null,
+    then: after ? STEP_NAME[after] : null,
     answered: answers.length,
     alone: countAlone(answers),
     withHelp: answers.filter((a) => a.right && !isAlone(a)).length,

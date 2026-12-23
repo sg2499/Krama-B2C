@@ -41,11 +41,11 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
         Skip to the Page
       </a>
       <SampleBar />
-      <header className="no-print border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4 sm:px-6">
+      <header className="no-print sticky top-0 z-20 border-b border-line bg-surface xl:static">
+        <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 lg:gap-6 sm:px-6">
           <Link href="/today" className="flex items-center gap-2.5 rounded-xl" aria-label="Krama Home, Today">
             <LogoMark className="h-9 w-9" />
-            <span className="font-display text-xl font-semibold tracking-tight">Krama Home</span>
+            <span className="whitespace-nowrap font-display text-xl font-semibold tracking-tight">Krama Home</span>
           </Link>
           <nav aria-label="Main" className="ml-auto hidden md:block">
             <ul className="flex items-center gap-1">
@@ -55,7 +55,7 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors",
+                      "inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold transition-colors lg:px-4",
                       active ? "bg-surface-brand text-content-brand" : "text-content-muted hover:bg-surface-sunken hover:text-content",
                     )}
                   >
@@ -65,14 +65,17 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
               ))}
             </ul>
           </nav>
-          <Link
-            href="/account"
-            aria-label={`${CHILD.firstName}'s Account`}
-            aria-current={path === "/account" ? "page" : undefined}
-            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-700 font-display text-lg font-semibold text-white hover:bg-brand-800 md:ml-0"
-          >
-            {CHILD.firstName[0]}
-          </Link>
+          <div className="ml-auto flex items-center gap-2.5 md:ml-0">
+            <BuddyDock />
+            <Link
+              href="/account"
+              aria-label={`${CHILD.firstName}'s Account`}
+              aria-current={path === "/account" ? "page" : undefined}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-700 font-display text-lg font-semibold text-white hover:bg-brand-800"
+            >
+              {CHILD.firstName[0]}
+            </Link>
+          </div>
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-16 md:pt-10">
@@ -96,7 +99,6 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
           ))}
         </ul>
       </nav>
-      <BuddyDock />
     </div>
   );
 }

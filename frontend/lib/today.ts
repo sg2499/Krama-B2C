@@ -1,8 +1,8 @@
 import { STEP_ACTION, STEP_LINE } from "./copy";
-import { daysBetween, formatDayLong, weekdayIndex, weekdayName, type Day } from "./dates";
+import { daysBetween, formatDayFull, formatDayLong, weekdayIndex, weekdayName, type Day } from "./dates";
 import { STEP_NAME, emptyRecord, finishedToday, followUpOpensOn, nextFor, openCheck, passedCheck, type Next } from "./path";
 import type { Moment } from "./lines";
-import type { Preferences, SkillRecord } from "./types";
+import type { Preferences, SkillRecord, StepKey } from "./types";
 import type { SkillLite } from "./week";
 
 /**
@@ -27,6 +27,11 @@ export type TodayJob = {
 const ENOUGH = "Nothing more is needed today. Go on only if you feel like it.";
 const LOOK = "Take a look when you’re ready.";
 const ONE_JOB = "That is today’s one job. When it is done, you are done.";
+/** Two steps share the day after these, and the plan says so too. */
+const THEN: Partial<Record<StepKey, string>> = {
+  start: "One short lesson comes after this. Then you are done for today.",
+  practise: "One question from daily life comes after this. Then you are done for today.",
+};
 
 export function todayJob(input: {
   today: Day;
@@ -95,7 +100,7 @@ export function todayJob(input: {
     };
 
   if (next.kind === "step")
-    return { kind: "work", skill: current, heading: STEP_NAME[next.step], detail: STEP_LINE[next.step], action: STEP_ACTION[next.step], href: step, note: ONE_JOB };
+    return { kind: "work", skill: current, heading: STEP_NAME[next.step], detail: STEP_LINE[next.step], action: STEP_ACTION[next.step], href: step, note: THEN[next.step] ?? ONE_JOB };
   if (next.kind === "recover")
     return { kind: "work", skill: current, heading: "Recovery Session", detail: "One idea, taken slowly, with me beside you.", action: "Start the Recovery Session", href: go, note: ONE_JOB };
 
@@ -150,4 +155,14 @@ export function testLine(testOn: Day | null, today: Day): string | null {
   if (daysAway === 0) return "School test today.";
   if (daysAway === 1) return "School test tomorrow.";
   return `School test in ${daysAway} days.`;
+}
+
+/** The chosen test day said back in words. A date box shows 5 January as 05/01
+ *  on one device and 01/05 on another, so the figures alone can be misread. */
+export function testInWords(testOn: Day | null, today: Day): string | null {
+  if (!testOn) return null;
+  const said = formatDayFull(testOn);
+  const away = daysBetween(today, testOn);
+  if (away < 0) return `${said} has already passed. Choose a day from today on.`;
+  return `${said}. That is ${away === 0 ? "today" : away === 1 ? "tomorrow" : `${away} days from today`}.`;
 }

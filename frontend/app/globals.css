@@ -266,6 +266,15 @@
     scroll-behavior: smooth;
   }
 
+  /* Below 80rem the top bar stays in view. Whatever is scrolled to, or reached
+     with the Tab key, must stop below it and above the bottom bar. */
+  @media (width < 80rem) {
+    html {
+      scroll-padding-top: 4.5rem;
+      scroll-padding-bottom: 5rem;
+    }
+  }
+
   body {
     text-rendering: optimizeLegibility;
   }

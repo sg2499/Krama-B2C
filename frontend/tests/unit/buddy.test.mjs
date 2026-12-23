@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { LINES, chooseLine, lineText } from "../../.test-build/lib/lines.mjs";
+import { LINES, WELCOME, chooseLine, lineText } from "../../.test-build/lib/lines.mjs";
 import { ALLOWED_IN_CHECK, buddyReply, everyReply } from "../../.test-build/lib/buddy.mjs";
 import { readMessage } from "../../.test-build/lib/listening.mjs";
 import { aloneStreak, learnerFrom } from "../../.test-build/lib/memory.mjs";
@@ -84,7 +84,7 @@ describe("what sounds alike but is not", () => {
 
 describe("the Buddy does not assume a boy or a girl", () => {
   test("no Hinglish line gives the child, or itself, a gender", () => {
-    const said = [...everyReply().map((r) => r.hi), ...Object.values(LINES).flat().map((l) => l.hi), ...Object.values(CHIPS).flatMap((c) => c.hinglish)];
+    const said = [...everyReply().map((r) => r.hi), ...Object.values(LINES).flat().map((l) => l.hi), ...Object.values(WELCOME).map((l) => l.hi), ...Object.values(CHIPS).flatMap((c) => c.hinglish)];
     const gendered = /\btum\b[^.?!]*\b\w+(?:te|ti) ho\b|\b(?:rahe|rahi|chuke|chuki|gaye|gayi|aaye|aayi|ruke|ruki|atke|atki|khade|khadi) (?:ho|the|thi)\b|\b(?:sakte|sakti|chahte|chahti|jaante|jaanti|karte|karti|sochte|sochti) ho\b|\bmain\b[^.?!]*\b(?:\w+(?:ta|ti) hoon|\w+(?:unga|ungi))\b|\bachh[ai] hoon\b|\braha hoon\b|\brahi hoon\b/i;
     for (const line of said) assert.doesNotMatch(line, gendered, line);
   });

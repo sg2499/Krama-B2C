@@ -1,6 +1,6 @@
 import { addDays, daysBetween, latestSunday, weekdayIndex } from "./dates";
 import type { Day } from "./dates";
-import { STEP_NAME, countAlone, countRight, emptyRecord, finishedToday, followUpOpensOn, nextFor, passedCheck, passedFollowUp } from "./path";
+import { SITTINGS, STEP_NAME, countAlone, countRight, emptyRecord, finishedToday, followUpOpensOn, nextFor, passedCheck, passedFollowUp } from "./path";
 import type { Answer, Preferences, SkillRecord, StepKey } from "./types";
 
 /** The weekly plan and the Sunday Page. Both are worked out by rule from the
@@ -16,13 +16,18 @@ export type PlanItem = {
   kind: "work" | "check" | "test" | "rest";
 };
 
-/** How a skill is spread over days. A child who is already part of the way in
- *  joins at the sitting that holds the next step. */
-const SITTINGS: { steps: StepKey[]; title: string; why: string }[] = [
-  { steps: ["start", "learn"], title: "Starting Check and Lesson", why: "See what is known, then one short lesson." },
-  { steps: ["practise", "apply", "fix"], title: "Practise and Apply", why: "Three questions, then one from daily life." },
-  { steps: ["check", "followup"], title: "Check Alone", why: "Two questions with all Maths help closed." },
+/** What the plan calls each sitting (SITTINGS, lib/path.ts). A child who is
+ *  part of the way in joins at the sitting that holds the next step. */
+const SITTING_WORDS = [
+  { title: "Starting Check and Lesson", why: "See what is known, then one short lesson." },
+  { title: "Practise and Apply", why: "Three questions, then one from daily life." },
+  { title: "Check Alone", why: "Two questions with all Maths help closed." },
 ];
+
+/** Every step of this sitting that is still to do. */
+function restOfSitting(step: StepKey, sitting: number): string {
+  return SITTINGS[sitting]![0] === step ? SITTING_WORDS[sitting]!.title : STEP_NAME[step];
+}
 
 /** The next seven days, starting today. */
 export function planWeek(input: {
@@ -49,12 +54,12 @@ export function planWeek(input: {
   if (next.kind === "recover")
     queue.push({ skillId: current.id, title: `${current.title}: Recovery Session`, why: "One idea to fix, then a fresh check.", kind: "work" });
   if (next.kind === "step" && next.step !== "followup") {
-    const at = SITTINGS.findIndex((s) => s.steps.includes(next.step));
-    SITTINGS.slice(at).forEach((s, i) =>
-      queue.push({ skillId: current.id, title: `${current.title}: ${i === 0 ? STEP_NAME[next.step] : s.title}`, why: i === 0 ? "This is where you are now." : s.why, kind: "work" }),
+    const at = SITTINGS.findIndex((steps) => steps.includes(next.step));
+    SITTING_WORDS.slice(at).forEach((s, i) =>
+      queue.push({ skillId: current.id, title: `${current.title}: ${i === 0 ? restOfSitting(next.step, at) : s.title}`, why: i === 0 ? "This is where you are now." : s.why, kind: "work" }),
     );
   }
-  for (const skill of upNext) for (const s of SITTINGS) queue.push({ skillId: skill.id, title: `${skill.title}: ${s.title}`, why: s.why, kind: "work" });
+  for (const skill of upNext) for (const s of SITTING_WORDS) queue.push({ skillId: skill.id, title: `${skill.title}: ${s.title}`, why: s.why, kind: "work" });
 
   return Array.from({ length: 7 }, (_, offset): PlanItem => {
     const day = addDays(today, offset);

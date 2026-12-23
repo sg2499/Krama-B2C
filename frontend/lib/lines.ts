@@ -11,6 +11,22 @@ import type { Language } from "./types";
  */
 type Wording = { en: string; hi: string };
 
+/** The first screens. The Buddy says these in the language the child has just
+ *  picked, on that very screen; buttons and field names stay in English. */
+export const WELCOME = {
+  hello: { en: "Hello {name}! I’m Krama Buddy.", hi: "Hello {name}! Main hoon Krama Buddy." },
+  with: {
+    en: "I’m with you at every step. I plan your day, explain things another way when one way doesn’t work, and listen when it’s been a hard day.",
+    hi: "Main har step par tumhare saath hoon. Tumhara din plan karna, ek tareeke se samajh na aaye toh doosre tareeke se samjhana, aur din mushkil ho toh sunna, yeh sab mera kaam hai.",
+  },
+  ai: { en: "I’m an AI, not a person.", hi: "Main AI hoon, insaan nahi." },
+  wrong: { en: "I can make mistakes. Tell me when something doesn’t look right.", hi: "Mujhse galti ho sakti hai. Kuch galat lage toh mujhe batao." },
+  parents: { en: "Your parents can read everything we write to each other.", hi: "Hum ek doosre ko jo bhi likhte hain, tumhare parents sab padh sakte hain." },
+  chapter: { en: "Which chapter is your class on?", hi: "Tumhari class abhi kaunse chapter par hai?" },
+  time: { en: "When shall we meet?", hi: "Hum kab milein?" },
+  test: { en: "Is a Maths test coming up?", hi: "Kya Maths ka test aane wala hai?" },
+} satisfies Record<string, Wording>;
+
 export const LINES = {
   // Today: one for each thing the day can ask.
   "today-start": [
@@ -107,7 +123,7 @@ export const LINES = {
     { en: "Clean work. On we go.", hi: "Saaf kaam. Aage chalte hain." },
   ],
   "right-streak": [
-    { en: "That’s {n} in a row with no help. It’s starting to stick.", hi: "Lagataar {n}, bina help ke. Baat baith rahi hai." },
+    { en: "That’s {n} in a row with no help. You’re getting it on your own now.", hi: "Lagataar {n}, bina help ke. Baat baith rahi hai." },
     { en: "{n} in a row, all yours. Notice how you’re doing it.", hi: "Lagataar {n}, sab tumhare. Dhyan do yeh tumse kaise ho raha hai." },
     { en: "{n} together, first time each. You could explain this to someone now.", hi: "{n} ek saath, pehli baar mein. Ab yeh kisi ko samjhao toh maza aayega." },
   ],

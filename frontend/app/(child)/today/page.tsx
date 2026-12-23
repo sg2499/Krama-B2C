@@ -30,6 +30,7 @@ export default function Today() {
   const checkOpen = job.kind === "check-open";
   const learner = learnerFrom({ records, titles: TITLES, currentId: skill.id, today, prefs });
   const line = useLine(todayMoment(job, next, learner.daysAway), `today:${today}:${job.kind}:${job.heading}`, { title: job.skill.title, done: skill.title, step: learner.step ?? "" });
+  const states = stepStates(records[job.skill.id] ?? emptyRecord(), today);
   const mastered = Object.entries(records).filter(([, r]) => statusOf(r, today) === "mastered");
 
   return (
@@ -48,9 +49,14 @@ export default function Today() {
               <p className="text-content-inverse-muted">
                 {job.skill.title}, Chapter {jobSkill.chapter.number}
               </p>
-              <h2 id="job" className="mt-1.5 font-display text-display-md font-semibold sm:text-display-lg">
-                {job.heading}
-              </h2>
+              {/* On a phone the steps sit beside the heading, so that the one
+                  button a child needs is on the first screen. */}
+              <div className="mt-1.5 flex w-full items-end justify-between gap-3">
+                <h2 id="job" className="min-w-0 font-display text-[1.75rem] font-semibold leading-[1.15] tracking-tight sm:text-display-lg">
+                  {job.heading}
+                </h2>
+                <Staircase states={states} onInk className="w-20 shrink-0 sm:hidden" />
+              </div>
               <p className="mt-2 max-w-sm leading-relaxed text-content-inverse-muted">{job.detail}</p>
               <ButtonLink href={job.href} variant="accent" size="lg" className="mt-6 w-full sm:w-auto">
                 {job.action}
@@ -61,7 +67,7 @@ export default function Today() {
                 </Link>
               ) : null}
             </div>
-            <Staircase states={stepStates(records[job.skill.id] ?? emptyRecord(), today)} onInk className="order-first max-w-44 justify-self-center sm:order-none sm:max-w-none" />
+            <Staircase states={states} onInk className="hidden sm:block" />
           </div>
         </section>
         <p className="mt-3 text-sm text-content-muted">

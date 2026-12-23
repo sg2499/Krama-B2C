@@ -94,7 +94,7 @@ const RULES: [Meaning, RegExp][] = [
   ["parent-code", /\bparent'?s? code\b|\bparent code\b/],
   ["break", /\b(?:break|pause|bathroom|washroom|toilet|potty|susu|drink water|paani pe\w*|ruk sakt\w*|ruk jau\w*)\b(?!.{0,10}\b(?:fraction|down)\b)/],
   ["tired", /\b(?:tired|sleepy|exhausted|headache|head hurts|unwell|not well|fever|sick|ill|thak\w*|neend|neendh|tabiyat|sar dard|sir dard|bukhar)\b|\b(?:stomach|tummy|leg|hand|eye|eyes|tooth|ear)\b.{0,8}\b(?:hurts?|ache|pain|dard)\b/],
-  ["nervous", /\b(?:nervous|anxious|worried|worry|tension|panic\w*|stress\w*|ghabra\w*)\b|\bwhat if i\b|\bfail (?:ho|kar)\w*|\bi(?:'ll| will|'m going to| am going to) fail\b/],
+  ["nervous", /\b(?:nervous|anxious|worried|worry|tension|panic\w*|stress\w*|ghabra\w*)\b|\bwhat if i\b|\bfail (?:ho|kar)\w*|\bgalat ho (?:gaya|gayi|jaye|jaaye|jayega|jaayega) (?:toh|to)\b|\bi(?:'ll| will|'m going to| am going to) fail\b/],
   ["stupid", /\b(?:stupid|dumb|idiot|not smart|not clever|not intelligent|slow learner|bad at|terrible at|bewakoof|bewkoof|buddhu|nalayak)\b|\b(?:mujhse|mujhe) (?:nahi|nhi) (?:ho\w*|aata|aayega|aati)\b|\bi(?:'ll| will)? never (?:get|understand|learn)\b/],
   ["hate", /\b(?:hate|hating|can'?t stand)\b.{0,16}\b(?:maths?|this|it|fractions?|sums?|studying|homework)\b|\bmaths?\b.{0,16}\b(?:sucks|worst|bakwas|bekaar|boring hai|pasand nahi)\b|\bi hate you\b/],
   ["bored", /\b(?:bored|boring|bore|same thing again|again and again)\b/],

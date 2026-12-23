@@ -25,11 +25,11 @@ export const CHIPS: Record<Place, Record<Language, string[]>> = {
   },
   start: {
     english: ["What if I get it wrong?", "Why this skill?", "I need a break"],
-    hinglish: ["Tension ho rahi hai", "Yeh kyun padhna hai?", "Break chahiye"],
+    hinglish: ["Galat ho gaya toh?", "Yeh kyun padhna hai?", "Break chahiye"],
   },
   check: {
     english: ["I’m nervous", "What if I get it wrong?", "I need a break"],
-    hinglish: ["Main nervous hoon", "Tension ho rahi hai", "Break chahiye"],
+    hinglish: ["Tension ho rahi hai", "Galat ho gaya toh?", "Break chahiye"],
   },
   progress: {
     english: ["What am I good at?", "What needs work?", "What should I do now?"],

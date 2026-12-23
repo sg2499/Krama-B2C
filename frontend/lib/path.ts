@@ -23,6 +23,20 @@ export const STEP_NAME: Record<StepKey, string> = {
   followup: "Check Again",
 };
 
+/** How the steps are shared out over days. Today, the weekly plan and the Buddy
+ *  all read this, so none of them can name different work. */
+export const SITTINGS: readonly (readonly StepKey[])[] = [
+  ["start", "learn"],
+  ["practise", "apply", "fix"],
+  ["check", "followup"],
+];
+
+/** The step that comes after this one on the same day. Fix is left out because
+ *  it is only sometimes needed, and Check Again because it is a week away. */
+export function thenToday(step: StepKey): StepKey | null {
+  return step === "start" ? "learn" : step === "practise" ? "apply" : null;
+}
+
 /** How many questions each step holds. Learn is a lesson, so it has none. */
 export const STEP_SIZE: Record<StepKey, number> = {
   start: 2,

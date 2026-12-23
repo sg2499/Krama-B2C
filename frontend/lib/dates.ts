@@ -4,6 +4,7 @@ export type Day = string;
 
 const DAY_MS = 86_400_000;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+const MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 function toMs(day: Day): number {
@@ -39,6 +40,12 @@ export function formatDay(day: Day): string {
 export function formatDayLong(day: Day): string {
   const [, m, d] = day.split("-").map(Number);
   return `${weekdayName(day)}, ${d} ${MONTHS[m! - 1]}`;
+}
+
+/** "Wednesday, 23 December 2026": for a day that must not be misread. */
+export function formatDayFull(day: Day): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return `${weekdayName(day)}, ${d} ${MONTHS_FULL[m! - 1]} ${y}`;
 }
 
 /** The Sunday a Sunday Page belongs to: today if it is Sunday, or the last one. */

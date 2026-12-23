@@ -4,6 +4,7 @@ import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { addDays } from "@/lib/dates";
 import { CHAPTERS } from "@/lib/sample/course";
 import { useHome } from "@/lib/store";
+import { testInWords } from "@/lib/today";
 import type { Preferences } from "@/lib/types";
 
 const DAYS = [
@@ -71,7 +72,9 @@ export function TestField({ prefs, onChange }: { prefs: Preferences; onChange: (
           className="h-12 w-full max-w-60 rounded-2xl border border-line-field bg-surface px-4 text-base"
         />
       </label>
-      <p className="mt-2 text-sm text-content-muted">Leave this empty if you don’t know yet.</p>
+      <p role="status" className="mt-2 max-w-md text-sm leading-relaxed text-content-muted">
+        {testInWords(prefs.testOn, today) ?? "Leave this empty if you don’t know yet."}
+      </p>
     </div>
   );
 }
