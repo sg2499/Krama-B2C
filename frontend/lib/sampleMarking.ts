@@ -5,15 +5,31 @@ import type { Question } from "./types";
  * marking is done by the server with an exact copy of the school version's
  * rules, and this file goes.
  */
-export type Mark = { right: boolean; reason?: "not-simplest" | "not-a-fraction" };
+export type Mark = { right: boolean; reason?: "not-simplest" | "not-a-fraction" | "unit" };
 
 function divisor(a: number, b: number): number {
   return b === 0 ? Math.abs(a) : divisor(b, a % b);
 }
 
+/** The units a sample question can ask for. */
+export const MEASURE_UNITS = ["cm", "cm²"] as const;
+
+function measured(given: string): { number: number; unit: string } | null {
+  const match = /^\s*(\d{1,6})\s*(cm²|cm)\s*$/.exec(given);
+  return match ? { number: Number(match[1]), unit: match[2]! } : null;
+}
+
+export function isMeasured(given: string): boolean {
+  return measured(given) !== null;
+}
+
 export function markSample(question: Question, given: string): Mark {
   if (question.kind === "choice") return { right: given === question.answer };
-  if (question.kind === "measure") return { right: given.replace(/\s+/g, "") === question.answer.replace(/\s+/g, "") };
+  if (question.kind === "measure") {
+    const [mine, wanted] = [measured(given), measured(question.answer)];
+    if (!mine || !wanted || mine.number !== wanted.number) return { right: false };
+    return mine.unit === wanted.unit ? { right: true } : { right: false, reason: "unit" };
+  }
 
   const match = /^\s*(\d{1,6})\s*\/\s*(\d{1,6})\s*$/.exec(given);
   if (!match || Number(match[2]) === 0) return { right: false, reason: "not-a-fraction" };

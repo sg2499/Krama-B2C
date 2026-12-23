@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PageTitle } from "@/components/shell/ChildShell";
 import { Button } from "@/components/ui/Button";
@@ -56,6 +57,19 @@ export default function Account() {
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-content-faint" aria-hidden />
               </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="read" className="mt-10">
+        <h2 id="read" className="font-display text-display-sm font-semibold">To Read</h2>
+        <ul className="mt-2">
+          {[
+            { href: "/help", label: "Help for Parents" },
+            { href: "/safety", label: "Safety and Your Child’s Data" },
+          ].map(({ href, label }) => (
+            <li key={href}>
+              <Link href={href} className="inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">{label}</Link>
             </li>
           ))}
         </ul>

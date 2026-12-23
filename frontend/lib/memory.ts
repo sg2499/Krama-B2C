@@ -1,4 +1,4 @@
-import { STEP_NAME, countAlone, emptyRecord, isAlone, nextFor, statusOf, thenToday } from "./path";
+import { STEP_NAME, countAlone, emptyRecord, isAlone, nextFor, partDoneToday, statusOf, thenToday } from "./path";
 import { daysBetween, type Day } from "./dates";
 import type { Answer, Preferences, SkillRecord } from "./types";
 
@@ -17,6 +17,8 @@ export type Learner = {
   step: string | null;
   /** The step that follows it on the same day, if one does. */
   then: string | null;
+  /** Today's part is finished, and the next step can wait. */
+  doneToday: boolean;
   /** In the current skill, after the Starting Check. */
   answered: number;
   alone: number;
@@ -48,6 +50,7 @@ export function learnerFrom(input: { records: Record<string, SkillRecord>; title
     current: titles[currentId] ?? "",
     step: next.kind === "step" ? STEP_NAME[next.step] : next.kind === "recover" ? "Recovery Session" : null,
     then: after ? STEP_NAME[after] : null,
+    doneToday: partDoneToday(record, today),
     answered: answers.length,
     alone: countAlone(answers),
     withHelp: answers.filter((a) => a.right && !isAlone(a)).length,

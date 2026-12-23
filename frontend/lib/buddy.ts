@@ -270,6 +270,7 @@ function fromRecord(meaning: Meaning, c: Context): BuddyReply | null {
   const one = (key: string, en: string, hinglish: string) => say(key, "steer", { en: [en], hi: [hinglish] }, c);
   switch (meaning) {
     case "what-now":
+      if (l.step && l.doneToday) return one("what-now", `You’ve finished today’s part. ${l.step} in ${l.current} comes next, and it can wait.`, `Aaj ka hissa ho gaya. ${l.current} mein aage ${l.step} hai, aur woh wait kar sakta hai.`);
       if (l.step && l.then) return one("what-now", `Next is ${l.step} in ${l.current}, and then ${l.then}. That’s all for today.`, `Ab ${l.current} mein ${l.step} hai, aur phir ${l.then}. Aaj ke liye bas itna.`);
       return l.step
         ? one("what-now", `Next is ${l.step} in ${l.current}. That’s the only job. When it’s done, you’re done.`, `Ab ${l.current} mein ${l.step} hai. Bas yahi ek kaam. Ho gaya toh aaj ka ho gaya.`)

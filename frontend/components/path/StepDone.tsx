@@ -7,7 +7,7 @@ import { useLine } from "@/components/buddy/useLine";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { STEP_ACTION } from "@/lib/copy";
 import { formatDayLong } from "@/lib/dates";
-import { countAlone, countRight, isAlone, STEP_NAME, stepStates } from "@/lib/path";
+import { countAlone, countRight, isAlone, partDoneToday, STEP_NAME, stepStates } from "@/lib/path";
 import type { Moment } from "@/lib/lines";
 import { questionById } from "@/lib/sample/course";
 import { answerText } from "@/lib/sampleMarking";
@@ -20,6 +20,7 @@ import { Maths } from "./Maths";
  *  as it happened: a child who was shown the answer is not told they did it. */
 function endOf(step: StepKey, record: SkillRecord, passed: boolean): { title: string; moment: Moment } {
   if (step === "start") return { title: "Now We Know Where to Begin", moment: `end-start-${Math.min(countRight(record.start), 2)}` as Moment };
+  if (step === "learn") return { title: "Lesson Done", moment: "today-part-done" };
   if (step === "practise") {
     const alone = countAlone(record.practise);
     return { title: "Practice Done", moment: alone === record.practise.length ? "end-practise-all" : alone ? "end-practise-some" : "end-practise-none" };
@@ -51,6 +52,9 @@ export function StepDone({ skill, step, onNext }: { skill: Skill; step: StepKey;
     date: next.kind === "wait" ? formatDayLong(next.opensOn) : "",
   });
   const mastered = step === "followup" && passed;
+  // Today said "then you are done for today": stopping is the main way on here,
+  // and carrying on is there for a child who wants to.
+  const partDone = partDoneToday(record, today);
   const proud = check ? passed : step === "apply" ? Boolean(record.apply[0]?.right) : step === "fix" ? Boolean(record.fix[0]?.right) : true;
 
   return (
@@ -75,7 +79,11 @@ export function StepDone({ skill, step, onNext }: { skill: Skill; step: StepKey;
       {step === "practise" ? <InYourWords skill={skill} /> : null}
       {check ? <YouSaid skillId={skill.id} step={step} /> : null}
       <div className="mt-8 flex flex-wrap gap-3">
-        {next.kind === "step" ? (
+        {partDone ? (
+          <ButtonLink size="lg" variant="accent" href="/today" className="w-full sm:w-auto">
+            Done for Today
+          </ButtonLink>
+        ) : next.kind === "step" ? (
           <Button size="lg" variant="accent" onClick={onNext} className="w-full sm:w-auto">
             {STEP_ACTION[next.step]}
           </Button>
@@ -88,9 +96,15 @@ export function StepDone({ skill, step, onNext }: { skill: Skill; step: StepKey;
             See the Proof Page
           </ButtonLink>
         )}
-        <ButtonLink size="lg" variant="secondary" href="/today" onClick={next.kind === "step" ? stopForToday : undefined} className="w-full sm:w-auto">
-          {next.kind === "step" ? "Stop Here for Today" : "Back to Today"}
-        </ButtonLink>
+        {partDone ? (
+          <Button size="lg" variant="secondary" onClick={onNext} className="w-full sm:w-auto">
+            Carry On Anyway
+          </Button>
+        ) : (
+          <ButtonLink size="lg" variant="secondary" href="/today" onClick={next.kind === "step" ? stopForToday : undefined} className="w-full sm:w-auto">
+            {next.kind === "step" ? "Stop Here for Today" : "Back to Today"}
+          </ButtonLink>
+        )}
       </div>
       <p className="sr-only" role="status">
         {STEP_NAME[step]} finished.

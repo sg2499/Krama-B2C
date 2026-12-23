@@ -81,5 +81,8 @@ test("eleven questions make a full path", () => assert.equal(Object.values(STEP_
 test("a day is finished only when its job is", () => {
   assert.equal(finishedToday(upTo("followup"), T), true);
   assert.equal(finishedToday(upTo("followup"), "2026-12-24"), false);
-  assert.equal(finishedToday(upTo("practise"), T), false);
+  // The lesson ends the first sitting: done that day, and work again the next.
+  assert.equal(finishedToday(upTo("practise"), T), true);
+  assert.equal(finishedToday(upTo("practise"), "2026-12-24"), false);
+  assert.equal(finishedToday(upTo("apply"), T), false);
 });

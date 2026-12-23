@@ -52,11 +52,11 @@ describe("the Sunday Page is honest about help", () => {
 
 describe("Today follows the plan", () => {
   test("a working day has one job", async () => {
-    const j = await job(upTo("practise"));
+    const j = await job(upTo("practise", { learnedOn: "2026-12-22" }));
     assert.deepEqual([j.kind, j.heading, j.href], ["work", "Practise", "/step/equivalent-fractions"]);
   });
   test("a day off is a day off, and the child may still go on", async () => {
-    const j = await job(upTo("practise"), { prefs: { ...DEFAULT_PREFERENCES, days: [1, 2] } });
+    const j = await job(upTo("practise", { learnedOn: "2026-12-22" }), { prefs: { ...DEFAULT_PREFERENCES, days: [1, 2] } });
     assert.deepEqual([j.kind, j.heading, j.href], ["rest", "Rest Day", "/step/equivalent-fractions"]);
     assert.match(j.detail, /Wednesdays free.*Practise is next/);
   });

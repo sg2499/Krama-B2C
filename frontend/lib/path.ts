@@ -157,8 +157,20 @@ export function openCheck(records: Record<string, SkillRecord>): { skillId: stri
   return null;
 }
 
+/** Today's sitting is over and the next one has not been begun. Today says "then
+ *  you are done for today", so from here on every page has to mean it. A child
+ *  who carries on anyway has begun the next sitting, and it is work again. */
+export function partDoneToday(record: SkillRecord, today: Day): boolean {
+  const next = nextFor(record, today);
+  if (next.kind !== "step") return false;
+  if (next.step === "practise") return record.practise.length === 0 && record.learnedOn === today;
+  if (next.step === "check") return !record.check && [...record.apply, ...record.fix].at(-1)?.on === today;
+  return false;
+}
+
 /** Today's one job is finished: nothing more is asked of the child until tomorrow. */
 export function finishedToday(record: SkillRecord, today: Day): boolean {
+  if (partDoneToday(record, today)) return true;
   if (nextFor(record, today).kind === "step" || nextFor(record, today).kind === "recover") return false;
   return [record.check?.finishedOn, record.followup?.finishedOn, record.recoveredOn].includes(today);
 }

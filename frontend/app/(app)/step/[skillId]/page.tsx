@@ -8,7 +8,6 @@ import { LessonView } from "@/components/path/LessonView";
 import { PracticeRunner } from "@/components/path/PracticeRunner";
 import { StepDone } from "@/components/path/StepDone";
 import { Button } from "@/components/ui/Button";
-import { STEP_ACTION } from "@/lib/copy";
 import { stepStates } from "@/lib/path";
 import { findSkill } from "@/lib/sample/course";
 import { useHome } from "@/lib/store";
@@ -69,10 +68,10 @@ function Runner({ skill }: { skill: Skill }) {
             onClick={() => {
               finishLesson(skill.id);
               window.scrollTo({ top: 0 });
-              setStep("practise");
+              setDone(true);
             }}
           >
-            {STEP_ACTION.practise}
+            I’ve Read It
           </Button>
         </>
       ) : isCheck ? (

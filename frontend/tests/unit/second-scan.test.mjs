@@ -15,6 +15,7 @@ import { TITLES } from "../../.test-build/lib/sample/course.mjs";
 import { DEFAULT_PREFERENCES } from "../../.test-build/lib/sample/family.mjs";
 
 const T = "2026-12-23"; // a Wednesday
+const Y = { on: "2026-12-22" };
 const BOTH = ["english", "hinglish"];
 const current = { id: "equivalent-fractions", title: "Equivalent Fractions" };
 const upNext = { id: "c2-s7", title: "Generate Equivalent Fractions" };
@@ -22,10 +23,11 @@ const ok = (id, extra = {}) => ({ questionId: id, given: "A", right: true, tries
 const at = {
   start: path.emptyRecord(),
   learn: { ...path.emptyRecord(), start: [ok(1), ok(2)] },
-  practise: { ...path.emptyRecord(), start: [ok(1), ok(2)], learnedOn: T },
+  // Each sitting begins the day after the one before it ended.
+  practise: { ...path.emptyRecord(), start: [ok(1, Y), ok(2, Y)], learnedOn: "2026-12-22" },
   apply: { ...path.emptyRecord(), start: [ok(1), ok(2)], learnedOn: T, practise: [ok(3), ok(4), ok(5)] },
   fix: { ...path.emptyRecord(), start: [ok(1), ok(2)], learnedOn: T, practise: [ok(3), ok(4, { tries: 2 }), ok(5)], apply: [ok(6)] },
-  check: { ...path.emptyRecord(), start: [ok(1), ok(2)], learnedOn: T, practise: [ok(3), ok(4), ok(5)], apply: [ok(6)] },
+  check: { ...path.emptyRecord(), start: [ok(1, Y), ok(2, Y)], learnedOn: "2026-12-22", practise: [ok(3, Y), ok(4, Y), ok(5, Y)], apply: [ok(6, Y)] },
 };
 const learner = (record) => learnerFrom({ records: { [current.id]: record }, titles: TITLES, currentId: current.id, today: T, prefs: DEFAULT_PREFERENCES });
 const base = { mode: "open", name: "Anaya", learner: learner(at.start), recent: [] };

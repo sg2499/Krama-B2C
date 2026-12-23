@@ -5,11 +5,11 @@ import Link from "next/link";
 import { Copy, Printer, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatDay, formatDayLong } from "@/lib/dates";
-import { nextFor, STEP_NAME, type Next } from "@/lib/path";
+import { nextFor, type Next } from "@/lib/path";
 import { CURRENT_SKILL_ID, TITLES, findSkill } from "@/lib/sample/course";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
-import { sundayPage, type SundayPage } from "@/lib/week";
+import { sittingTitle, sundayPage, type SundayPage } from "@/lib/week";
 
 function shareText(page: SundayPage): string {
   const lines = [`${CHILD.firstName}'s Maths week, up to ${formatDay(page.sunday)}`];
@@ -119,7 +119,7 @@ export default function Sunday() {
             </>
           )}
           {page.comingUp.map((c) => `${TITLES[c.skillId]} is checked again on ${formatDayLong(c.on)}. `)}
-          {current.kind === "step" ? `Next week begins with ${TITLES[CURRENT_SKILL_ID]}: ${STEP_NAME[current.step]}.` : null}
+          {current.kind === "step" ? `Next week begins with ${TITLES[CURRENT_SKILL_ID]}: ${sittingTitle(current.step)}.` : null}
         </p>
       </section>
 

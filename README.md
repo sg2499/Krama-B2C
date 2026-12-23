@@ -6,11 +6,16 @@ Maths practice at home, for families. A product of Zetta Metrics.
 code, address, servers, database and sign-ins. Never copy a database address,
 key or password from one to the other, and never import code across.
 
-## What is here now: H1, the outline, part (a)
+## What is here now: H1, the outline, part (a) and the public pages
 
 The child's screens, working on sample data: the first meeting with the Buddy,
 Today, the seven steps of a skill, the Buddy, the weekly plan, progress, the
 Recovery Session, the Proof Page, the Sunday Page and the account.
+
+Also the pages a parent reads first: Home, How It Works, Try One Skill, What You
+Get, Our Money Promise, Safety and Your Child's Data, Help, and the legal drafts.
+They sit in `app/(public)`, load none of the child's app and write nothing to the
+browser. Joining and sign-in come next.
 
 - **No server, no accounts, no AI.** Everything is kept in the browser that
   opens it. The Buddy's replies are written in advance and chosen by rules.
@@ -83,6 +88,8 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
 | Folder | What |
 |---|---|
 | `frontend/lib/path.ts` | The rules of the path: order, the two checks, the 7-day wait, when help is closed |
+| `frontend/lib/public.ts` | What the public pages may show from the course. Only the server reads it |
+| `frontend/tests/unit/never-again.test.mjs` | The school version's faults, held shut by a script |
 | `frontend/lib/week.ts` | The weekly plan and the Sunday Page, worked out by rule |
 | `frontend/lib/store.tsx` | What the outline remembers. Server calls replace this from H3 |
 | `frontend/lib/sample/` | Sample family, course and questions. All of it goes in H8 |

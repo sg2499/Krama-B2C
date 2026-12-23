@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { StoreProvider } from "@/lib/store";
 import { PRODUCT_CREDIT, PRODUCT_NAME, PRODUCT_SCOPE } from "@/lib/brand";
 import "./globals.css";
 
@@ -32,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={`${jakarta.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh bg-canvas font-sans text-content antialiased" suppressHydrationWarning>
-        <StoreProvider>{children}</StoreProvider>
+        {children}
       </body>
     </html>
   );

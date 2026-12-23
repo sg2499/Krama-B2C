@@ -43,7 +43,7 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
       <SampleBar />
       <header className="no-print sticky top-0 z-20 border-b border-line bg-surface xl:static">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 lg:gap-6 sm:px-6">
-          <Link href="/today" className="flex items-center gap-2.5 rounded-xl" aria-label="Krama Home, Today">
+          <Link href="/today" className="flex min-h-11 items-center gap-2.5 rounded-xl" aria-label="Krama Home, Today">
             <LogoMark className="h-9 w-9" />
             <span className="whitespace-nowrap font-display text-xl font-semibold tracking-tight">Krama Home</span>
           </Link>
