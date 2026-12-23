@@ -22,6 +22,17 @@ export type Mode = "open" | "start" | "check";
  *  Anything else becomes the closed line, whatever the message was. */
 export const ALLOWED_IN_CHECK: readonly Tone[] = ["danger", "care", "privacy", "feeling"];
 
+/** The numbers a child may need right now, kept as buttons in one place however
+ *  long the reply is. They come from what the Buddy said in its last few
+ *  replies, never from what the child typed. 112 comes with a child in danger. */
+export function helplines(chat: readonly { from: "child" | "buddy"; text: string; tone?: Tone }[]): ("1098" | "112")[] {
+  const recent = chat.slice(-HELPLINE_LINES).filter((line) => line.from === "buddy");
+  if (!recent.some((line) => line.text.includes("1098"))) return [];
+  return recent.some((line) => line.tone === "danger") ? ["1098", "112"] : ["1098"];
+}
+/** Three exchanges: the child's message and the Buddy's reply, three times. */
+export const HELPLINE_LINES = 6;
+
 /** One switch: false takes the Buddy off the screen while a check is open. */
 export const BUDDY_BESIDE_CHECKS = true;
 
@@ -259,6 +270,7 @@ function fromRecord(meaning: Meaning, c: Context): BuddyReply | null {
   const one = (key: string, en: string, hinglish: string) => say(key, "steer", { en: [en], hi: [hinglish] }, c);
   switch (meaning) {
     case "what-now":
+      if (l.step && l.then) return one("what-now", `Next is ${l.step} in ${l.current}, and then ${l.then}. That’s all for today.`, `Ab ${l.current} mein ${l.step} hai, aur phir ${l.then}. Aaj ke liye bas itna.`);
       return l.step
         ? one("what-now", `Next is ${l.step} in ${l.current}. That’s the only job. When it’s done, you’re done.`, `Ab ${l.current} mein ${l.step} hai. Bas yahi ek kaam. Ho gaya toh aaj ka ho gaya.`)
         : one("what-now", `${l.current} is resting for now. You can look at the next skill, or call it a day.`, `${l.current} abhi rest par hai. Agla skill dekh sakte ho, ya aaj ke liye bas.`);

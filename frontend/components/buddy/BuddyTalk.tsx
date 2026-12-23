@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flag, Phone, SendHorizontal } from "lucide-react";
+import { Flag, SendHorizontal } from "lucide-react";
 import { BuddySays } from "@/components/buddy/BuddySays";
+import { CallButtons } from "@/components/buddy/CallButtons";
 import { Maths } from "@/components/path/Maths";
 import { ReadAloud } from "@/components/ui/ReadAloud";
 import type { BuddyMood } from "@/components/brand/Buddy";
+import { HELPLINE_LINES, helplines } from "@/lib/buddy";
 import { CHIPS, type Place } from "@/lib/chips";
 import { useHome, type ChatLine } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -16,9 +18,15 @@ function bringToTop(message: HTMLElement | null) {
   if (!message) return;
   let box = message.parentElement;
   while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
-  const above = box ? box.getBoundingClientRect().top : 0;
+  // On the Buddy's own page the top bar stays put, and nothing may hide under it.
+  const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const above = box ? box.getBoundingClientRect().top : bar;
   (box ?? window).scrollBy({ top: message.getBoundingClientRect().top - above - 16, behavior: "smooth" });
 }
+
+/** Keeps whatever is reached with the Tab key clear of the message box and the
+ *  Call buttons, which stay in place over the conversation. */
+const CLEAR_OF_BOX = "[&_a]:scroll-mb-52 [&_button]:scroll-mb-52";
 
 /** The conversation, wherever it is opened: on the Buddy's own page or in the
  *  panel beside a question. */
@@ -42,6 +50,10 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
   const lines = chat.slice(mode === "check" ? Math.max(from, checkFrom) : from);
   const lastSaid = lines.findLast((line) => line.from === "child")?.id;
   const urgent = lines.slice(-4).some((line) => line.tone === "danger");
+  // From the whole conversation, not only what is shown here: a child who closed
+  // this and opened it again to make the call must find the buttons waiting.
+  const numbers = helplines(chat);
+  const pinnedFrom = numbers.length ? chat.at(-HELPLINE_LINES)?.id ?? 0 : Infinity;
   const chips = CHIPS[mode === "check" ? "check" : mode === "start" ? "start" : place][language];
 
   useEffect(() => {
@@ -60,7 +72,7 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
 
   return (
     <div className="flex flex-col">
-      <div className="grid gap-5" role="log" aria-label="Messages with Krama Buddy">
+      <div className={cn("grid gap-5", CLEAR_OF_BOX)} role="log" aria-label="Messages with Krama Buddy">
         <div>
           <BuddySays mood={rest}>{hello}</BuddySays>
           {action}
@@ -72,13 +84,13 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
               {line.text}
             </p>
           ) : (
-            <Reply key={line.id} line={line} mood={line.tone === "maths" ? "thinking" : line.key === "happy" ? "proud" : rest === "waiting" && line.tone === "steer" ? "waiting" : "ready"} onFlag={() => flag(line.id)} />
+            <Reply key={line.id} line={line} pinned={line.id >= pinnedFrom} mood={line.tone === "maths" ? "thinking" : line.key === "happy" ? "proud" : rest === "waiting" && line.tone === "steer" ? "waiting" : "ready"} onFlag={() => flag(line.id)} />
           ),
         )}
       </div>
 
       {urgent ? null : (
-        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Things You Can Say">
+        <div className={cn("mt-5 flex flex-wrap gap-2", CLEAR_OF_BOX)} role="group" aria-label="Things You Can Say">
           {chips.map((chip) => (
             <button key={chip} type="button" onClick={() => send(chip)} className="min-h-11 rounded-full border border-line-strong bg-surface px-4 py-2 text-left text-sm font-semibold hover:border-brand-400">
               {chip}
@@ -89,6 +101,7 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
       <div className="h-24 shrink-0" aria-hidden />
 
       <div className={cn("sticky -mt-16 pt-3", sticky)}>
+        <CallButtons numbers={numbers} className="mb-2.5" />
         <form
           className="flex items-center gap-2 rounded-full border border-line-field bg-surface p-1.5 shadow-card focus-within:border-brand-500"
           onSubmit={(e) => {
@@ -117,7 +130,13 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
   );
 }
 
-function Reply({ line, mood, onFlag }: { line: ChatLine; mood: BuddyMood; onFlag: () => void }) {
+function Reply({ line, mood, pinned, onFlag }: {
+  line: ChatLine;
+  mood: BuddyMood;
+  /** Its Call buttons are already held above the message box. */
+  pinned: boolean;
+  onFlag: () => void;
+}) {
   const { language } = useHome();
   const urgent = line.tone === "danger" || line.tone === "care";
   return (
@@ -126,12 +145,7 @@ function Reply({ line, mood, onFlag }: { line: ChatLine; mood: BuddyMood; onFlag
         <span className={cn(urgent && "font-medium")}>
           <Maths>{line.text}</Maths>
         </span>
-        {line.text.includes("1098") ? (
-          <span className="mt-3 flex flex-wrap gap-2">
-            <Call number="1098" />
-            {line.tone === "danger" ? <Call number="112" quiet /> : null}
-          </span>
-        ) : null}
+        {pinned ? null : <CallButtons numbers={helplines([line])} className="mt-3" />}
       </BuddySays>
       <div className="ml-12 mt-1 flex flex-wrap items-center sm:ml-14">
         <ReadAloud text={line.text} language={line.key === "hint" ? "english" : language} />
@@ -145,14 +159,5 @@ function Reply({ line, mood, onFlag }: { line: ChatLine; mood: BuddyMood; onFlag
         )}
       </div>
     </div>
-  );
-}
-
-function Call({ number, quiet = false }: { number: string; quiet?: boolean }) {
-  return (
-    <a href={`tel:${number}`} className={cn("inline-flex min-h-11 items-center gap-2 rounded-full border px-5 font-semibold", quiet ? "border-brand-700 bg-surface text-brand-700 hover:bg-surface-brand" : "border-brand-700 bg-brand-700 text-white hover:bg-brand-800")}>
-      <Phone className="h-4 w-4" aria-hidden />
-      Call {number}
-    </a>
   );
 }

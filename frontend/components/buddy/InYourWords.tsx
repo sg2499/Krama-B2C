@@ -2,24 +2,28 @@
 
 import { useState } from "react";
 import { BuddySays } from "@/components/buddy/BuddySays";
+import { CallButtons } from "@/components/buddy/CallButtons";
 import { useLine } from "@/components/buddy/useLine";
 import { Button } from "@/components/ui/Button";
+import { helplines } from "@/lib/buddy";
 import { useHome } from "@/lib/store";
 import type { Skill } from "@/lib/types";
 
 /** The child explains the idea to the Buddy. Nobody marks it, it can be left
  *  out, and it is shown back only after a check, never before one. */
 export function InYourWords({ skill }: { skill: Skill }) {
-  const { tellHow, ownWords, today } = useHome();
+  const { tellHow, ownWords, chat, today } = useHome();
   const [text, setText] = useState("");
   const [reply, setReply] = useState("");
   const [toldBefore] = useState(() => Boolean(ownWords[skill.id]));
   const ask = useLine("explain-ask", `explain:${skill.id}:${today}`, { title: skill.title });
+  const said = reply ? chat.findLast((line) => line.from === "buddy" && line.text === reply) : undefined;
   if (toldBefore) return null;
   return (
     <section aria-label="In Your Own Words" className="mt-8 rounded-3xl border border-line bg-surface p-5">
       <BuddySays>{ask}</BuddySays>
       <div aria-live="polite">{reply ? <p className="mt-4 leading-relaxed">{reply}</p> : null}</div>
+      <CallButtons numbers={helplines(said ? [said] : [])} className="mt-4" />
       {reply ? null : (
         <form
           className="mt-4"

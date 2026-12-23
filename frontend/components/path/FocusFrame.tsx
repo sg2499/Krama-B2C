@@ -28,7 +28,7 @@ export function FocusFrame({
   return (
     <div className="flex min-h-dvh flex-col">
       <SampleBar />
-      <header className={cn("border-b", closed ? "on-ink border-brand-950 bg-brand-gradient text-white" : "border-line bg-surface")}>
+      <header className={cn("sticky top-0 z-20 border-b xl:static", closed ? "on-ink border-brand-950 bg-brand-gradient text-white" : "border-line bg-surface")}>
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <Link
             href={closed ? "/today" : `/skill/${skillId}`}
@@ -41,22 +41,22 @@ export function FocusFrame({
             <p className="truncate font-semibold leading-tight">{STEP_NAME[step]}</p>
             <p className={cn("truncate text-sm leading-tight", closed ? "text-content-inverse-muted" : "text-content-muted")}>{title}</p>
           </div>
-          <div className="flex items-end gap-1" aria-hidden>
+          <div className="flex shrink-0 items-end gap-0.5 sm:gap-1" aria-hidden>
             {STEPS.map((s, i) => (
               <span
                 key={s}
                 style={{ height: 6 + i * 3 }}
                 className={cn(
-                  "w-2.5 rounded-[3px]",
+                  "w-1.5 rounded-[3px] sm:w-2.5",
                   s === step ? "bg-saffron-400" : states[s] === "done" || states[s] === "skipped" ? (closed ? "bg-white" : "bg-brand-600") : closed ? "bg-white/25" : "bg-brand-100",
                 )}
               />
             ))}
           </div>
+          <BuddyDock step={step} />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pt-10">{children}</main>
-      <BuddyDock step={step} />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-10 xl:pb-28">{children}</main>
     </div>
   );
 }

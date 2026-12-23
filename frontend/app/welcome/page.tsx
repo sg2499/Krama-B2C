@@ -8,6 +8,7 @@ import { ChapterField, TestField, TimeFields } from "@/components/PreferencesFor
 import { SampleBar } from "@/components/shell/SampleBar";
 import { Button } from "@/components/ui/Button";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
+import { WELCOME, fill } from "@/lib/lines";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import type { Language, Preferences } from "@/lib/types";
@@ -19,16 +20,19 @@ export default function Welcome() {
   const [page, setPage] = useState(0);
   const change = (p: Partial<Preferences>) => setDraft((d) => ({ ...d, ...p }));
 
+  /** The Buddy's own sentences, in the language picked on this very screen. */
+  const say = (line: keyof typeof WELCOME) => fill(WELCOME[line][language === "hinglish" ? "hi" : "en"], { name: CHILD.firstName });
+
   const pages = [
     {
-      say: `Hello ${CHILD.firstName}! I’m Krama Buddy.`,
+      say: say("hello"),
       body: (
         <ul className="grid gap-4 text-lg leading-relaxed">
-          <li>I’m with you at every step. I plan your day, explain things another way when one way doesn’t work, and listen when it’s been a hard day.</li>
+          <li>{say("with")}</li>
           <li>
-            <strong className="font-semibold">I’m an AI, not a person.</strong> I can make mistakes. Tell me when something doesn’t look right.
+            <strong className="font-semibold">{say("ai")}</strong> {say("wrong")}
           </li>
-          <li>Your parents can read everything we write to each other.</li>
+          <li>{say("parents")}</li>
           <li>
             <ChoiceChips<Language>
               legend="How Shall I Talk to You?"
@@ -45,9 +49,9 @@ export default function Welcome() {
       ),
       next: "Nice to Meet You",
     },
-    { say: "Which chapter is your class on?", body: <ChapterField value={draft.chapterId} onChange={(chapterId) => change({ chapterId })} />, next: "Next" },
-    { say: "When shall we meet?", body: <TimeFields prefs={draft} onChange={change} />, next: "Next" },
-    { say: "Is a Maths test coming up?", body: <TestField prefs={draft} onChange={change} />, next: "See My First Day" },
+    { say: say("chapter"), body: <ChapterField value={draft.chapterId} onChange={(chapterId) => change({ chapterId })} />, next: "Next" },
+    { say: say("time"), body: <TimeFields prefs={draft} onChange={change} />, next: "Next" },
+    { say: say("test"), body: <TestField prefs={draft} onChange={change} />, next: "See My First Day" },
   ];
   const current = pages[page]!;
 

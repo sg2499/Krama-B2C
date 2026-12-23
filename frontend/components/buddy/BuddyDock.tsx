@@ -26,8 +26,10 @@ const HELLO: Record<Place, Moment> = {
   any: "hello-any",
 };
 
-/** The Buddy, one tap away in the same corner of every screen. It knows which
- *  page the child is on, and which question. While a check is open its eyes are
+/** The Buddy, one tap away on every screen. It sits in the top bar, which stays
+ *  in view, so it can never cover something a child wants to press; a wide
+ *  screen has an empty corner for it instead. It knows which page the child is
+ *  on, and which question. While a check is open its eyes are
  *  closed: it answers a worry and never a sum. */
 export function BuddyDock({ step }: { step?: StepKey }) {
   const onStep = step !== undefined;
@@ -53,12 +55,12 @@ export function BuddyDock({ step }: { step?: StepKey }) {
           setOpen(true);
         }}
         className={cn(
-          "no-print fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full border border-saffron-300 bg-surface shadow-panel transition-transform duration-200 ease-spring active:scale-95 md:bottom-6 md:right-6 md:h-16 md:w-16",
-          onStep ? "bottom-5" : "bottom-[5.25rem]",
+          "no-print flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-saffron-300 bg-surface transition-transform duration-200 ease-spring active:scale-95",
+          "xl:fixed xl:bottom-6 xl:right-6 xl:z-30 xl:h-16 xl:w-16 xl:shadow-panel xl:focus-visible:outline-brand-500",
         )}
         aria-label="Talk to Krama Buddy"
       >
-        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className="h-10 w-10 md:h-12 md:w-12" />
+        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className="h-9 w-9 xl:h-12 xl:w-12" />
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Krama Buddy" size="sm">
         <Panel key={visit} place={place} from={from} visit={visit} onLeave={() => setOpen(false)} />
