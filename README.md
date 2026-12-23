@@ -64,7 +64,8 @@ On GitHub this folder is the private repository `sg2499/Krama-B2C`.
 
 It puts the change on a branch, looks for key files and secrets, pushes, opens a
 pull request, waits for the checks, and merges only if they pass on that exact
-commit. Vercel then builds `main` and the site changes. If it stops, it says
+commit. Vercel, connected to that repository on 23 Dec 2026, then builds `main`
+and the site changes at https://krama-home.vercel.app. If it stops, it says
 "Nothing was merged" and why. Fix that and run the same command again.
 
 - **Nothing goes straight to `main`.** GitHub enforces that only on a paid plan
