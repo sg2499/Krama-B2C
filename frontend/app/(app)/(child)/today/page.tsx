@@ -90,9 +90,10 @@ export default function Today() {
             <p className="mt-1 text-sm leading-relaxed text-jade-800">Mastered. See the proof.</p>
           </Link>
         ))}
-        {/* On a phone the button in the top bar is a picture without a word. */}
+        {/* For every screen where the button is a picture without a word. The
+            widest ones have the words on the button itself. */}
         {withBuddy ? null : (
-          <Link href="/talk-to-someone" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full pr-3 font-semibold text-content-brand underline-offset-4 hover:underline">
+          <Link href="/talk-to-someone" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full pr-3 font-semibold 2xl:hidden text-content-brand underline-offset-4 hover:underline">
             <TalkIcon />
             {TALK_TO_SOMEONE.title}
           </Link>

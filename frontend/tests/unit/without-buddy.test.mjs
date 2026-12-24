@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { beginAgain, freshState, helloDue, helloFirst, helloWaits, meet, meetBuddy, openState, setBuddy } from "../../.test-build/lib/home.mjs";
 import { handOver, handed, received } from "../../.test-build/lib/handOver.mjs";
 import { LINES, fill } from "../../.test-build/lib/lines.mjs";
@@ -155,5 +156,23 @@ describe("only these files may hold the Buddy", () => {
   test("the parent reads the same facts when joining and when turning it on", () => {
     assert.ok(BUDDY_FACTS.length === 4 && /AI/.test(BUDDY_FACTS[0]) && BUDDY_FACTS.some((f) => /read all of it/.test(f)) && BUDDY_FACTS.some((f) => /1098 and 112/.test(f)));
     for (const f of ["components/public/join/YourSay.tsx", "app/(app)/(child)/account/BuddySwitch.tsx"]) assert.match(code[f], /BUDDY_FACTS/, f);
+  });
+  test("nothing else speaks as I or me: those are the Buddy's words, or the child's own buttons", () => {
+    // Read from the syntax tree, so only words a person can see are looked at.
+    const OWN = ["I’m Stuck", "I’m Ready", "I’ve Got It", "I’ve Read It", "See What I Can Do", "Go to My Check", "Check My Answer", "Save My Answer", "My Answer Is Right", "See My First Day", "See My Progress", "Show Me How", "Give Me a Smaller Question"];
+    // The Buddy's own first question, shown only when it is the Buddy asking.
+    const BUDDY_ASKS = ["How Shall I Talk to You?"];
+    const child = files.filter((f) => (/^app\/\(app\)\/|^components\/(?!public\/|buddy\/)|^app\/[^/]+$/.test(f)) || ["lib/today.ts", "lib/week.ts", "lib/copy.ts", "lib/path.ts", "lib/sampleMarking.ts"].includes(f));
+    assert.ok(child.length > 35);
+    const found = [];
+    for (const f of child) {
+      const visit = (node) => {
+        const words = ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node) ? node.text.trim() : "";
+        if (!words.startsWith("https://") && /(?:^|[^\w-])(?:I|I’m|I’ll|I’ve|me|my|mine|myself)(?![\w-])/i.test(words) && !/^i$/.test(words) && ![...OWN, ...BUDDY_ASKS].includes(words)) found.push(`${f}: ${words}`);
+        ts.forEachChild(node, visit);
+      };
+      visit(ts.createSourceFile(f, readFileSync(join(ROOT, f), "utf8"), ts.ScriptTarget.ES2022, true, f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS));
+    }
+    assert.deepEqual(found, []);
   });
 });

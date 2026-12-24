@@ -57,7 +57,7 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold transition-colors lg:px-4",
+                      "inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold transition-colors lg:px-4",
                       active ? "bg-surface-brand text-content-brand" : "text-content-muted hover:bg-surface-sunken hover:text-content",
                     )}
                   >

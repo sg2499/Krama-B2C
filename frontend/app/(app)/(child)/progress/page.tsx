@@ -63,13 +63,13 @@ export default function ProgressPage() {
             </li>
           ))}
         </ul>
-        <ol className="mt-5 grid gap-x-10 gap-y-3 md:grid-cols-2">
+        <ol className="mt-5 grid gap-x-10 gap-y-2 md:grid-cols-2">
           {CHAPTERS.map((chapter) => {
             const statuses = Array.from({ length: 15 }, (_, i) => statusOf(chapter.skills[i] ? records[chapter.skills[i]!.id] : undefined, today));
             const count = statuses.filter((s) => s === "mastered").length;
             return (
               <li key={chapter.id} className="flex items-center gap-4">
-                <Link href={`/learn/${chapter.id}`} className="min-w-0 flex-1 py-1.5 text-sm font-semibold underline-offset-4 hover:underline">
+                <Link href={`/learn/${chapter.id}`} className="flex min-h-11 min-w-0 flex-1 items-center text-sm font-semibold underline-offset-4 hover:underline">
                   {chapter.number}. {chapter.title}
                 </Link>
                 <span role="img" aria-label={`${count} of 15 mastered`} className="grid shrink-0 grid-cols-[repeat(15,minmax(0,1fr))] gap-[3px]">
