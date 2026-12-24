@@ -15,7 +15,8 @@ Recovery Session, the Proof Page, the Sunday Page and the account.
 Also the pages a parent reads first: Home, How It Works, Try One Skill, What You
 Get, Our Money Promise, Safety and Your Child's Data, Help, and the legal drafts.
 They sit in `app/(public)`, load none of the child's app and write nothing to the
-browser. Joining and sign-in come next.
+browser. Joining, Sign In and Forgotten Password are there too. They come filled
+in with an invented family, send nothing and keep nothing that is typed.
 
 - **No server, no accounts, no AI.** Everything is kept in the browser that
   opens it. The Buddy's replies are written in advance and chosen by rules.

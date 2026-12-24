@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LAWYER, Page, Part, Points, Undecided } from "@/components/public/Prose";
+import { WE_KEEP, WE_NEVER_ASK } from "@/lib/weKeep";
 
 export const metadata: Metadata = { title: "Safety and Your Child’s Data" };
 
@@ -11,13 +12,11 @@ export default function Safety() {
       </Part>
       <Part title="What We Keep, and Why">
         <Points>
-          <li><strong className="font-semibold">Your name, email and mobile,</strong> to send you codes and the Sunday Page.</li>
-          <li><strong className="font-semibold">Your child’s first name, board and class,</strong> to open the right course.</li>
-          <li><strong className="font-semibold">Answers, hints used and dates,</strong> to plan the next step and build the Proof Page.</li>
-          <li><strong className="font-semibold">Messages with the Buddy,</strong> so that you can read them and we can check them.</li>
-          <li><strong className="font-semibold">What you agreed to, and when.</strong></li>
+          {WE_KEEP.map(({ what, why }) => (
+            <li key={what}><strong className="font-semibold">{what}</strong> {why}</li>
+          ))}
         </Points>
-        <p>We don’t ask for your child’s surname, photo, school, address or location. There are no advertisements.</p>
+        <p>{WE_NEVER_ASK}</p>
       </Part>
       <Part title="Who Can See It">
         <p>You and your child, in the same account. At Krama, only the people who run the product, and they look at a Buddy message when it has been flagged.</p>

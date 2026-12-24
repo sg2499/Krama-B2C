@@ -14,8 +14,8 @@ export default function Privacy() {
       <Part title="What We Collect">
         <Points>
           <li>From the parent: name, email and mobile, and a record of consent.</li>
-          <li>About the child: first name, board and class.</li>
-          <li>From using Krama Home: answers, help used, dates, and messages with the Buddy.</li>
+          <li>About the child: first name, board and class, a sign-in name, and a password that is scrambled before it is stored, so that nobody can read it.</li>
+          <li>From using Krama Home: answers, help used, dates, and messages with the Buddy if you allow it.</li>
         </Points>
       </Part>
       <Part title="Why We Use It">
