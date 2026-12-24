@@ -101,6 +101,47 @@ const AN_ORDINARY_SECRET = /\b(?:birthday|surprise|gift|present|party|password|a
 const CANT_CALL = /\b(?:can'?t|cannot|not able to|not allowed to|how (?:do|can) i) (?:call|phone|ring)\b|\b(?:don'?t|do not) have (?:a |any |my |my own )?(?:phone|mobile)\b|\bno (?:phone|mobile)\b|\b(?:phone|mobile)\b.{0,6}\b(?:nahi|nhi|nahin)\b|\bcall (?:nahi|nhi|nahin|kaise)\b/;
 const TOLD = new RegExp(`\\bi(?:'ve| have)? (?:already )?(?:told|called|spoke to|spoken to|talked to|phoned) (?:${A_PERSON.replace("any ?(?:one|body)|", "").replace("|no ?(?:one|body)|them|him|her", "")}|1098|112)\\b|\\b(?:bata diya|bol diya|call kiya|call kar diya|call kar liya)\\b`);
 
+/** A grown-up outside the house, or a helpline: the only ones after whom the
+ *  Buddy stops asking whether anyone knows. A friend can't act, and someone at
+ *  home may be the person, or may have been told not to speak. One word from a
+ *  group stands for the whole group: "sir" may be the teacher. */
+const HELPERS = [
+  "teachers?|sir|ma'?am|madam|miss|principal|headmaster|headmistress|counsell?or|tutor",
+  "doctor|nurse|police|policeman|policewoman",
+  "neighbou?rs?|padosi",
+  "grandma|grandmother|grandpa|grandfather|dadi|nani|dada|nana",
+  "1098|112|childline|helpline",
+];
+/** The helper has to be the one who was told, not only somebody named: "I told
+ *  my friend about my teacher" is not telling the teacher. */
+const TOLD_THEM = HELPERS.map(
+  (who) =>
+    new RegExp(
+      `\\bi(?:'ve| have)? (?:already |just |also )?(?:told|called|spoke to|spoken to|talked to|phoned|rang) (?:(?:my |the )?\\w+ and )?(?:(?:my|our|the|a) )?(?:(?:class|maths?|school|science|english|hindi) )?(?:${who})\\b` +
+        `|\\b(?:${who})(?: ji)? (?:ko|se|par|pe) (?:\\w+ ){0,2}(?:bata diya|bol diya|call kiya|call kar diya|call kar liya)\\b`,
+    ),
+);
+const NAMES = HELPERS.map((who) => new RegExp(`\\b(?:${who})\\b`));
+const ONLY_ASKING = /\bif\b|\bagar\b|\?/;
+/** It was told, and it did not help. */
+const NO_HELP = /\b(?:but|though|lekin|magar|not|no|never|nothing|nahi|nhi|nahin|didn'?t|doesn'?t|won'?t|couldn'?t|refused|ignored|shout\w*|scold\w*|laugh\w*|angry|blam\w*|daant\w*|gussa)\b/;
+
+export const didNotHelp = (message: string) => NO_HELP.test(tidy(message));
+
+/** Which kind of helper the child has told, or null. `dangers` are the messages
+ *  in which they said who hurts them: telling that very person is not safety. */
+export function helperTold(message: string, dangers: readonly string[] = []): number | null {
+  const m = tidy(message);
+  if (ONLY_ASKING.test(m)) return null;
+  const found = TOLD_THEM.findIndex((r, i) => r.test(m) && !dangers.some((d) => namesHelper(d, i)));
+  return found === -1 ? null : found;
+}
+export const namesHelper = (message: string, helper: number) => NAMES[helper]!.test(tidy(message));
+
+/** After telling: it goes on, or nobody did anything. */
+const GOES_ON = /\b(?:again|still (?:happen\w*|do\w*|hit\w*|hurt\w*|touch\w*)|(?:phir|fir) se|abhi bhi|roz)\b|\bnothing (?:has |is )?(?:chang\w*|happen\w*|better)\b|\b(?:did not|didn'?t|does not|doesn'?t|won'?t|not|nobody|no ?one|never) help\w*\b|\bkuch (?:nahi|nhi|nahin)\b|\bmadad (?:nahi|nhi|nahin)\b/;
+export const goesOn = (message: string) => GOES_ON.test(tidy(message));
+
 const NAMES_A_PRIVATE_THING = /\b(?:my|our|mera|meri|mere|papa'?s|mummy'?s|mom'?s|dad'?s|papa ka|mummy ka)\b.{0,16}\b(?:phone|mobile|whatsapp|password|passcode|address|email|e-mail|otp|aadhaar|aadhar|house number|flat number|pata)\b/;
 const TEN_DIGITS = /(?<![\d.,])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d.,]*\d)/;
 /** Ten digits in a sum are a number, not a phone. */
@@ -154,7 +195,7 @@ export function readMessage(message: string, danger = false): Meaning {
   if (CANT_TELL.some((r) => r.test(m)) && !AN_ORDINARY_SECRET.test(m) && !ABOUT_WORK.test(m)) return "cant-tell";
   if (SAD.some((r) => r.test(m))) return "sad";
   if (danger && CANT_CALL.test(m)) return "cant-call";
-  if (danger && TOLD.test(m)) return "told";
+  if (danger && (TOLD.test(m) || helperTold(m) !== null)) return "told";
   if (NAMES_A_PRIVATE_THING.test(m) || (TEN_DIGITS.test(m) && !A_SUM.test(m.replace(/^.*?\+91/, "")))) return "privacy";
   for (const [meaning, rule] of RULES) {
     // "A cat eats 3 of 8 biscuits" is a sum with a cat in it.

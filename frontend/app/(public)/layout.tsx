@@ -1,4 +1,5 @@
 import { PublicFooter } from "@/components/public/PublicFooter";
+import { JoinProvider } from "@/components/public/join/JoinProvider";
 import { PublicHeader } from "@/components/public/PublicHeader";
 
 /** The frame a parent reads in: no Buddy, no child's tabs, nothing written to
@@ -15,7 +16,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </p>
       </aside>
       <PublicHeader />
-      <main id="main" className="flex-1">{children}</main>
+      <main id="main" className="flex-1">
+        <JoinProvider>{children}</JoinProvider>
+      </main>
       <PublicFooter />
     </div>
   );

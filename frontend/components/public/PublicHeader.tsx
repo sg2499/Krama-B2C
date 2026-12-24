@@ -8,9 +8,15 @@ import { LogoMark } from "@/components/brand/Logo";
 import { PUBLIC_PAGES } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { StartButtons } from "./StartButtons";
+import { useKept } from "./useKept";
+
+/** Pages that are the way in themselves, so the header doesn’t offer it again. */
+const WAY_IN = /^\/(?:join|sign-in|forgotten-password)(?:\/|$)/;
 
 export function PublicHeader() {
   const path = usePathname();
+  const { met } = useKept();
+  const wayIn = WAY_IN.test(path);
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   // A new page starts with the menu closed.
@@ -57,7 +63,12 @@ export function PublicHeader() {
             ))}
           </ul>
         </nav>
-        <StartButtons withTry={false} size="md" className="hidden lg:flex" />
+        {met || wayIn ? null : (
+          <Link href="/sign-in" className="hidden h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-content-brand hover:bg-surface-brand lg:inline-flex">
+            Sign In
+          </Link>
+        )}
+        {wayIn ? null : <StartButtons withTry={false} size="md" className="hidden lg:flex" />}
         <button
           ref={button}
           type="button"

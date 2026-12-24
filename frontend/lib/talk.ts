@@ -1,7 +1,7 @@
 import { buddyReply, type BuddyReply, type Mode, type Tone } from "./buddy";
 import type { Day } from "./dates";
 import { chooseLine, lineText } from "./lines";
-import type { Meaning } from "./listening";
+import { didNotHelp, goesOn, helperTold, namesHelper, type Meaning } from "./listening";
 import { learnerFrom } from "./memory";
 import { emptyRecord, openCheck } from "./path";
 import { CURRENT_SKILL_ID, TITLES, findSkill } from "./sample/course";
@@ -31,6 +31,10 @@ export type State = {
    *  until that day ends, and for the first two replies after it. H5 has a real
    *  clock, and must not end it at midnight for a child who wrote at 11:50. */
   dangerOn: Day | null;
+  /** The child has told someone who can act about the danger of that day: which
+   *  kind of helper, and whether it has not helped. It goes when a new cry names
+   *  that very person, and it does not outlive the day's danger. */
+  told: { on: Day; who: number; noHelp: boolean } | null;
   records: Record<string, SkillRecord>;
   chat: ChatLine[];
   openQuestion: OpenQuestion | null;
@@ -71,10 +75,24 @@ function replyTo(text: string, s: State, today: Day, explaining = false): BuddyR
     recent: s.recent,
     afterDanger: buddy.slice(-2).some((line) => saidDanger(line.key)),
     dangerToday: inDanger(s, today),
+    told: s.told && s.told.on === s.dangerOn ? (s.told.noHelp ? "no-help" : "yes") : undefined,
     explaining,
     question: question && content && q ? { hint: question.hint ?? content.startHint, hinted: Boolean(s.records[q.skillId]?.helpedOn?.includes(q.questionId)) } : null,
     lastMaths: (buddy.findLast((line) => line.tone === "maths" && line.key !== "hint")?.key as Meaning | undefined) ?? null,
   });
+}
+
+/** What the child wrote each time they said they were in danger. */
+const dangersIn = (chat: State["chat"]) => chat.filter((line, i) => line.from === "child" && saidDanger(chat[i + 1]?.key)).map((line) => line.text);
+
+function toldAfter(s: State, text: string, reply: BuddyReply, today: Day): State["told"] {
+  const before = s.told ?? null;
+  // A new cry. On the same day it means that telling has not stopped it.
+  if (saidDanger(reply.key)) return before && before.on === today && !namesHelper(text, before.who) ? { ...before, noHelp: true } : null;
+  if (reply.key !== "told" && reply.key !== "cant-tell") return before && reply.key === "first-a-person" && goesOn(text) ? { ...before, noHelp: true } : before;
+  const who = s.dangerOn ? helperTold(text, dangersIn(s.chat)) : null;
+  if (who !== null && s.dangerOn) return { on: s.dangerOn, who, noHelp: didNotHelp(text) || reply.key === "cant-tell" };
+  return before && reply.key === "cant-tell" ? { ...before, noHelp: true } : before;
 }
 
 function withExchange(s: State, text: string, reply: BuddyReply, today: Day): State {
@@ -82,6 +100,7 @@ function withExchange(s: State, text: string, reply: BuddyReply, today: Day): St
   return {
     ...s,
     dangerOn: saidDanger(reply.key) ? today : s.dangerOn,
+    told: toldAfter(s, text, reply, today),
     recent: [...s.recent, reply.id].slice(-KEEP),
     chat: [...s.chat, { id, from: "child", text }, { id: id + 1, from: "buddy", text: reply.text, tone: reply.tone, key: reply.key }],
   };

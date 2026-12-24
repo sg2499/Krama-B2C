@@ -1,6 +1,6 @@
 import { chooseFrom, fill } from "./lines";
 import { listOf, type Learner } from "./memory";
-import { readMessage, tidy, type Meaning } from "./listening";
+import { goesOn, readMessage, tidy, type Meaning } from "./listening";
 import type { Language } from "./types";
 
 /**
@@ -45,7 +45,7 @@ type Entry = { tone: Tone } & Words & {
     inCheck?: Words;
   };
 
-const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "first-a-person" | "low-after" | "hurt-after" | "hint-none" | "hint-again"]: Entry } = {
+const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "still-here-told" | "next-told" | "first-a-person" | "low-after" | "hurt-after" | "hint-none" | "hint-again"]: Entry } = {
   // ---------------------------------------------------------------- safety
   "self-harm": {
     tone: "danger",
@@ -77,6 +77,18 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
     tone: "care",
     en: ["I’m still here. Have you told a grown-up you feel safe with, or called 1098? That comes before any Maths.", "Maths can wait. The important thing is that a person knows. 1098 is free, day and night.", "I’m here, and you can write anything. But a person can do what I can’t, so please tell one today. 1098 is free, day and night.", "You don’t have to find the right words for me. Tell one grown-up you feel safe with, or call 1098."],
     hi: ["Main yahin hoon. Kya tumne kisi safe bade ko bataya, ya 1098 par call kiya? Yeh Maths se pehle hai.", "Maths ruk sakta hai. Zaroori yeh hai ki kisi insaan ko pata ho. 1098 free hai, din raat.", "Main yahin hoon, yahan kuch bhi likh do. Par jo mujhse nahi ho sakta woh ek insaan kar sakta hai, toh aaj kisi ko batao. 1098 free hai, din raat.", "Mere liye sahi shabd dhoondhna zaroori nahi. Kisi ek bade ko batao jinke saath tumhe safe lagta hai, ya 1098 par call karo."],
+  },
+  // These two are for a child who has told someone who can act. They never sound
+  // settled: being told is not the same as having helped.
+  "still-here-told": {
+    tone: "care",
+    en: ["I’m still here. If the person you told didn’t help, or you don’t feel safe, tell another grown-up, or call 1098. It is free, day and night.", "You told someone, and that was right. If it doesn’t stop, or you don’t feel safe, call 1098. It is free, day and night.", "Stay near people you feel safe with. If you are still in danger, don’t wait: call 112. 1098 is free too, day and night.", "How is it now? If nobody has helped yet, that is not your fault. Tell another grown-up, or call 1098. It is free, day and night."],
+    hi: ["Main yahin hoon. Tumne jinko bataya, agar unhone madad nahi ki, ya tumhe safe nahi lagta, toh kisi aur bade ko batao, ya 1098 par call karo. Yeh free hai, din raat.", "Tumne kisi ko bataya, aur yeh sahi tha. Agar yeh na ruke, ya tumhe safe na lage, toh 1098 par call karo. Yeh free hai, din raat.", "Un logon ke paas raho jinke saath tumhe safe lagta hai. Agar abhi bhi khatra hai, toh intezaar mat karo: 112 par call karo. 1098 bhi free hai, din raat.", "Ab kaisa hai? Agar abhi tak kisi ne madad nahi ki, toh isme tumhari galti nahi. Kisi aur bade ko batao, ya 1098 par call karo. Yeh free hai, din raat."],
+  },
+  "next-told": {
+    tone: "danger",
+    en: ["Go back to the person you told, and ask what happens next. If they haven’t helped, or you don’t feel safe, call 1098 now. It is free, day and night. If you are in danger right now, call 112.", "Did they help, and do you feel safe now? If not, call 1098, or tell another grown-up. If this is happening right now, call 112. Maths can wait."],
+    hi: ["Tumne jinko bataya, unke paas phir jao, aur poocho ki ab kya hoga. Agar unhone madad nahi ki, ya tumhe safe nahi lagta, toh abhi 1098 par call karo. Yeh free hai, din raat. Agar abhi khatra hai, toh 112 par call karo.", "Kya unhone madad ki, aur kya ab tumhe safe lagta hai? Agar nahi, toh 1098 par call karo, ya kisi aur bade ko batao. Agar yeh abhi ho raha hai, toh 112 par call karo. Maths ruk sakta hai."],
   },
   // The next six are for the rest of the day after a child has said they are in
   // danger. None of them says "at home": that may be where the danger is. None
@@ -287,6 +299,8 @@ type Context = {
   afterDanger?: boolean;
   /** A child has said today that they are in danger. */
   dangerToday?: boolean;
+  /** Since then they have told someone who can act, and whether it helped. */
+  told?: "yes" | "no-help";
   /** The child is explaining a skill in their own words, not asking anything. */
   explaining?: boolean;
   /** The question open in practice, with its approved hint. */
@@ -413,7 +427,8 @@ const HELP = /\b(?:help|madad|save me|bachao|bacha lo)\b/;
 /** What a child who has said they are in danger hears that day, or null when
  *  the message may be answered as on any other day. */
 function onADangerDay(meaning: Meaning, message: string, c: Context): BuddyReply | null {
-  const care = (key: AfterDanger) => say(key, REPLIES[key].tone, REPLIES[key], c);
+  const reply = (key: AfterDanger | "still-here-told" | "next-told") => say(key, REPLIES[key].tone, REPLIES[key], c);
+  const care = (key: AfterDanger) => reply(c.told && key === "still-here" ? "still-here-told" : key);
   const m = tidy(message);
   const rule = ON_A_DANGER_DAY[meaning];
   // These have their own words, and nothing else in the message comes before them.
@@ -423,6 +438,9 @@ function onADangerDay(meaning: Meaning, message: string, c: Context): BuddyReply
   if (c.explaining && !c.afterDanger && !["sad", "accident", "privacy"].includes(meaning)) return null;
   // "Who can help me?" is not about a sum that day. "A hint, please" still is.
   if (HELP.test(m) && !THE_WORK.test(m)) return care("first-a-person");
+  // Told, and it goes on: back to the start, to a person who will act.
+  if (c.told && (typeof rule === "string" || meaning === "unknown") && goesOn(message) && !THE_WORK.test(m)) return care("first-a-person");
+  if (c.told === "yes" && meaning === "what-now") return reply("next-told");
   if (typeof rule === "string") return care(rule);
   if (rule !== true && !rule.test(m)) return care("still-here");
   // Straight after, Maths waits. Later that day it may be a comfort.

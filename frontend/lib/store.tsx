@@ -20,7 +20,7 @@ const KEY = KEPT_KEY;
  * and the screens that use them stay as they are.
  */
 function freshState(): State {
-  return { met: false, prefs: DEFAULT_PREFERENCES, language: "english", daysAhead: 0, stoppedOn: null, dangerOn: null, records: startingRecords(), chat: [], openQuestion: null, spoken: {}, recent: [], ownWords: {} };
+  return { met: false, prefs: DEFAULT_PREFERENCES, language: "english", daysAhead: 0, stoppedOn: null, dangerOn: null, told: null, records: startingRecords(), chat: [], openQuestion: null, spoken: {}, recent: [], ownWords: {} };
 }
 
 function load(): State {

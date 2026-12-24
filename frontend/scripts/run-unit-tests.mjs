@@ -40,6 +40,9 @@ const UNITS = [
   "lib/public.ts",
   "lib/publicPages.ts",
   "lib/stepsForParents.ts",
+  "lib/sample/joining.ts",
+  "lib/join.ts",
+  "lib/weKeep.ts",
 ];
 
 /**

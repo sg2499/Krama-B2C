@@ -2,6 +2,7 @@
 export type PublicPage = { href: string; label: string; group: "Krama Home" | "Our Promises" | "Legal"; menu?: true };
 
 export const PUBLIC_PAGES: readonly PublicPage[] = [
+  { href: "/sign-in", label: "Sign In", group: "Krama Home" },
   { href: "/how-it-works", label: "How It Works", group: "Krama Home", menu: true },
   { href: "/try", label: "Try One Skill", group: "Krama Home", menu: true },
   { href: "/what-you-get", label: "What You Get", group: "Krama Home", menu: true },
