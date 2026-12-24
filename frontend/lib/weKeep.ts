@@ -11,3 +11,12 @@ export const WE_KEEP: readonly { what: string; why: string }[] = [
   { what: "What you agreed to, and when,", why: "so that both of us can look it up." },
 ];
 export const WE_NEVER_ASK = "We don’t ask for your child’s surname, photo, school, address or location. There are no advertisements.";
+
+/** What a parent is told before they say yes to the Buddy: when joining, and
+ *  again whenever it is turned on in the account. */
+export const BUDDY_FACTS: readonly string[] = [
+  "It is an AI your child can write to. It can make mistakes, and it never marks an answer.",
+  "What your child writes is kept. You can read all of it, and your child is told so.",
+  "Someone at Krama reads a message when it has been flagged.",
+  "If a child writes that they are being hurt, it shows buttons to call 1098 and 112.",
+];

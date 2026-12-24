@@ -1,8 +1,8 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { BuddySays } from "@/components/buddy/BuddySays";
 import { InYourWords, YouSaid } from "@/components/buddy/InYourWords";
+import { Says } from "@/components/buddy/Says";
 import { useLine } from "@/components/buddy/useLine";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { STEP_ACTION } from "@/lib/copy";
@@ -64,9 +64,9 @@ export function StepDone({ skill, step, onNext }: { skill: Skill; step: StepKey;
       ) : (
         <>
           <h1 className="font-display text-display-md font-semibold sm:text-display-lg">{title}</h1>
-          <BuddySays mood={proud ? "proud" : "ready"} className="mt-6">
-            <p className="sm:text-lg">{line}</p>
-          </BuddySays>
+          <Says mood={proud ? "proud" : "ready"} className="mt-6">
+            {line ? <p className="sm:text-lg">{line}</p> : null}
+          </Says>
         </>
       )}
       {check ? (

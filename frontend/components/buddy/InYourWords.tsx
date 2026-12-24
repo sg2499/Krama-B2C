@@ -10,15 +10,17 @@ import { useHome } from "@/lib/store";
 import type { Skill } from "@/lib/types";
 
 /** The child explains the idea to the Buddy. Nobody marks it, it can be left
- *  out, and it is shown back only after a check, never before one. */
+ *  out, and it is shown back only after a check, never before one. Without the
+ *  Buddy it isn't here: a child may write something serious in any box, and
+ *  nobody would answer. */
 export function InYourWords({ skill }: { skill: Skill }) {
-  const { tellHow, ownWords, chat, today } = useHome();
+  const { tellHow, ownWords, chat, today, withBuddy } = useHome();
   const [text, setText] = useState("");
   const [reply, setReply] = useState("");
   const [toldBefore] = useState(() => Boolean(ownWords[skill.id]));
   const ask = useLine("explain-ask", `explain:${skill.id}:${today}`, { title: skill.title });
   const said = reply ? chat.findLast((line) => line.from === "buddy" && line.text === reply) : undefined;
-  if (toldBefore) return null;
+  if (toldBefore || !withBuddy) return null;
   return (
     <section aria-label="In Your Own Words" className="mt-8 rounded-3xl border border-line bg-surface p-5">
       <BuddySays>{ask}</BuddySays>
@@ -50,10 +52,10 @@ export function InYourWords({ skill }: { skill: Skill }) {
 
 /** The child's own words, read back once the check is over. */
 export function YouSaid({ skillId, step }: { skillId: string; step: string }) {
-  const { ownWords } = useHome();
+  const { ownWords, withBuddy } = useHome();
   const words = ownWords[skillId];
   const line = useLine(words ? "explain-back" : null, `said:${skillId}:${step}`);
-  if (!words) return null;
+  if (!words || !withBuddy) return null;
   return (
     <section aria-label="What You Said" className="mt-6">
       <BuddySays>

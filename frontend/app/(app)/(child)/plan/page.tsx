@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BuddySays } from "@/components/buddy/BuddySays";
+import { Says } from "@/components/buddy/Says";
 import { useLine } from "@/components/buddy/useLine";
 import { ChapterField, TestField, TimeFields } from "@/components/PreferencesForm";
 import { PageTitle } from "@/components/shell/ChildShell";
@@ -33,9 +33,9 @@ export default function PlanPage() {
   return (
     <>
       <PageTitle title="This Week’s Plan" />
-      <BuddySays className="mb-8 max-w-2xl">
+      <Says className="mb-8 max-w-2xl">
         {line}
-      </BuddySays>
+      </Says>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <ol className="relative">
           {plan.map((item, index) => (

@@ -16,13 +16,19 @@ Also the pages a parent reads first: Home, How It Works, Try One Skill, What You
 Get, Our Money Promise, Safety and Your Child's Data, Help, and the legal drafts.
 They sit in `app/(public)`, load none of the child's app and write nothing to the
 browser. Joining, Sign In and Forgotten Password are there too. They come filled
-in with an invented family, send nothing and keep nothing that is typed.
+in with an invented family, send nothing and keep nothing that is typed. One
+answer is kept: the parent's yes or no to the Buddy, for the child's screens.
 
 - **No server, no accounts, no AI.** Everything is kept in the browser that
   opens it. The Buddy's replies are written in advance and chosen by rules.
 - **The Buddy is on every screen,** checks included. While a check is open it
   answers a worry and never a sum. `BUDDY_BESIDE_CHECKS` in
   `frontend/lib/buddy.ts` takes it off the check screens.
+- **A parent can say no to the Buddy,** when joining or later in the account.
+  Then there is no AI, no character and no box to write a message in. Every
+  screen asks `withBuddy` in the store. An answer that can't be read is a no.
+- **Talk to Someone** gives 1098, 112 and a grown-up, with nothing to type. It
+  takes the Buddy's place on every screen, and is in every child's account.
 - **The word list in `listening.ts` is not a safety system.** The real one, with
   a person at Krama behind it, comes with H5.
 - **All questions and replies are drafts.** Nothing here may be shown to a real
@@ -98,6 +104,8 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
 | `frontend/lib/sampleMarking.ts` | Marks the sample questions only. The real marking rules come in H2 |
 | `frontend/lib/today.ts` | The one job on Today, by the same rules as the plan |
 | `frontend/lib/lines.ts` | What the Buddy says first, moment by moment, in both languages, never the same twice running |
+| `frontend/lib/plain.ts` | What the page says instead when there is no Buddy, and the words of Talk to Someone |
+| `frontend/lib/home.ts` | How the kept record begins, is read back, and changes with a parent's yes or no |
 | `frontend/lib/listening.ts` | What a child's message is about. Danger is looked for first, Maths last |
 | `frontend/lib/buddy.ts` | The Buddy's replies, and the lock that closes Maths during a check. The real Buddy comes in H5 behind the same function |
 | `frontend/lib/memory.ts` | What the Buddy knows, worked out from the child's own answers |

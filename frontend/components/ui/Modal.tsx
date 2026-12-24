@@ -190,7 +190,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="group/close inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-surface text-content-muted transition duration-200 ease-spring hover:border-brand-300 hover:bg-surface-brand hover:text-content-brand active:scale-95"
+            className="group/close inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-surface text-content-muted transition duration-200 ease-spring hover:border-brand-300 hover:bg-surface-brand hover:text-content-brand active:scale-95"
           >
             {/* The glyph turns a quarter on hover -- an X is symmetric, so it
                 lands looking unchanged; only the motion says "this closes". */}

@@ -19,7 +19,7 @@ const fresh = (language = "english", mode = "open") => {
   const records = startingRecords();
   if (mode === "check") records["equivalent-fractions"] = { start: [], practise: [], apply: [], fix: [], learnedOn: T, check: { openedOn: T, answers: [] } };
   const step = { start: "start", question: "practise" }[mode];
-  return { met: true, prefs: DEFAULT_PREFERENCES, language, daysAhead: 0, stoppedOn: null, dangerOn: null, told: null, records, chat: [], openQuestion: step ? { skillId: "equivalent-fractions", step, questionId: "P5-FRAC-03" } : null, spoken: {}, recent: [], ownWords: {} };
+  return { met: true, buddy: "on", metBuddy: true, prefs: DEFAULT_PREFERENCES, language, daysAhead: 0, stoppedOn: null, dangerOn: null, told: null, records, chat: [], openQuestion: step ? { skillId: "equivalent-fractions", step, questionId: "P5-FRAC-03" } : null, spoken: {}, recent: [], ownWords: {} };
 };
 const talk = (s, messages, day = T) => messages.reduce((now, m) => sayTo(now, m, day), s);
 const last = (s) => s.chat.at(-1);

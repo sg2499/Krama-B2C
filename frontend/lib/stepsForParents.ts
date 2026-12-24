@@ -12,7 +12,7 @@ function questions(step: StepKey): string {
 const LINE: Record<StepKey, string> = {
   start: `${questions("start")} before any teaching, to see where to begin. No marks.`,
   learn: "One short lesson: one idea, one picture to move, one worked example.",
-  practise: `${questions("practise")}. A wrong answer brings a hint, then one short question from the Buddy, then the working.`,
+  practise: `${questions("practise")}. A wrong answer brings a hint, then one short question, then the working.`,
   apply: `${questions("apply")} from daily life, such as sharing a roti or edging a mat.`,
   fix: `${questions("fix")} on the older idea underneath. It comes only when practice shows a wobble.`,
   check: `${questions("check")} your child hasn’t seen, with all Maths help closed.`,

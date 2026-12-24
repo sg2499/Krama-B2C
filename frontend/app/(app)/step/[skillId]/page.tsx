@@ -17,10 +17,13 @@ import type { Skill, StepKey } from "@/lib/types";
  *  so there is no way to jump to one by typing it. */
 export default function StepPage() {
   const { skillId } = useParams<{ skillId: string }>();
-  const { met, lock } = useHome();
+  const { met, lock, helloBefore } = useHome();
   const router = useRouter();
   const skill = findSkill(skillId)?.skill;
-  const elsewhere = !met ? "/welcome" : !skill?.content ? `/skill/${skillId}` : lock && lock.skillId !== skillId ? `/step/${lock.skillId}` : null;
+  // Asked once, as the step opens. A check that ends while the Buddy is waiting
+  // to say hello must still show the child how it went.
+  const [helloNow] = useState(() => helloBefore(`/step/${skillId}`));
+  const elsewhere = !met || helloNow ? "/welcome" : !skill?.content ? `/skill/${skillId}` : lock && lock.skillId !== skillId ? `/step/${lock.skillId}` : null;
   useEffect(() => {
     if (elsewhere) router.replace(elsewhere);
   }, [elsewhere, router]);

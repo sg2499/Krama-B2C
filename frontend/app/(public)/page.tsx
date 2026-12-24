@@ -46,7 +46,7 @@ export default function Home() {
           <h2 id="day" className="font-display text-display-md font-semibold sm:text-display-lg">One Job a Day, Then It’s Over</h2>
           <div className="mt-4 grid max-w-prose gap-4 text-lg leading-relaxed">
             <p>Your child opens Krama Home and finds one job, not a menu. You choose the days, and 10, 15 or 20 minutes.</p>
-            <p>A wrong answer brings a hint. Still stuck, and the Buddy asks one short question. After that, it shows the working.</p>
+            <p>A wrong answer brings a hint. Still stuck, and one short question follows. After that comes the working.</p>
             <p>When the day’s part is finished, the screen says so and lets your child go.</p>
           </div>
           <More href="/how-it-works">See How It Works</More>
@@ -60,7 +60,7 @@ export default function Home() {
             <h2 id="buddy" className="font-display text-display-md font-semibold sm:text-display-lg">Krama Buddy Asks Before It Tells</h2>
             <div className="mt-4 grid max-w-prose gap-4 text-lg leading-relaxed">
               <p>The Buddy is beside your child on every screen, in English or Hinglish. It is an AI, and it tells your child so.</p>
-              <p>You can read every message. You can also say no to the Buddy and keep the lessons, practice, hints and checks.</p>
+              <p>You can read every message. You can also say no to the Buddy, now or later, and keep the lessons, practice, hints and checks.</p>
             </div>
             <More href="/safety">Read About Safety</More>
           </div>

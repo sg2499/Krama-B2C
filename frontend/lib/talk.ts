@@ -6,7 +6,7 @@ import { learnerFrom } from "./memory";
 import { emptyRecord, openCheck } from "./path";
 import { CURRENT_SKILL_ID, TITLES, findSkill } from "./sample/course";
 import { CHILD } from "./sample/family";
-import type { Language, Preferences, SkillRecord, StepKey } from "./types";
+import type { BuddyChoice, Language, Preferences, SkillRecord, StepKey } from "./types";
 
 /**
  * A conversation with the Buddy, from what the child typed to what is kept.
@@ -22,6 +22,10 @@ export type OpenQuestion = { skillId: string; step: Exclude<StepKey, "learn" | "
 
 export type State = {
   met: boolean;
+  buddy: BuddyChoice;
+  /** The Buddy has said hello: that it is an AI, and that parents can read
+   *  everything. It says nothing else before that. */
+  metBuddy: boolean;
   prefs: Preferences;
   language: Language;
   daysAhead: number;
@@ -52,6 +56,12 @@ export const KEEP = 150;
 export function modeOf(s: State): Mode {
   if (openCheck(s.records)) return "check";
   return s.openQuestion?.step === "start" ? "start" : "open";
+}
+
+/** Whether this child has the Buddy now: the parent said yes, and they have
+ *  met. Every screen and every message asks this one question. */
+export function hasBuddy(s: Pick<State, "buddy" | "metBuddy">): boolean {
+  return s.buddy === "on" && s.metBuddy;
 }
 
 /** What the child said, never the Buddy's own next words, is what counts. */
@@ -95,7 +105,10 @@ function toldAfter(s: State, text: string, reply: BuddyReply, today: Day): State
   return before && reply.key === "cant-tell" ? { ...before, noHelp: true } : before;
 }
 
+/** The one place a message is kept. Without the Buddy nothing is, whichever
+ *  screen or tab it came from. */
 function withExchange(s: State, text: string, reply: BuddyReply, today: Day): State {
+  if (!hasBuddy(s)) return s;
   const id = (s.chat.at(-1)?.id ?? 0) + 1;
   return {
     ...s,
@@ -108,6 +121,7 @@ function withExchange(s: State, text: string, reply: BuddyReply, today: Day): St
 
 /** The child says something to the Buddy. */
 export function sayTo(s: State, text: string, today: Day): State {
+  if (!hasBuddy(s)) return s;
   const reply = replyTo(text, s, today);
   // Maths help counts as help on the question in hand, wherever it was given.
   const q = s.openQuestion;
@@ -123,10 +137,11 @@ export function sayTo(s: State, text: string, today: Day): State {
 /** The child explains a skill in their own words. What the Buddy says is worked
  *  out once, so the screen and the kept conversation always agree. */
 export function explainTo(s: State, skillId: string, text: string, today: Day): { said: string; keep: (s: State) => State } {
+  if (!hasBuddy(s)) return { said: "", keep: (now) => now };
   // Read for safety first: a child may use any box to say something hard.
   const heard = replyTo(text, s, today, true);
   const urgent = heard.tone === "danger" || heard.tone === "care" || heard.tone === "privacy";
   const id = chooseLine("explain-thanks", s.recent, inDanger(s, today));
   const reply: BuddyReply = urgent ? heard : { id, key: "explain-thanks", tone: "about", text: lineText(id, s.language) };
-  return { said: reply.text, keep: (now) => withExchange(urgent ? now : { ...now, ownWords: { ...now.ownWords, [skillId]: text } }, text, reply, today) };
+  return { said: reply.text, keep: (now) => withExchange(urgent || !hasBuddy(now) ? now : { ...now, ownWords: { ...now.ownWords, [skillId]: text } }, text, reply, today) };
 }

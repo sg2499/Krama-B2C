@@ -30,7 +30,7 @@ export function YourChild() {
       >
         <Field
           label="Child’s First Name"
-          hint="What the Buddy will call them. Please leave out the surname."
+          hint="What Krama Home will call them. Please leave out the surname."
           autoComplete="off"
           value={firstName}
           onChange={(value) => {

@@ -30,11 +30,13 @@ export default function Safety() {
           <li>It can make mistakes. It never marks an answer.</li>
           <li>It asks before it tells, and gives no Maths help during a check.</li>
           <li>You can read every message, and your child knows that.</li>
-          <li>You can say no to the Buddy. Lessons, practice, hints and checks still work.</li>
+          <li>You can say no to the Buddy when you join, or turn it off later. Lessons, practice, hints and checks still work.</li>
+          <li>When it is turned off, the messages so far are kept for you to read, and deleted with the account.</li>
         </Points>
       </Part>
       <Part title="If a Child Says Something Worrying">
-        <p>If a child writes that someone is hurting them, or that they want to hurt themselves, the Buddy stops the lesson talk. It shows two buttons at once: Childline on 1098, and 112 for danger right now.</p>
+        <p>If a child writes that someone is hurting them, or that they want to hurt themselves, the Buddy stops the lesson talk. It shows two buttons at once: the Child Helpline on 1098, and 112 for danger right now.</p>
+        <p>The same two buttons are on a page called Talk to Someone, in every child’s account, with the Buddy or without. There is nothing to type there, and we keep no note that it was opened.</p>
         <Undecided>
           <p>Who at Krama is told, how quickly, and when a parent is told. We will settle this with our lawyer and write it here before any child joins.</p>
         </Undecided>
