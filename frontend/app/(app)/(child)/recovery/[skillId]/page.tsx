@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { BuddySays } from "@/components/buddy/BuddySays";
+import { Says } from "@/components/buddy/Says";
 import { useLine } from "@/components/buddy/useLine";
 import { HelpClosed } from "@/components/HelpClosed";
 import { Missing } from "@/components/Missing";
@@ -22,7 +22,7 @@ export default function RecoveryPage() {
   );
 }
 
-/** One weak idea, taken again from the start with the Buddy. */
+/** One weak idea, taken again from the start. */
 function Recovery() {
   const { skillId } = useParams<{ skillId: string }>();
   const { nextOf, finishRecovery, today } = useHome();
@@ -58,10 +58,10 @@ function Recovery() {
       </p>
       {at === 0 ? (
         <>
-          <BuddySays className="mt-6">
+          <Says card className="mt-6">
             <p><Maths>{lesson.before}</Maths></p>
             <div className="-ml-3 mt-1"><ReadAloud text={lesson.before} /></div>
-          </BuddySays>
+          </Says>
           <p className="mb-4 mt-6 font-semibold">Play with this until you can say what stays the same.</p>
           {lesson.picture === "fraction" ? <FractionPicture /> : <AreaPicture />}
           <Button size="lg" variant="accent" className="mt-8 w-full sm:w-auto" onClick={go}>I’ve Got It</Button>
@@ -72,9 +72,9 @@ function Recovery() {
             <span className="mb-1 block text-sm font-semibold text-content-muted">The idea comes from this question</span>
             <Maths>{asks[at - 1]!.prompt}</Maths>
           </p>
-          <BuddySays key={at} mood={option?.right ? "proud" : "thinking"} className="mt-6 sm:text-lg">
+          <Says card key={at} mood={option?.right ? "proud" : "thinking"} className="mt-6 sm:text-lg">
             <p><Maths>{ask.ask}</Maths></p>
-          </BuddySays>
+          </Says>
           <div className="mt-5 grid gap-3 sm:pl-17">
             {ask.options.map((o, i) => (
               <button
@@ -96,9 +96,9 @@ function Recovery() {
         </>
       ) : (
         <>
-          <BuddySays mood="proud" className="mt-6 sm:text-lg">
+          <Says mood="proud" className="mt-6 sm:text-lg">
             {at < last ? null : endLine}
-          </BuddySays>
+          </Says>
           <ButtonLink href="/today" size="lg" variant="accent" className="mt-8 w-full sm:w-auto">Back to Today</ButtonLink>
         </>
       )}

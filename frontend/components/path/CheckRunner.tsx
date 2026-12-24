@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
-import { BuddySays } from "@/components/buddy/BuddySays";
+import { Says } from "@/components/buddy/Says";
+import { TalkIcon } from "@/components/shell/TalkToSomeone";
 import { useLine } from "@/components/buddy/useLine";
 import { Button } from "@/components/ui/Button";
 import { ReadAloud } from "@/components/ui/ReadAloud";
 import { STEP_SIZE } from "@/lib/path";
 import { isOverZero, markSample, OVER_ZERO_IN_CHECK } from "@/lib/sampleMarking";
+import { TALK_TO_SOMEONE } from "@/lib/plain";
 import { useHome } from "@/lib/store";
 import type { Skill } from "@/lib/types";
 import { AnswerInput, isAnswered, NotYetAnAnswer } from "./AnswerInput";
@@ -18,16 +20,16 @@ type CheckStep = "check" | "followup";
 
 /** Before a check opens: what is about to happen, and the choice to begin. */
 export function CheckDoor({ skill, step }: { skill: Skill; step: CheckStep }) {
-  const { openCheckFor, today } = useHome();
+  const { openCheckFor, today, withBuddy } = useHome();
   const line = useLine(step === "check" ? "door-check" : "door-followup", `door:${skill.id}:${step}:${today}`, { title: skill.title });
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="font-display text-display-md font-semibold">{step === "check" ? "Show What You Can Do Alone" : "Is It Still There?"}</h1>
-      <BuddySays className="mt-6">{line}</BuddySays>
+      <Says className="mt-6">{line}</Says>
       <ul className="mt-6 grid gap-3 leading-relaxed">
-        {["Hints and lessons stay closed until your last answer.", "The Buddy stays with you, but can’t help with the Maths.", "You get one try at each question, so read it twice.", "There is no timer."].map((line) => (
+        {["Hints and lessons stay closed until your last answer.", withBuddy ? "The Buddy stays with you, but can’t help with the Maths." : `${TALK_TO_SOMEONE.title} stays open. There is no Maths in it.`, "You get one try at each question, so read it twice.", "There is no timer."].map((line) => (
           <li key={line} className="flex gap-3">
-            <Lock className="mt-1 h-4 w-4 shrink-0 text-brand-500" aria-hidden />
+            {line.startsWith(TALK_TO_SOMEONE.title) ? <TalkIcon className="mt-1 h-4 w-4 text-brand-500" /> : <Lock className="mt-1 h-4 w-4 shrink-0 text-brand-500" aria-hidden />}
             {line}
           </li>
         ))}

@@ -19,8 +19,8 @@ const QUESTIONS: { about: string; items: { q: string; a: React.ReactNode }[] }[]
   {
     about: "Learning",
     items: [
-      { q: "My child is stuck. What happens?", a: "“I’m Stuck” brings a hint. After that the Buddy asks one short question, and then your child can ask to be shown how." },
-      { q: "Why is help closed in a check?", a: "Because the check answers one question: can your child do this alone? A worry can still be told to the Buddy, but it gives no Maths." },
+      { q: "My child is stuck. What happens?", a: "“I’m Stuck” brings a hint. After that comes one short question, and then your child can ask to be shown how." },
+      { q: "Why is help closed in a check?", a: "Because the check answers one question: can your child do this alone? A worry can still be told: to the Buddy, or through Talk to Someone. Neither gives any Maths." },
       { q: "What does Mastered mean?", a: "Two new questions right with help closed, and two more right a week later. Nothing else earns that word." },
       { q: "A check went wrong. Is that bad?", a: "No. It found something early. A Recovery Session takes the idea slowly, and a fresh check follows." },
       { q: "A right answer was marked wrong. What do we do?", a: "Press “This Doesn’t Look Right” under the question. A person at Krama checks it." },
@@ -30,10 +30,10 @@ const QUESTIONS: { about: string; items: { q: string; a: React.ReactNode }[] }[]
     about: "The Buddy and Your Account",
     items: [
       { q: "Can I read what my child writes to the Buddy?", a: "Yes, all of it, in your child’s account. Your child is told this at the first meeting." },
-      { q: "Can I say no to the Buddy?", a: "Yes. Lessons, practice, hints and checks work without it." },
+      { q: "Can I say no to the Buddy?", a: "Yes, when you join or later. Lessons, practice, hints and checks work without it. To turn it off or on, open your child’s account and choose Krama Buddy." },
       { q: "Does it speak Hindi?", a: "The Buddy can write in Hinglish. Lessons and questions stay in English, as they are at school." },
       { q: "We forgot the password. What do we do?", a: <>Go to <Link href="/forgotten-password" className={link}>Forgotten Password</Link>. A code to your email lets you choose a new one.</> },
-      { q: "What is the Parent Code?", a: "A six-digit code sent to you, for the things only a parent should do: paying, cancelling, changing your contact, or deleting the account." },
+      { q: "What is the Parent Code?", a: "A six-digit code sent to you, for the things only a parent should do: paying, cancelling, turning the Buddy on or off, changing your contact, or deleting the account." },
       { q: "What do you keep about my child?", a: <>It is all on one page: <Link href="/safety" className={link}>Safety and Your Child’s Data</Link>.</> },
     ],
   },

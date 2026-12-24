@@ -21,19 +21,21 @@ const TABS = [
 
 function useTabs() {
   const path = usePathname();
-  return TABS.map((tab) => ({ ...tab, active: [tab.href, ...tab.also].some((p) => path === p || path.startsWith(`${p}/`)) }));
+  const { withBuddy } = useHome();
+  return TABS.filter((tab) => withBuddy || tab.href !== "/buddy").map((tab) => ({ ...tab, active: [tab.href, ...tab.also].some((p) => path === p || path.startsWith(`${p}/`)) }));
 }
 
 export function ChildShell({ children }: { children: React.ReactNode }) {
-  const { met } = useHome();
+  const { met, helloBefore } = useHome();
   const router = useRouter();
   const tabs = useTabs();
   const path = usePathname();
 
+  const toWelcome = !met || helloBefore(path);
   useEffect(() => {
-    if (!met) router.replace("/welcome");
-  }, [met, router]);
-  if (!met) return null;
+    if (toWelcome) router.replace("/welcome");
+  }, [toWelcome, router]);
+  if (toWelcome) return null;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -82,9 +84,9 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-safe md:hidden">
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
+        <ul className="mx-auto flex max-w-lg">
           {tabs.map(({ href, label, icon: Icon, active }) => (
-            <li key={href}>
+            <li key={href} className="flex-1">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}

@@ -22,7 +22,7 @@ export default function Privacy() {
         <p>To run the account, plan the child’s practice, mark answers, show proof to the parent, and keep children safe. Not for advertising, and never to sell.</p>
       </Part>
       <Part title="Consent">
-        <p>A parent gives consent before a child’s account opens. The account and the Buddy are asked about separately, and the Buddy can be refused. Consent can be withdrawn in the account at any time.</p>
+        <p>A parent gives consent before a child’s account opens. The account and the Buddy are asked about separately, and the Buddy can be refused, or turned off later. Consent can be withdrawn in the account at any time.</p>
       </Part>
       <Part title="What You Can Ask For">
         <p>To see the record, correct it, download it, or have it deleted.</p>

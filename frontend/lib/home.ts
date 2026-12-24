@@ -1,0 +1,60 @@
+import { DEFAULT_PREFERENCES, startingRecords } from "./sample/family";
+import { openCheck } from "./path";
+import type { State } from "./talk";
+import type { BuddyChoice, Preferences } from "./types";
+
+/** How the outline's one record begins, is read back, and changes when a parent
+ *  says yes or no to the Buddy. Kept apart from the screens so it can be tested. */
+export function freshState(buddy: BuddyChoice = "on"): State {
+  return { met: false, buddy, metBuddy: false, prefs: DEFAULT_PREFERENCES, language: "english", daysAhead: 0, stoppedOn: null, dangerOn: null, told: null, records: startingRecords(), chat: [], openQuestion: null, spoken: {}, recent: [], ownWords: {} };
+}
+
+/**
+ * The record this browser holds, with the answer a parent has just given in
+ * joining, if there is one. `raw` is null when nothing is kept here yet and
+ * undefined when the browser would not say.
+ *
+ * It fails to No. A record that can't be read may have held a parent's No, so
+ * the Buddy stays off. Only a readable record from before the question was
+ * asked counts as a yes.
+ */
+export function openState(raw: string | null | undefined, handed: BuddyChoice | null = null): State {
+  if (raw === null) return freshState(handed ?? "on");
+  try {
+    const kept = JSON.parse(raw ?? "") as Partial<State> | null;
+    if (kept && typeof kept === "object" && !Array.isArray(kept)) {
+      const buddy = handed ?? (kept.buddy === undefined || kept.buddy === "on" ? "on" : "off");
+      return { ...freshState(), ...kept, buddy, metBuddy: kept.metBuddy ?? kept.met === true };
+    }
+  } catch {
+    // Unreadable, or the browser keeps nothing: begin again, without the Buddy.
+  }
+  return freshState(handed ?? "off");
+}
+
+/** "Start the Outline Over" forgets the child's work, never a parent's answer. */
+export const beginAgain = (s: State): State => freshState(s.buddy);
+
+export const setBuddy = (s: State, buddy: BuddyChoice): State => ({ ...s, buddy });
+/** The first screens are finished. With the Buddy on, that was its hello too. */
+export const meet = (s: State, prefs: Preferences): State => ({ ...s, met: true, metBuddy: metNow(s), prefs });
+export const meetBuddy = (s: State): State => ({ ...s, metBuddy: metNow(s) });
+/** It never arrives in the middle of a check. */
+const metNow = (s: State): boolean => s.metBuddy || (s.buddy === "on" && !openCheck(s.records));
+
+/** Turned on later, the Buddy still says first that it is an AI and that
+ *  parents can read everything. An open check is finished before that. */
+export function helloDue(s: Pick<State, "met" | "buddy" | "metBuddy" | "records">): boolean {
+  return s.met && s.buddy === "on" && !s.metBuddy && !openCheck(s.records);
+}
+
+/** Turned on while a check is open: it waits for the last answer, whichever page
+ *  is opened, the first screens included. */
+export function helloWaits(s: Parameters<typeof helloDue>[0]): boolean {
+  return s.met && s.buddy === "on" && !s.metBuddy && Boolean(openCheck(s.records));
+}
+
+/** Pages the hello never gets in the way of: where a parent has just turned the
+ *  Buddy on, and where a child finds a person to talk to. */
+const LEFT_ALONE = ["/account", "/talk-to-someone"];
+export const helloFirst = (s: Parameters<typeof helloDue>[0], path: string): boolean => helloDue(s) && !LEFT_ALONE.includes(path);

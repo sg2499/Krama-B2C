@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Lightbulb } from "lucide-react";
 import { BuddyFace, type BuddyMood } from "@/components/brand/Buddy";
-import { BuddySays } from "@/components/buddy/BuddySays";
+import { Says } from "@/components/buddy/Says";
 import { useLine } from "@/components/buddy/useLine";
 import { Button } from "@/components/ui/Button";
 import { ReadAloud } from "@/components/ui/ReadAloud";
@@ -20,8 +20,9 @@ import { ReportQuestion } from "./ReportQuestion";
 type OpenStep = Extract<StepKey, "start" | "practise" | "apply" | "fix">;
 
 /** How much help has been opened on this question, in the order it opens:
- *  the approved hint, then one short question from the Buddy, then the working. */
-type Help = "none" | "hint" | "buddy" | "working";
+ *  the approved hint, then one short question, then the working. With the Buddy
+ *  or without, it is the same question, written and approved by people. */
+type Help = "none" | "hint" | "smaller" | "working";
 
 export function PracticeRunner({ skill, step, onDone }: { skill: Skill; step: OpenStep; onDone: () => void }) {
   const { recordOf } = useHome();
@@ -44,7 +45,7 @@ export function PracticeRunner({ skill, step, onDone }: { skill: Skill; step: Op
 }
 
 function QuestionPage({ skill, step, question, place, last, onNext }: { skill: Skill; step: OpenStep; question: Question; place: string; last: boolean; onNext: () => void }) {
-  const { saveAnswer, noteHelp, recordOf, enterQuestion } = useHome();
+  const { saveAnswer, noteHelp, recordOf, enterQuestion, withBuddy } = useHome();
   const helpedElsewhere = Boolean(recordOf(skill.id).helpedOn?.includes(question.id));
   const [value, setValue] = useState("");
   const [wrong, setWrong] = useState<{ given: string; mark: Mark }[]>([]);
@@ -103,7 +104,7 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
     }
     noteHelp(skill.id, question.id);
     setWrong([...wrong, { given: value, mark }]);
-    setHelp(help === "none" && wrong.length === 0 ? "hint" : "buddy");
+    setHelp(help === "none" && wrong.length === 0 ? "hint" : "smaller");
     if (question.kind === "choice") setValue("");
   }
 
@@ -115,7 +116,7 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
   /** The child asked for help before a second try. */
   function moreHelp() {
     noteHelp(skill.id, question.id);
-    setHelp(help === "none" ? "hint" : "buddy");
+    setHelp(help === "none" ? "hint" : "smaller");
   }
 
   function showWorking() {
@@ -147,7 +148,7 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
         <AnswerInput question={question} value={value} onChange={change} disabled={settled !== null} crossed={question.kind === "choice" ? wrong.map((w) => w.given) : []} />
 
         <NotYetAnAnswer show={overZero} />
-        <div role="status">{moment === "quiet" ? <BuddySays className="mt-6 animate-fade-in">{line}</BuddySays> : null}</div>
+        <div role="status">{moment === "quiet" ? <Says className="mt-6 animate-fade-in">{line}</Says> : null}</div>
 
         <div ref={result} aria-live="polite" className="grid gap-4 empty:hidden [&>*]:mt-6 [&>*+*]:mt-0">
           {settled === "right" ? (
@@ -173,8 +174,9 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
             </div>
           ) : null}
 
-          {!settled && help === "buddy" && question.buddyAsk ? (
-            <BuddySays mood={reply?.right ? "proud" : "thinking"}>
+          {!settled && help === "smaller" && question.buddyAsk ? (
+            <Says card mood={reply?.right ? "proud" : "thinking"}>
+              {withBuddy ? null : <h2 className="mb-2 font-display text-xl font-semibold">A Smaller Question First</h2>}
               <p><Maths>{question.buddyAsk.ask}</Maths></p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {question.buddyAsk.options.map((option) => (
@@ -193,7 +195,7 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
                 ))}
               </div>
               {reply ? <p className="mt-3 animate-fade-in"><Maths>{reply.reply}</Maths></p> : null}
-            </BuddySays>
+            </Says>
           ) : null}
 
           {settled === "shown" ? (
@@ -218,13 +220,13 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
               <Button key="answer" type="submit" size="lg" disabled={!isAnswered(question, value)} className="w-full sm:w-auto">
                 {step === "start" ? "Save My Answer" : "Check My Answer"}
               </Button>
-              {step === "start" ? null : help === "buddy" && (reply || wrong.length >= 2) ? (
+              {step === "start" ? null : help === "smaller" && (reply || wrong.length >= 2) ? (
                 <Button variant="secondary" size="lg" onClick={showWorking} className="w-full sm:w-auto">
                   Show Me How
                 </Button>
-              ) : help !== "buddy" ? (
+              ) : help !== "smaller" ? (
                 <Button variant="secondary" size="lg" onClick={moreHelp} className="w-full sm:w-auto">
-                  {help === "none" ? "I’m Stuck" : "Ask the Buddy"}
+                  {help === "none" ? "I’m Stuck" : withBuddy ? "Ask the Buddy" : "Give Me a Smaller Question"}
                 </Button>
               ) : null}
             </>
@@ -236,9 +238,11 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
   );
 }
 
-/** A word from the Buddy inside a result, small enough to leave the result first. */
+/** A word from the Buddy inside a result, small enough to leave the result first.
+ *  Without the Buddy the result says it all. */
 function BuddyLine({ mood, children }: { mood: BuddyMood; children: string }) {
-  return children ? (
+  const { withBuddy } = useHome();
+  return children && withBuddy ? (
     <p className="mt-2 flex items-start gap-2 leading-relaxed">
       <BuddyFace mood={mood} className="-mt-0.5 h-8 w-8" />
       <span className="pt-0.5">

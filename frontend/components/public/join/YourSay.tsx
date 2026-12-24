@@ -6,9 +6,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Problem, useProblems } from "@/components/ui/Field";
 import { agree, setConsent, stepHref, type Consent } from "@/lib/join";
 import { cn } from "@/lib/utils";
-import { WE_KEEP, WE_NEVER_ASK } from "@/lib/weKeep";
+import { BUDDY_FACTS, WE_KEEP, WE_NEVER_ASK } from "@/lib/weKeep";
 import { useJoin } from "./JoinProvider";
-import { OutlineNote, Step, useMove } from "./Step";
+import { Step, useMove } from "./Step";
 
 const link = "font-semibold text-content-brand underline underline-offset-4";
 const BUDDY_CHOICES = [
@@ -71,10 +71,7 @@ export function YourSay() {
           <h2 id="buddy" className="font-display text-display-sm font-semibold">Krama Buddy</h2>
           <div className="mt-3 leading-relaxed">
             <Points>
-              <li>It is an AI your child can write to. It can make mistakes, and it never marks an answer.</li>
-              <li>What your child writes is kept. You can read all of it, and your child is told so.</li>
-              <li>Someone at Krama reads a message when it has been flagged.</li>
-              <li>If a child writes that they are being hurt, it shows buttons to call 1098 and 112.</li>
+              {BUDDY_FACTS.map((fact) => <li key={fact}>{fact}</li>)}
             </Points>
           </div>
           <div
@@ -85,7 +82,7 @@ export function YourSay() {
             className="mt-5"
           >
             <p id="buddy-question" className="font-semibold">May Your Child Use the Buddy?</p>
-            <p id="buddy-either" className="mt-1 text-sm leading-relaxed text-content-muted">Lessons, practice, hints and checks work either way.</p>
+            <p id="buddy-either" className="mt-1 text-sm leading-relaxed text-content-muted">Lessons, practice, hints and checks work either way. You can change this later in the account.</p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {BUDDY_CHOICES.map(({ value, label }) => (
                 <label key={value} className={cn("flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border bg-surface px-4 font-semibold hover:border-brand-400", problems.buddy ? "border-coral-600" : j.consent.buddy === value ? "border-brand-700" : "border-line-field")}>
@@ -105,7 +102,6 @@ export function YourSay() {
             </div>
           </div>
           <Problem id="buddy-problem">{problems.buddy}</Problem>
-          {j.consent.buddy === "no" ? <OutlineNote className="mt-4">your child’s screens still show the Buddy. The ones without it are not built yet.</OutlineNote> : null}
         </section>
 
         <p className="mt-8 leading-relaxed text-content-muted">

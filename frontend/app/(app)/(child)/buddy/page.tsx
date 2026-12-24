@@ -1,15 +1,22 @@
 "use client";
 
 import { BuddyFace } from "@/components/brand/Buddy";
-import { BuddyTalk } from "@/components/buddy/BuddyTalk";
+import { BuddyTalk, OldMessages } from "@/components/buddy/BuddyTalk";
 import { useLine } from "@/components/buddy/useLine";
+import { PageTitle } from "@/components/shell/ChildShell";
 import { ButtonLink } from "@/components/ui/Button";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
+import { TALK_TO_SOMEONE } from "@/lib/plain";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import type { Language } from "@/lib/types";
 
 export default function BuddyPage() {
+  const { withBuddy } = useHome();
+  return withBuddy ? <WithBuddy /> : <WithoutBuddy />;
+}
+
+function WithBuddy() {
   const { language, setLanguage, lock, mode, today } = useHome();
   const hello = useLine(mode === "check" ? "hello-check" : mode === "start" ? "hello-start" : "hello-any", `buddy:${today}:${mode}`, { name: CHILD.firstName });
   return (
@@ -46,6 +53,34 @@ export default function BuddyPage() {
           ) : null
         }
       />
+    </div>
+  );
+}
+
+/** What this address says while the Buddy is off, and the only way to the
+ *  messages from before: to read, never to write. They hold Maths help, so an
+ *  open check closes them like everything else that helps. */
+function WithoutBuddy() {
+  const { buddy, chat, lock } = useHome();
+  const later = buddy === "on";
+  return (
+    <div className="mx-auto max-w-2xl">
+      <PageTitle title={later ? "Krama Buddy Comes After Your Check" : "Krama Buddy Is Off"}>
+        {later ? "Finish your check first. Then the Buddy says hello." : "Lessons, practice, hints and checks all work without it. A parent can turn it on in the account."}
+      </PageTitle>
+      <div className="flex flex-wrap gap-3">
+        {lock ? <ButtonLink href={`/step/${lock.skillId}`} variant="accent" size="lg" className="w-full sm:w-auto">Go to My Check</ButtonLink> : <ButtonLink href="/today" variant="accent" size="lg" className="w-full sm:w-auto">Back to Today</ButtonLink>}
+        <ButtonLink href="/talk-to-someone" variant="secondary" size="lg" className="w-full sm:w-auto">{TALK_TO_SOMEONE.title}</ButtonLink>
+      </div>
+      {chat.length ? (
+        <section aria-labelledby="old" className="mt-12 border-t border-line-strong pt-6">
+          <h2 id="old" className="font-display text-display-sm font-semibold">Messages From Before</h2>
+          <p className="mb-6 mt-2 leading-relaxed text-content-muted">
+            {lock ? "These have Maths help in them, so they open again after your last answer." : "Kept to read. They are deleted when this account is deleted."}
+          </p>
+          {lock ? null : <OldMessages />}
+        </section>
+      ) : null}
     </div>
   );
 }

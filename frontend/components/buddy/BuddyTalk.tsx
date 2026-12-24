@@ -81,10 +81,7 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
         </div>
         {lines.map((line) =>
           line.from === "child" ? (
-            <p key={line.id} ref={line.id === lastSaid ? latest : undefined} className="ml-auto max-w-[85%] rounded-3xl rounded-br-md bg-brand-700 px-4 py-3 leading-relaxed text-white [overflow-wrap:anywhere] sm:px-5">
-              <span className="sr-only">You said: </span>
-              {line.text}
-            </p>
+            <ChildSaid key={line.id} ref={line.id === lastSaid ? latest : undefined}>{line.text}</ChildSaid>
           ) : (
             <Reply key={line.id} line={line} pinned={line.id >= pinnedFrom} mood={line.tone === "maths" ? "thinking" : line.key === "happy" ? "proud" : rest === "waiting" && line.tone === "steer" ? "waiting" : "ready"} onFlag={() => flag(line.id)} />
           ),
@@ -129,6 +126,27 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
         </form>
       </div>
     </div>
+  );
+}
+
+/** What was written before the Buddy was turned off: every message, to read. A
+ *  reply can still be flagged, and one that gave a number still has its
+ *  button. */
+export function OldMessages() {
+  const { chat, flag } = useHome();
+  return (
+    <div className="grid gap-5" role="group" aria-label="Messages with Krama Buddy">
+      {chat.map((line) => (line.from === "child" ? <ChildSaid key={line.id}>{line.text}</ChildSaid> : <Reply key={line.id} line={line} pinned={false} mood="ready" onFlag={() => flag(line.id)} />))}
+    </div>
+  );
+}
+
+function ChildSaid({ children, ref }: { children: string; ref?: React.Ref<HTMLParagraphElement> }) {
+  return (
+    <p ref={ref} className="ml-auto max-w-[85%] rounded-3xl rounded-br-md bg-brand-700 px-4 py-3 leading-relaxed text-white [overflow-wrap:anywhere] sm:px-5">
+      <span className="sr-only">You said: </span>
+      {children}
+    </p>
   );
 }
 

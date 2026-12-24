@@ -4,11 +4,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { addDays, type Day } from "./dates";
 import type { Mode } from "./buddy";
 import { KEPT_KEY } from "./kept";
+import { handed, received } from "./handOver";
+import { beginAgain, helloFirst, helloWaits, meet, meetBuddy, openState, setBuddy } from "./home";
 import { emptyRecord, nextFor, openCheck, STEP_SIZE, type Next } from "./path";
 import { CURRENT_SKILL_ID } from "./sample/course";
-import { DEFAULT_PREFERENCES, SAMPLE_START, startingRecords } from "./sample/family";
-import { KEEP, explainTo, inDanger, modeOf, sayTo, type OpenQuestion, type State } from "./talk";
-import type { Answer, Language, Preferences, SkillRecord, StepKey } from "./types";
+import { SAMPLE_START } from "./sample/family";
+import { KEEP, explainTo, hasBuddy, inDanger, modeOf, sayTo, type OpenQuestion, type State } from "./talk";
+import type { Answer, BuddyChoice, Language, Preferences, SkillRecord, StepKey } from "./types";
 
 export type { ChatLine, OpenQuestion } from "./talk";
 
@@ -19,18 +21,26 @@ const KEY = KEPT_KEY;
  * is sent anywhere. From H3 on these same actions call Krama Home's own server,
  * and the screens that use them stay as they are.
  */
-function freshState(): State {
-  return { met: false, prefs: DEFAULT_PREFERENCES, language: "english", daysAhead: 0, stoppedOn: null, dangerOn: null, told: null, records: startingRecords(), chat: [], openQuestion: null, spoken: {}, recent: [], ownWords: {} };
-}
-
 function load(): State {
+  const answer = handed();
+  let raw: string | null | undefined;
   try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw) return { ...freshState(), ...(JSON.parse(raw) as Partial<State>) };
+    raw = window.localStorage.getItem(KEY);
   } catch {
-    // Storage is blocked or the copy is unreadable: begin again.
+    // This browser keeps nothing: raw stays unknown, and the Buddy stays off.
   }
-  return freshState();
+  const state = openState(raw, answer);
+  if (answer) {
+    try {
+      // A parent's yes or no is kept before anything is shown, so a reload on
+      // the very first screen can't lose it.
+      window.localStorage.setItem(KEY, JSON.stringify(state));
+      received();
+    } catch {
+      // It can't be kept, so it goes on waiting in this page's memory.
+    }
+  }
+  return state;
 }
 
 function keepLast(spoken: Record<string, string>): Record<string, string> {
@@ -41,12 +51,20 @@ function keepLast(spoken: Record<string, string>): Record<string, string> {
 type Store = State & {
   mode: Mode;
   today: Day;
+  /** The parent said yes to the Buddy, and the child has met it. */
+  withBuddy: boolean;
+  /** The Buddy was turned on later, and says hello before this page opens. */
+  helloBefore: (path: string) => boolean;
+  /** The Buddy was turned on while a check is open, and waits for its end. */
+  helloWaits: boolean;
   /** The child has said today that they are in danger. */
   dangerToday: boolean;
   recordOf: (skillId: string) => SkillRecord;
   nextOf: (skillId: string) => Next;
   lock: ReturnType<typeof openCheck>;
   meet: (prefs: Preferences) => void;
+  meetBuddy: () => void;
+  setBuddy: (choice: BuddyChoice) => void;
   setPrefs: (prefs: Partial<Preferences>) => void;
   setLanguage: (language: Language) => void;
   saveAnswer: (skillId: string, step: Exclude<StepKey, "learn">, answer: Omit<Answer, "on">) => void;
@@ -101,12 +119,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return {
       ...state,
       today,
+      withBuddy: hasBuddy(state),
+      helloBefore: (path) => helloFirst(state, path),
+      helloWaits: helloWaits(state),
       dangerToday: inDanger(state, today),
       mode: modeOf(state),
       recordOf,
       nextOf: (id) => nextFor(recordOf(id), today),
       lock: openCheck(state.records),
-      meet: (prefs) => change((s) => ({ ...s, met: true, prefs })),
+      meet: (prefs) => change((s) => meet(s, prefs)),
+      meetBuddy: () => change(meetBuddy),
+      setBuddy: (choice) => change((s) => setBuddy(s, choice)),
       setPrefs: (prefs) => change((s) => ({ ...s, prefs: { ...s.prefs, ...prefs } })),
       setLanguage: (language) => change((s) => ({ ...s, language })),
       saveAnswer: (id, step, given) => {
@@ -151,7 +174,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           delete ownWords[CURRENT_SKILL_ID];
           return { ...s, stoppedOn: null, openQuestion: null, ownWords, records };
         }),
-      startOver: () => setState(freshState()),
+      startOver: () => change(beginAgain),
     };
   }, [state, change]);
 

@@ -87,3 +87,6 @@ export type Preferences = {
   minutes: 10 | 15 | 20;
   testOn: Day | null;
 };
+
+/** A parent's answer about the Buddy. */
+export type BuddyChoice = "on" | "off";

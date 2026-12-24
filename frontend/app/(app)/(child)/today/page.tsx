@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { BuddySays } from "@/components/buddy/BuddySays";
+import { Says } from "@/components/buddy/Says";
 import { useLine } from "@/components/buddy/useLine";
+import { TalkIcon } from "@/components/shell/TalkToSomeone";
 import { Staircase } from "@/components/path/Staircase";
 import { ButtonLink } from "@/components/ui/Button";
 import { formatDayLong } from "@/lib/dates";
@@ -10,11 +11,12 @@ import { learnerFrom } from "@/lib/memory";
 import { emptyRecord, statusOf, stepStates } from "@/lib/path";
 import { CURRENT_SKILL_ID, TITLES, UP_NEXT_SKILL_ID, findSkill } from "@/lib/sample/course";
 import { CHILD } from "@/lib/sample/family";
+import { TALK_TO_SOMEONE } from "@/lib/plain";
 import { useHome } from "@/lib/store";
 import { testLine, todayJob, todayMoment } from "@/lib/today";
 
 export default function Today() {
-  const { today, nextOf, prefs, records, stoppedOn } = useHome();
+  const { today, nextOf, prefs, records, stoppedOn, withBuddy } = useHome();
   const { skill } = findSkill(CURRENT_SKILL_ID)!;
   const next = nextOf(skill.id);
   const job = todayJob({
@@ -39,9 +41,9 @@ export default function Today() {
         <p className="font-semibold text-content-muted">{formatDayLong(today)}</p>
         <h1 className="mt-1 font-display text-display-md font-semibold md:text-display-lg">Hello, {CHILD.firstName}</h1>
 
-        <BuddySays mood={next.kind === "mastered" || next.kind === "wait" ? "proud" : checkOpen ? "waiting" : "ready"} className="mt-6">
-          <p className="sm:text-lg">{line}</p>
-        </BuddySays>
+        <Says mood={next.kind === "mastered" || next.kind === "wait" ? "proud" : checkOpen ? "waiting" : "ready"} className="mt-6">
+          {line ? <p className="sm:text-lg">{line}</p> : null}
+        </Says>
 
         <section aria-labelledby="job" className="on-ink mt-6 overflow-hidden rounded-4xl bg-brand-gradient text-white shadow-panel">
           <div className="grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] sm:items-end sm:p-9">
@@ -88,6 +90,13 @@ export default function Today() {
             <p className="mt-1 text-sm leading-relaxed text-jade-800">Mastered. See the proof.</p>
           </Link>
         ))}
+        {/* On a phone the button in the top bar is a picture without a word. */}
+        {withBuddy ? null : (
+          <Link href="/talk-to-someone" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-full pr-3 font-semibold text-content-brand underline-offset-4 hover:underline">
+            <TalkIcon />
+            {TALK_TO_SOMEONE.title}
+          </Link>
+        )}
       </aside>
     </div>
   );

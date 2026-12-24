@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { BuddyFace } from "@/components/brand/Buddy";
 import { BuddyTalk } from "@/components/buddy/BuddyTalk";
 import { useLine } from "@/components/buddy/useLine";
+import { TalkButton } from "@/components/shell/TalkToSomeone";
 import { Modal } from "@/components/ui/Modal";
 import { BUDDY_BESIDE_CHECKS } from "@/lib/buddy";
 import type { Place } from "@/lib/chips";
@@ -30,15 +31,17 @@ const HELLO: Record<Place, Moment> = {
  *  in view, so it can never cover something a child wants to press; a wide
  *  screen has an empty corner for it instead. It knows which page the child is
  *  on, and which question. While a check is open its eyes are
- *  closed: it answers a worry and never a sum. */
+ *  closed: it answers a worry and never a sum. A child without the Buddy has
+ *  Talk to Someone in the same place. */
 export function BuddyDock({ step }: { step?: StepKey }) {
   const onStep = step !== undefined;
-  const { mode, openQuestion, chat } = useHome();
+  const { mode, openQuestion, chat, withBuddy } = useHome();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [visit, setVisit] = useState(0);
   const [from, setFrom] = useState(0);
 
+  if (!withBuddy) return <TalkButton />;
   if (path === "/buddy" || (mode === "check" && !BUDDY_BESIDE_CHECKS)) return null;
 
   const starts = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(`${p}/`));
