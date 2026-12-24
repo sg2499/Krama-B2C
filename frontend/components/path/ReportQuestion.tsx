@@ -4,14 +4,16 @@ import { useState } from "react";
 import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useHome } from "@/lib/store";
 
 const REASONS = ["My Answer Is Right", "The Question Is Confusing", "There Is a Spelling or Picture Mistake", "Something Else"];
 
-/** On every question, so a child can tell Krama that Krama is wrong. */
-export function ReportQuestion({ questionId, className }: { questionId: string; className?: string }) {
+/** On every question, so a child can tell Krama that Krama is wrong. `given` is
+ *  the answer they mean: the one just marked, or the one on the screen. */
+export function ReportQuestion({ questionId, given, className }: { questionId: string; given: string | null; className?: string }) {
   const [open, setOpen] = useState(false);
-  const [sent, setSent] = useState<string | null>(null);
-  const done = sent === questionId;
+  const { reports, report } = useHome();
+  const done = reports.some((r) => r.questionId === questionId);
   return (
     <div className={className}>
       {done ? (
@@ -34,7 +36,7 @@ export function ReportQuestion({ questionId, className }: { questionId: string; 
               variant="secondary"
               fullWidth
               onClick={() => {
-                setSent(questionId);
+                report(questionId, reason, given);
                 setOpen(false);
               }}
             >

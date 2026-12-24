@@ -6,7 +6,7 @@ Maths practice at home, for families. A product of Zetta Metrics.
 code, address, servers, database and sign-ins. Never copy a database address,
 key or password from one to the other, and never import code across.
 
-## What is here now: H1, the outline, part (a) and the public pages
+## What is here now: H1, the outline
 
 The child's screens, working on sample data: the first meeting with the Buddy,
 Today, the seven steps of a skill, the Buddy, the weekly plan, progress, the
@@ -18,6 +18,11 @@ They sit in `app/(public)`, load none of the child's app and write nothing to th
 browser. Joining, Sign In and Forgotten Password are there too. They come filled
 in with an invented family, send nothing and keep nothing that is typed. One
 answer is kept: the parent's yes or no to the Buddy, for the child's screens.
+
+**Krama Control** is Krama's own side, at `/control`: Today, To Review, Families and
+Change History, on invented families. It has no lock yet. The real sign-in comes with
+the server. It reads the child's record in this browser and never writes it, keeps its
+own, and loads nothing of the child's store. No other page links to it.
 
 - **No server, no accounts, no AI.** Everything is kept in the browser that
   opens it. The Buddy's replies are written in advance and chosen by rules.

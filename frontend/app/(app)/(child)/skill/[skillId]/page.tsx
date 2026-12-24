@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { Check } from "lucide-react";
 import { Missing } from "@/components/Missing";
 import { Staircase } from "@/components/path/Staircase";
-import { Back } from "@/components/shell/ChildShell";
+import { Back } from "@/components/ui/Back";
 import { StatusTag } from "@/components/StatusTag";
 import { ButtonLink } from "@/components/ui/Button";
 import { STEP_ACTION, STEP_LINE } from "@/lib/copy";

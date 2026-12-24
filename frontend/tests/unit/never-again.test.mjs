@@ -46,9 +46,32 @@ describe("faults the school version had, kept out of Krama Home", () => {
     assert.deepEqual(found, []);
   });
   test("nothing is written to the console, where a child's words could end up (A-038)", () => none(/console\.(?:log|error|warn|info)/, "no logging"));
-  test("the browser's storage is touched in two places only (B11)", () => {
-    assert.deepEqual(SOURCE.filter((f) => /localStorage|sessionStorage|document\.cookie/.test(code[f])).sort(), ["components/public/useKept.ts", "lib/store.tsx"]);
+  test("the browser's storage is touched in three places only (B11)", () => {
+    assert.deepEqual(SOURCE.filter((f) => /localStorage|sessionStorage|document\.cookie/.test(code[f])).sort(), ["components/control/ControlStore.tsx", "components/public/useKept.ts", "lib/store.tsx"]);
     assert.doesNotMatch(code["components/public/useKept.ts"], /setItem|removeItem|clear\(/, "a public page only reads");
+  });
+  test("Krama's side only reads the child's record, and the child's side never touches Krama's", () => {
+    const writes = [...code["components/control/ControlStore.tsx"].matchAll(/(?:setItem|removeItem)\(([^,)]+)/g)].map(([, key]) => key);
+    assert.deepEqual(writes, ["CONTROL_KEY"]);
+    assert.doesNotMatch(code["components/control/ControlStore.tsx"], /\.clear\(/);
+    assert.deepEqual(SOURCE.filter((f) => /CONTROL_KEY|krama-control/.test(code[f])).sort(), ["components/control/ControlStore.tsx", "lib/control/record.ts"]);
+    assert.ok([...code["lib/store.tsx"].matchAll(/setItem\(([^,)]+)/g)].every(([, key]) => key === "KEY"));
+  });
+  const isControl = (f) => /^(?:app|components|lib)\/control\/|^lib\/sample\/families\.ts$/.test(f);
+  test("no child's or parent's page loads any of Krama Control, or links to it", () => {
+    const pages = SOURCE.filter((f) => /^app\/(?:\(app\)|\(public\)|[^/]+$)/.test(f) && f.endsWith(".tsx"));
+    assert.ok(pages.length > 40);
+    for (const page of pages) for (const f of reach(page)) assert.ok(!isControl(f), `${page} loads ${f}`);
+    for (const f of SOURCE.filter((f) => !isControl(f))) assert.doesNotMatch(code[f], /["'`]\/control/, f);
+  });
+  test("Krama Control never loads the child's store, which writes", () => {
+    const pages = SOURCE.filter((f) => f.startsWith("app/control/"));
+    assert.ok(pages.length > 10);
+    for (const page of pages) for (const f of reach(page)) assert.notEqual(f, "lib/store.tsx", page);
+  });
+  test("Krama Control asks for no password, and names nobody who works at Krama", () => {
+    for (const f of SOURCE.filter(isControl)) assert.doesNotMatch(code[f], /PasswordField|type="password"|\.innerHTML/, f);
+    assert.match(code["lib/control/record.ts"], /who: "Krama Admin"/);
   });
   test("a second tab can't wipe out the first one's answers (A-002, R6-1)", () => assert.match(code["lib/store.tsx"], /addEventListener\("storage"/));
   test("every page names itself in the browser tab", () => {

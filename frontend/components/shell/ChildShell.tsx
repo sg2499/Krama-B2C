@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { BarChart3, BookOpen, ChevronLeft, House, Mail, MessageCircle } from "lucide-react";
+import { BarChart3, BookOpen, House, Mail, MessageCircle } from "lucide-react";
 import { BuddyDock } from "@/components/buddy/BuddyDock";
 import { LogoMark } from "@/components/brand/Logo";
 import { CHILD } from "@/lib/sample/family";
@@ -102,16 +102,6 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
     </div>
-  );
-}
-
-/** The way back up: from a skill to its chapter, from a chapter to the book. */
-export function Back({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className="-ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 font-medium text-content-muted hover:text-content-brand">
-      <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden />
-      <span>{children}</span>
-    </Link>
   );
 }
 

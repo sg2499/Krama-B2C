@@ -82,7 +82,7 @@ export function useProblems<K extends string>() {
   useEffect(() => {
     if (!tries) return;
     const wrong = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
-    (wrong?.matches("input, select") ? wrong : wrong?.querySelector("input"))?.focus();
+    (wrong?.matches("input, select, textarea") ? wrong : wrong?.querySelector("input"))?.focus();
   }, [tries]);
   return {
     form,

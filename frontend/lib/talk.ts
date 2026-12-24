@@ -14,7 +14,25 @@ import type { BuddyChoice, Language, Preferences, SkillRecord, StepKey } from ".
  * child would, one message after another, and never set by hand what an
  * earlier message should have set.
  */
-export type ChatLine = { id: number; from: "child" | "buddy"; text: string; tone?: Tone; key?: string; flagged?: boolean };
+export type ChatLine = {
+  id: number;
+  from: "child" | "buddy";
+  text: string;
+  tone?: Tone;
+  key?: string;
+  flagged?: boolean;
+  /** The day it was written. Messages kept before 24 Dec 2026 have none. */
+  on?: Day;
+};
+
+/** A question the child has said looks wrong. */
+export type Report = {
+  questionId: string;
+  reason: string;
+  /** The answer they were looking at then, not one they gave later. */
+  given: string | null;
+  on: Day;
+};
 
 /** The question a child is part of the way through. It stays open when they
  *  leave the page, so Maths help found anywhere else still counts as help. */
@@ -48,6 +66,12 @@ export type State = {
   recent: string[];
   /** How the child explained a skill, in their own words. */
   ownWords: Record<string, string>;
+  /** Questions the child has said look wrong. */
+  reports: Report[];
+  /** This record's own name, by chance. A message is known to Krama by it and by
+   *  its number, so a new one is never taken for an old one that was dealt with:
+   *  not after starting over, and not after a record was lost. */
+  run: string;
 };
 
 /** How many wordings are remembered. */
@@ -115,7 +139,7 @@ function withExchange(s: State, text: string, reply: BuddyReply, today: Day): St
     dangerOn: saidDanger(reply.key) ? today : s.dangerOn,
     told: toldAfter(s, text, reply, today),
     recent: [...s.recent, reply.id].slice(-KEEP),
-    chat: [...s.chat, { id, from: "child", text }, { id: id + 1, from: "buddy", text: reply.text, tone: reply.tone, key: reply.key }],
+    chat: [...s.chat, { id, from: "child", text, on: today }, { id: id + 1, from: "buddy", text: reply.text, tone: reply.tone, key: reply.key, on: today }],
   };
 }
 

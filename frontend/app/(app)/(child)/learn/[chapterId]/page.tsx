@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Missing } from "@/components/Missing";
-import { Back, PageTitle } from "@/components/shell/ChildShell";
+import { PageTitle } from "@/components/shell/ChildShell";
+import { Back } from "@/components/ui/Back";
 import { StatusTag } from "@/components/StatusTag";
 import { statusOf } from "@/lib/path";
 import { CURRENT_SKILL_ID, findChapter } from "@/lib/sample/course";

@@ -5,7 +5,7 @@ import { addDays, type Day } from "./dates";
 import type { Mode } from "./buddy";
 import { KEPT_KEY } from "./kept";
 import { handed, received } from "./handOver";
-import { beginAgain, helloFirst, helloWaits, meet, meetBuddy, openState, setBuddy } from "./home";
+import { beginAgain, helloFirst, helloWaits, meet, meetBuddy, named, openState, report, setBuddy } from "./home";
 import { emptyRecord, nextFor, openCheck, STEP_SIZE, type Next } from "./path";
 import { CURRENT_SKILL_ID } from "./sample/course";
 import { SAMPLE_START } from "./sample/family";
@@ -29,7 +29,7 @@ function load(): State {
   } catch {
     // This browser keeps nothing: raw stays unknown, and the Buddy stays off.
   }
-  const state = openState(raw, answer);
+  const state = named(openState(raw, answer));
   if (answer) {
     try {
       // A parent's yes or no is kept before anything is shown, so a reload on
@@ -79,6 +79,7 @@ type Store = State & {
   /** The child explains a skill to the Buddy. Returns what the Buddy says. */
   tellHow: (skillId: string, text: string) => string;
   flag: (id: number) => void;
+  report: (questionId: string, reason: string, given: string | null) => void;
   skipDays: (count: number) => void;
   restartSkill: () => void;
   startOver: () => void;
@@ -165,6 +166,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return said;
       },
       flag: (id) => change((s) => ({ ...s, chat: s.chat.map((line) => (line.id === id ? { ...line, flagged: true } : line)) })),
+      report: (questionId, reason, given) => change((s) => report(s, questionId, reason, given, today)),
       skipDays: (count) => change((s) => ({ ...s, daysAhead: s.daysAhead + count })),
       restartSkill: () =>
         change((s) => {
