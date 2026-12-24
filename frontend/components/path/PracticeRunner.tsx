@@ -233,7 +233,7 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
           )}
         </div>
       </form>
-      <ReportQuestion questionId={question.id} className="-ml-3 mt-4" />
+      <ReportQuestion questionId={question.id} given={settled === "right" ? value : (latest?.given ?? (isAnswered(question, value) ? value : null))} className="-ml-3 mt-4" />
     </div>
   );
 }

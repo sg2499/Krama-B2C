@@ -46,6 +46,9 @@ const UNITS = [
   "lib/sample/joining.ts",
   "lib/join.ts",
   "lib/weKeep.ts",
+  "lib/sample/families.ts",
+  "lib/control/record.ts",
+  "lib/control/view.ts",
 ];
 
 /**

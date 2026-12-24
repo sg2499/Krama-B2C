@@ -1,4 +1,5 @@
 import { DEFAULT_PREFERENCES, startingRecords } from "./sample/family";
+import type { Day } from "./dates";
 import { openCheck } from "./path";
 import type { State } from "./talk";
 import type { BuddyChoice, Preferences } from "./types";
@@ -6,7 +7,7 @@ import type { BuddyChoice, Preferences } from "./types";
 /** How the outline's one record begins, is read back, and changes when a parent
  *  says yes or no to the Buddy. Kept apart from the screens so it can be tested. */
 export function freshState(buddy: BuddyChoice = "on"): State {
-  return { met: false, buddy, metBuddy: false, prefs: DEFAULT_PREFERENCES, language: "english", daysAhead: 0, stoppedOn: null, dangerOn: null, told: null, records: startingRecords(), chat: [], openQuestion: null, spoken: {}, recent: [], ownWords: {} };
+  return { met: false, buddy, metBuddy: false, prefs: DEFAULT_PREFERENCES, language: "english", daysAhead: 0, stoppedOn: null, dangerOn: null, told: null, records: startingRecords(), chat: [], openQuestion: null, spoken: {}, recent: [], ownWords: {}, reports: [], run: "" };
 }
 
 /**
@@ -33,7 +34,10 @@ export function openState(raw: string | null | undefined, handed: BuddyChoice | 
 }
 
 /** "Start the Outline Over" forgets the child's work, never a parent's answer. */
-export const beginAgain = (s: State): State => freshState(s.buddy);
+export const beginAgain = (s: State): State => named(freshState(s.buddy));
+
+/** Gives a record its name, once. */
+export const named = (s: State): State => (s.run ? s : { ...s, run: Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => n.toString(16).padStart(2, "0")).join("") });
 
 export const setBuddy = (s: State, buddy: BuddyChoice): State => ({ ...s, buddy });
 /** The first screens are finished. With the Buddy on, that was its hello too. */
@@ -41,6 +45,9 @@ export const meet = (s: State, prefs: Preferences): State => ({ ...s, met: true,
 export const meetBuddy = (s: State): State => ({ ...s, metBuddy: metNow(s) });
 /** It never arrives in the middle of a check. */
 const metNow = (s: State): boolean => s.metBuddy || (s.buddy === "on" && !openCheck(s.records));
+
+/** A child says a question looks wrong. Once for each question. */
+export const report = (s: State, questionId: string, reason: string, given: string | null, on: Day): State => (s.reports.some((r) => r.questionId === questionId) ? s : { ...s, reports: [...s.reports, { questionId, reason, given, on }] });
 
 /** Turned on later, the Buddy still says first that it is an AI and that
  *  parents can read everything. An open check is finished before that. */

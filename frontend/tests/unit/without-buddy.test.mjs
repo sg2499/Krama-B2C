@@ -52,7 +52,7 @@ describe("a parent's no reaches the child's screens, and stays", () => {
   });
   test("starting the outline over keeps the answer, and forgets the rest", () => {
     const before = sayTo(joined("on"), "hello", T);
-    for (const choice of ["on", "off"]) assert.deepEqual(beginAgain(setBuddy(before, choice)), freshState(choice));
+    for (const choice of ["on", "off"]) assert.deepEqual({ ...beginAgain(setBuddy(before, choice)), run: "" }, freshState(choice));
   });
   test("a browser that holds nothing is the sample family, who said yes", () => assert.equal(openState(null).buddy, "on"));
 });
@@ -162,7 +162,7 @@ describe("only these files may hold the Buddy", () => {
     const OWN = ["I’m Stuck", "I’m Ready", "I’ve Got It", "I’ve Read It", "See What I Can Do", "Go to My Check", "Check My Answer", "Save My Answer", "My Answer Is Right", "See My First Day", "See My Progress", "Show Me How", "Give Me a Smaller Question"];
     // The Buddy's own first question, shown only when it is the Buddy asking.
     const BUDDY_ASKS = ["How Shall I Talk to You?"];
-    const child = files.filter((f) => (/^app\/\(app\)\/|^components\/(?!public\/|buddy\/)|^app\/[^/]+$/.test(f)) || ["lib/today.ts", "lib/week.ts", "lib/copy.ts", "lib/path.ts", "lib/sampleMarking.ts"].includes(f));
+    const child = files.filter((f) => (/^app\/\(app\)\/|^components\/(?!public\/|buddy\/|control\/)|^app\/[^/]+$/.test(f)) || ["lib/today.ts", "lib/week.ts", "lib/copy.ts", "lib/path.ts", "lib/sampleMarking.ts"].includes(f));
     assert.ok(child.length > 35);
     const found = [];
     for (const f of child) {

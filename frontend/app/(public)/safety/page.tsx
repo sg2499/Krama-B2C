@@ -19,7 +19,7 @@ export default function Safety() {
         <p>{WE_NEVER_ASK}</p>
       </Part>
       <Part title="Who Can See It">
-        <p>You and your child, in the same account. At Krama, only the people who run the product, and they look at a Buddy message when it has been flagged.</p>
+        <p>You and your child, in the same account. At Krama, only the people who run the product, and they read a Buddy message when it has been flagged, or when a child may be in danger. The child’s name stays hidden until they write down why they need it, and what they write is kept.</p>
         <Undecided>
           <p>The companies that run our servers and the Buddy’s AI will be named here.</p>
         </Undecided>

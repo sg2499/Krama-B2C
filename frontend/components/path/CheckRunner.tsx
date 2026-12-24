@@ -92,7 +92,7 @@ function CheckQuestion({ skill, step, place, question }: { skill: Skill; step: C
         Save My Answer
       </Button>
       <p className="mt-4 text-sm text-content-muted">You’ll see how you did after the last question.</p>
-      <ReportQuestion questionId={question.id} className="-ml-3 mt-2" />
+      <ReportQuestion questionId={question.id} given={isAnswered(question, value) ? value : null} className="-ml-3 mt-2" />
     </form>
   );
 }
