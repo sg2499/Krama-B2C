@@ -61,7 +61,7 @@ export function ControlToday() {
         <div className="mt-4 grid max-w-prose gap-2 leading-relaxed text-content-muted">
           <p><strong className="font-semibold text-content">Waiting for our lawyer:</strong> how many Sunday Pages are opened. Counting it may be tracking.</p>
           <p><strong className="font-semibold text-content">Not open yet:</strong> families who pay, and families who renew.</p>
-          <p><strong className="font-semibold text-content">Never counted:</strong> who opened Talk to Someone. We promise to keep no note of it.</p>
+          <p><strong className="font-semibold text-content">Never counted:</strong> who opened Talk to Someone. The page promises that Krama is not told.</p>
         </div>
       </Section>
     </>

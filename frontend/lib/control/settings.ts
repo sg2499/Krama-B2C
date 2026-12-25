@@ -54,7 +54,7 @@ export const BUDDY_LIMIT: Setting = {
   id: "buddy-limit",
   name: "Messages a Child Can Send in a Day",
   line: "When it is reached the Buddy says so, and lessons go on without it. A message that shows danger is always answered, whatever the limit.",
-  options: [NO_LIMIT, ...[20, 40, 60].map((n) => `${n} Messages`)],
+  options: [NO_LIMIT, ...[10, 20, 30, 40].map((n) => `${n} Messages`)],
   start: NO_LIMIT,
   also: ["Parents and children have to be told that there is a limit."],
 };
@@ -63,7 +63,7 @@ export type Notice = { id: string; name: string; when: string; subject: string; 
 const SENT = ["Sent", "Not Sent"] as const;
 const mayStop = (id: string, name: string): Setting => ({ id: `notice-${id}`, name, line: "Every other notice is always sent, because a parent needs it.", options: SENT, start: SENT[0] });
 /** Every message a parent can get. Drafts, and nothing is sent in the outline.
- *  None has a child's answers, results or messages in it. */
+ *  None has in it what a child writes to the Buddy. */
 export const NOTICES: readonly Notice[] = [
   { id: "confirm", name: "Confirm Your Email", when: "When a parent joins", subject: "Your Krama Home code", body: "Your code is ••••••. It works once, for 10 minutes. If you didn’t ask for it, you can leave this email alone." },
   { id: "agreed", name: "What You Agreed To", when: "When the account opens", subject: "What you agreed to, for your records", body: `${CHILD.firstName}’s account is open. This is a copy of what you said yes to and what you said no to, with the date. You can change your answers in the account at any time.` },
@@ -72,8 +72,16 @@ export const NOTICES: readonly Notice[] = [
   { id: "contact", name: "Your Contact Has Changed", when: "When the email or mobile changes, sent to the old one too", subject: "Your contact for Krama Home has changed", body: `The contact for ${CHILD.firstName}’s account was changed today. If that wasn’t you, please tell us at once.` },
   { id: "record", name: "The Record Is Ready", when: "When a parent asks to download it", subject: `${CHILD.firstName}’s record is ready`, body: "Here is the link to every answer, check and Proof Page, in one file." },
   { id: "deleted", name: "The Account Is Deleted", when: "When everything has gone", subject: `${CHILD.firstName}’s account is deleted`, body: "The account and everything in it are deleted. This is the last message you will get from us." },
-  { id: "sunday", name: "The Sunday Page Is Ready", when: "On Sundays", subject: `${CHILD.firstName}’s Sunday Page`, body: `${CHILD.firstName}’s week is ready to read. It takes about two minutes, and there is one question to ask at dinner.`, setting: mayStop("sunday", "The Sunday Page Is Ready") },
+  { id: "sunday", name: "The Sunday Page Is Ready", when: "On Sundays", subject: `${CHILD.firstName}’s Sunday Page`, body: `${CHILD.firstName}’s week is ready to read. It takes about two minutes. The answer to the question to ask at dinner, and what to listen for, comes here and not on the page, because ${CHILD.firstName} reads that too: ••••••.`, setting: mayStop("sunday", "The Sunday Page Is Ready") },
   { id: "plan", name: "A Plan Is About to End", when: "Before a plan’s last day", subject: `${CHILD.firstName}’s plan is about to end`, body: "Nothing will be charged. When the plan ends, it ends, and you choose whether to take another.", setting: mayStop("plan", "A Plan Is About to End") },
+];
+
+/** What a parent may be told on WhatsApp one day. Each is about how the child is
+ *  doing, so none of it is sent before the lawyer has answered. */
+export const LATER_ON_WHATSAPP: readonly { name: string; line: string }[] = [
+  { name: "A Skill Is Finished", line: "When every step of a skill is done." },
+  { name: "A Check Is Passed", line: "When the check done alone is passed." },
+  { name: "The Second Check Is Due", line: "On the day it opens, about a week after the first." },
 ];
 
 /** Every setting there is, and where it is changed. */

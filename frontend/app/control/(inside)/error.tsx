@@ -1,8 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { CONTROL_PAGES } from "@/lib/control/pages";
+import { tellKrama } from "@/lib/faults";
 
-export default function ControlError({ reset }: { error: Error; reset: () => void }) {
+export default function ControlError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => tellKrama(error, CONTROL_PAGES), [error]);
   return (
     <div>
       <h1 className="font-display text-display-md font-semibold">This Control Page Didn’t Open</h1>

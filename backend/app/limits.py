@@ -1,0 +1,84 @@
+"""Every limit on how often something may be done. One table, one place (R4).
+
+Counted in this process's memory. That is right while one process serves
+everybody. Before a second one is started, the counts have to move to the
+database.
+"""
+
+import math
+import threading
+import time
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from fastapi import Request
+
+from app.errors import refuse
+from app.network import network_of
+
+
+@dataclass(frozen=True)
+class Limit:
+    times: int
+    seconds: int
+
+
+LIMITS: dict[str, Limit] = {
+    # Any call at all, from one network. High, because many homes on one mobile
+    # company can share an address. Once a child is signed in (ship 6), a call
+    # counts against the child instead.
+    "everything": Limit(600, 60),
+    "faults": Limit(20, 60),
+}
+
+
+class Counter:
+    """How many times each one did this in the last while."""
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._seen: dict[tuple[str, str], deque[float]] = {}
+        self._swept = clock()
+
+    def wait(self, name: str, who: str) -> int:
+        """0 when it may go on, and it is counted. Otherwise the seconds to wait,
+        and it isn't counted, so asking again never makes the wait longer."""
+        limit, now = LIMITS[name], self._clock()
+        with self._lock:
+            self._sweep(now)
+            times = self._seen.setdefault((name, who), deque())
+            while times and times[0] <= now - limit.seconds:
+                times.popleft()
+            if len(times) >= limit.times:
+                return max(1, math.ceil(times[0] + limit.seconds - now))
+            times.append(now)
+            return 0
+
+    def _sweep(self, now: float) -> None:
+        """Forgets those who have gone, so the list can't grow without end."""
+        if now - self._swept < 60:
+            return
+        self._swept = now
+        for key in [k for k, times in self._seen.items() if not times or times[-1] <= now - LIMITS[k[0]].seconds]:
+            del self._seen[key]
+
+    def forget(self) -> None:
+        with self._lock:
+            self._seen.clear()
+
+
+counter = Counter()
+
+
+def limited(name: str) -> Callable[[Request], None]:
+    """For a route: Depends(limited("faults"))."""
+    assert name in LIMITS, name
+
+    def check(request: Request) -> None:
+        wait = counter.wait(name, network_of(request))
+        if wait:
+            refuse("TOO_FAST", retry_after=wait)
+
+    return check

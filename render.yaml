@@ -1,0 +1,57 @@
+# Krama Home's server on Render: one web service, one Postgres, one project of
+# their own. It shares nothing with the school version. Render reads this file
+# from main; Shailesh applies it in the dashboard.
+projects:
+  - name: Krama Home
+    environments:
+      - name: Test
+        services:
+          - type: web
+            name: krama-home-api
+            runtime: python
+            # The smallest paid size. A free service would share its hours with the
+            # school version's, and sleep.
+            plan: 0.5c-512mb
+            region: singapore
+            branch: main
+            rootDir: backend
+            buildFilter:
+              paths:
+                - backend/**
+                - render.yaml
+            buildCommand: pip install -r requirements.txt
+            # The tables change before the new version starts. If that fails, the
+            # version that is live stays live.
+            preDeployCommand: alembic upgrade head
+            # One process: app/limits.py counts in its memory. --no-proxy-headers:
+            # the caller's address is read in one place only, app/network.py.
+            startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers --no-access-log --no-server-header --timeout-graceful-shutdown 20
+            healthCheckPath: /api/health
+            autoDeployTrigger: commit
+            domains:
+              - api.home.zetta-metrics.com
+            envVars:
+              - key: PYTHON_VERSION
+                value: 3.12.13
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: krama-home-db
+                  property: connectionString
+              # Render makes this one up. Nobody ever types or sees it.
+              - key: SECRET_KEY
+                generateValue: true
+              - key: FAMILIES_ORIGIN
+                value: https://home.zetta-metrics.com
+              - key: CONTROL_ORIGIN
+                value: https://control.home.zetta-metrics.com
+        databases:
+          # Made-up families only. A free database lives for 30 days and has no
+          # back-up. The paid one comes before the first real family.
+          - name: krama-home-db
+            plan: free
+            region: singapore
+            postgresMajorVersion: "17"
+            databaseName: krama_home
+            user: krama_home
+            # Nobody outside Render can reach it.
+            ipAllowList: []

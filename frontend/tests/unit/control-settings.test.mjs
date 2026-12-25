@@ -211,6 +211,24 @@ describe("plans, notices and limits", () => {
     assert.deepEqual(S.NOTICES.filter((n) => !n.setting).map((n) => n.id), needed);
     for (const n of S.NOTICES) assert.doesNotMatch(`${n.subject} ${n.body}`, /right|wrong|mastered|missed|\bof \d|\d{6}/i, n.id);
   });
+  test("what the notices promise, and what waits for the lawyer (NEW-B2C-23)", () => {
+    const sunday = S.NOTICES.find((n) => n.id === "sunday");
+    assert.match(sunday.body, /The answer to the question to ask at dinner/);
+    assert.deepEqual(S.LATER_ON_WHATSAPP.map((l) => l.name), ["A Skill Is Finished", "A Check Is Passed", "The Second Check Is Due"]);
+    for (const l of S.LATER_ON_WHATSAPP) assert.ok(!S.NOTICES.some((n) => n.name === l.name), "it is not sent now");
+    const page = src("components/control/PlansNotices.tsx");
+    assert.match(page, /Never in a notice:<\/strong> what a child writes to the Buddy\./);
+    assert.match(page, /LATER_ON_WHATSAPP\.map\(\(row\) => \(\{ \.\.\.row, tag: "Waiting for Our Lawyer" \}\)\)/);
+  });
+  test("the daily limit's choices, and a choice that was taken off the list", () => {
+    assert.deepEqual(S.BUDDY_LIMIT.options, ["No Limit", "10 Messages", "20 Messages", "30 Messages", "40 Messages"]);
+    const old = { entries: [{ id: 1, on: T, who: "Krama Admin", what: "try-change", about: "buddy-limit", before: "No Limit", after: "60 Messages", reason: WHY }] };
+    assert.equal(R.trialOf(old, S.BUDDY_LIMIT), undefined);
+    const now = R.tryChange(old, S.BUDDY_LIMIT, "30 Messages", WHY, T);
+    assert.equal(R.trialOf(now, S.BUDDY_LIMIT)?.after, "30 Messages");
+    const kept = { entries: [{ ...old.entries[0], what: "use-change" }] };
+    assert.equal(R.forEveryone(kept, S.BUDDY_LIMIT), "No Limit");
+  });
   test("the daily limit says that danger is always answered", () => assert.match(S.BUDDY_LIMIT.line, /shows danger is always answered/));
   test("messages written today are her own, and only today's", () => {
     const s = sayTo(sayTo(meet(freshState("on"), DEFAULT_PREFERENCES, true), "hello", "2026-12-22"), "bye", T);

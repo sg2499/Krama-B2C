@@ -1,0 +1,7 @@
+# Krama Home's server. Installed into Krama_Home\.venv and nowhere else.
+fastapi==0.168.4
+uvicorn==0.58.0
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13
+alembic==1.20.1
+python-dotenv==1.2.4
