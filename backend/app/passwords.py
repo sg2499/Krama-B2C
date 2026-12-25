@@ -22,9 +22,9 @@ SHORTEST, LONGEST = 12, 200
 WAITING_AT_MOST, WAIT_SECONDS = 20, 20.0
 
 # Argon2id. The cost is written into each hash, so it can be raised later and
-# the old ones still work. About a fifth of a second on Render's half a processor,
-# worked out from a like check timed there on 25 Dec 2026. Time it again before
-# ship 6 signs children in with it.
+# the old ones still work. One check takes 226 thousandths of a second on Render's
+# half a processor, timed there on 25 Dec 2026. So about four people a second can
+# sign in. Think of that again before ship 6 signs children in with it.
 _hasher = PasswordHasher(time_cost=3, memory_cost=32 * 1024, parallelism=1)
 _NOBODYS = _hasher.hash("nobody has this password")
 

@@ -178,7 +178,7 @@ def test_a_fresh_password_step_doesnt_clear_the_wrong_codes(owner):
     browser, answers = owner.another(), []
     for _ in range(3):
         ticket = owner.first_step(browser).json()["ticket"]
-        answers += [second(browser, ticket, "000000").status_code for _ in range(2)]
+        answers += [second(browser, ticket, owner.wrong_code()).status_code for _ in range(2)]
     assert answers == [400] * 5 + [429]
     ticket = owner.first_step(browser).json()["ticket"]
     said(second(browser, ticket, owner.code()), 429, "TOO_MANY_CODES")
@@ -187,7 +187,7 @@ def test_a_fresh_password_step_doesnt_clear_the_wrong_codes(owner):
 def test_wrong_codes_from_one_network_shut_nobody_out_on_another(owner):
     browser = owner.another(ELSEWHERE)
     ticket = owner.first_step(browser).json()["ticket"]
-    assert [second(browser, ticket, "000000").status_code for _ in range(6)] == [400] * 5 + [429]
+    assert [second(browser, ticket, owner.wrong_code()).status_code for _ in range(6)] == [400] * 5 + [429]
     assert owner.sign_in(owner.another()).status_code == 200
 
 
@@ -196,7 +196,7 @@ def test_wrong_codes_from_many_networks_are_counted_together(owner):
     for n in range(4):
         browser = owner.another(f"198.51.100.{n}")
         ticket = owner.first_step(browser).json()["ticket"]
-        answers += [second(browser, ticket, "000000").status_code for _ in range(5)]
+        answers += [second(browser, ticket, owner.wrong_code()).status_code for _ in range(5)]
     assert answers == [400] * TRIES["code from everywhere"].times + [429] * 5
     owner.time.go(minutes=61)
     assert owner.sign_in(owner.another()).status_code == 200
@@ -207,7 +207,7 @@ def test_signing_in_puts_the_wrong_tries_away(owner):
     for _ in range(3):
         wrong_passwords(owner, browser, 4)
         ticket = owner.first_step(browser).json()["ticket"]
-        assert [second(browser, ticket, "000000").status_code for _ in range(4)] == [400] * 4
+        assert [second(browser, ticket, owner.wrong_code()).status_code for _ in range(4)] == [400] * 4
         assert owner.sign_in(browser).status_code == 200
 
 
@@ -219,7 +219,7 @@ def test_ten_wrong_codes_at_the_same_instant_are_all_counted(owner, monkeypatch)
     browsers = [owner.another() for _ in range(10)]
     ticket = owner.first_step(browsers[0]).json()["ticket"]
     with ThreadPoolExecutor(10) as pool:
-        answers = sorted(pool.map(lambda b: second(b, ticket, "000000").status_code, browsers))
+        answers = sorted(pool.map(lambda b: second(b, ticket, owner.wrong_code()).status_code, browsers))
     assert answers == [400] * 5 + [429] * 5 and len(looked) == 5
 
 
@@ -382,8 +382,8 @@ def test_a_weak_password_is_refused_and_the_code_is_not_used_up(add_person):
 
 def test_a_wrong_code_from_the_new_phone_is_said_and_the_start_code_still_works(add_person):
     nila = add_person()
-    ticket = begin(nila).json()["ticket"]
-    sent = {"ticket": ticket, "code": "000000"}
+    began = begin(nila).json()
+    sent = {"ticket": began["ticket"], "code": nila.wrong_code(began["secret"])}
     assert "just added" in said(nila.browser.post("/api/staff/start/finish", json=sent), 400, "NEW_CODE_WRONG")
     nila.set_up()
 
@@ -576,12 +576,12 @@ def test_being_signed_in_is_not_enough_to_change_it(owner, path, db):
         return owner.browser.post(f"/api/staff/{path}", json={"password": password, "code": code, **more})
 
     said(send("not this one at all", owner.code()), 400, "PASSWORD_WRONG")
-    said(send(PASSWORD, "000000"), 400, "CODE_WRONG")
+    said(send(PASSWORD, owner.wrong_code()), 400, "CODE_WRONG")
     for _ in range(4):
-        send(PASSWORD, "000000")
+        send(PASSWORD, owner.wrong_code())
     said(send(PASSWORD, owner.code()), 429, "TOO_MANY_CODES")
     for _ in range(4):
-        send("not this one at all", "000000")
+        send("not this one at all", owner.wrong_code())
     said(send(PASSWORD, owner.code()), 429, "TOO_MANY_PASSWORDS")
     db.rollback()
     assert db.execute(text("select staff::text from staff")).scalar() == before

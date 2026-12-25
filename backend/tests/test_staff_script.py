@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 from sqlalchemy import select, text
@@ -35,6 +36,10 @@ def run(*args, typed=()):
 
 ADD = ("Nila Sen", "nila", "1", "yes")
 
+# The words on the page itself, so the script can't name a link that isn't there (T23).
+SIGN_IN = Path(__file__).resolve().parents[2] / "frontend" / "components" / "desk" / "SignIn.tsx"
+(PAGE_SAYS,) = re.findall(r'<Link href="/desk/first-time"[^>]*>([^<]+)</Link>', SIGN_IN.read_text("utf-8"))
+
 
 def code_in(shown):
     return re.search(r"^ {4}((?:[2-9A-Z]{4}-){4}[2-9A-Z]{4})$", shown, re.MULTILINE).group(1)
@@ -60,7 +65,7 @@ def test_the_first_person_is_added_and_can_sign_in(ready, time, db):
     # The script runs by the real clock, so this one is set to it.
     time.at = datetime.now().timestamp()
     got = run("add", typed=ADD)
-    assert got.returncode == 0 and "nila, with: Owner." in got.stdout and "First Time Here" in got.stdout
+    assert got.returncode == 0 and "nila, with: Owner." in got.stdout and f"choose “{PAGE_SAYS}”" in got.stdout
     assert lines(db) == [("Krama’s server", "Person Added", "Nila Sen", "", "Owner", "")]
     Person(time, "nila", code_in(got.stdout)).set_up()
     assert "nila  |  Nila Sen  |  Owner  |  ready" in run("list").stdout
