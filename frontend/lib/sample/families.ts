@@ -24,13 +24,18 @@ export type Family = {
   firstProvedOn: Day | null;
   /** Skills checked again a week later, and how many were still right. */
   again: { right: number; of: number };
+  /** Each skill's first Check Alone: which skill, and whether both were right. */
+  checks: { skillId: string; right: boolean }[];
   ask?: Ask;
   deleteAskedOn?: Day;
 };
 
 const on = (days: number): Day => addDays(SAMPLE_START, days);
 
-function family(id: string, child: string, parent: string, email: string, mobile: string, joined: number, days: number[], more: { proved?: number; again?: [number, number]; buddy?: BuddyChoice; ask?: [Ask["kind"], number]; deleting?: number } = {}): Family {
+// Skills of Chapter 2 and one of Chapter 11, by the ids the course file gives them.
+const [PARTS, NOTATION, UNIT, SETS, WHOLE, EQUAL, AREA] = ["c2-s1", "c2-s2", "c2-s3", "c2-s4", "c2-s5", "equivalent-fractions", "perimeter-and-area"] as const;
+
+function family(id: string, child: string, parent: string, email: string, mobile: string, joined: number, days: number[], more: { proved?: number; again?: [number, number]; buddy?: BuddyChoice; right?: string[]; missed?: string[]; ask?: [Ask["kind"], number]; deleting?: number } = {}): Family {
   return {
     id,
     child,
@@ -42,6 +47,7 @@ function family(id: string, child: string, parent: string, email: string, mobile
     days: days.map(on),
     firstProvedOn: more.proved === undefined ? null : on(more.proved),
     again: { right: more.again?.[0] ?? 0, of: more.again?.[1] ?? 0 },
+    checks: [...(more.right ?? []).map((skillId) => ({ skillId, right: true })), ...(more.missed ?? []).map((skillId) => ({ skillId, right: false }))],
     ...(more.ask ? { ask: { kind: more.ask[0], on: on(more.ask[1]) } } : {}),
     ...(more.deleting === undefined ? {} : { deleteAskedOn: on(more.deleting) }),
   };
@@ -51,17 +57,17 @@ function family(id: string, child: string, parent: string, email: string, mobile
 export const OWN_FAMILY = { id: "f01", joinedOn: on(-21) } as const;
 
 export const OTHER_FAMILIES: readonly Family[] = [
-  family("f02", "Kabir", "Farah", "f", "417", -44, [-43, -41, -40, -36, -34, -29, -27, -22, -20, -15, -8, -6, -2], { proved: -34, again: [3, 4] }),
-  family("f03", "Tara", "Sunil", "s", "902", -41, [-41, -39, -37, -33, -30, -26, -19, -16, -12, -9, -5, -1], { proved: -30, again: [3, 3] }),
-  family("f04", "Ishaan", "Leela", "l", "356", -38, [-37, -35, -32, -28, -24, -17], { proved: -24, again: [0, 1], deleting: -2 }),
-  family("f05", "Zoya", "Imran", "i", "781", -36, [-35, -34, -30, -27, -23, -21, -14, -13, -7, -4, -3], { proved: -23, again: [2, 2] }),
-  family("f06", "Dev", "Gita", "g", "064", -33, [-33, -31, -26], { buddy: "off" }),
-  family("f07", "Riya", "Rohit", "r", "539", -30, [-29, -28, -25, -20, -17, -11, -6, -3, 0], { proved: -20, again: [1, 2] }),
-  family("f08", "Meher", "Nandini", "n", "228", -26, [-25, -22, -18, -15, -10, -8], { proved: -15, again: [1, 1], ask: ["email", -1] }),
-  family("f09", "Nikhil", "Jaspreet", "j", "873", -19, [-18, -16, -12, -9, -5, -2], { proved: -9, again: [1, 1] }),
+  family("f02", "Kabir", "Farah", "f", "417", -44, [-43, -41, -40, -36, -34, -29, -27, -22, -20, -15, -8, -6, -2], { proved: -34, again: [3, 4], right: [PARTS, NOTATION, UNIT, AREA], missed: [EQUAL] }),
+  family("f03", "Tara", "Sunil", "s", "902", -41, [-41, -39, -37, -33, -30, -26, -19, -16, -12, -9, -5, -1], { proved: -30, again: [3, 3], right: [PARTS, NOTATION, AREA], missed: [WHOLE] }),
+  family("f04", "Ishaan", "Leela", "l", "356", -38, [-37, -35, -32, -28, -24, -17], { proved: -24, again: [0, 1], deleting: -2, right: [PARTS], missed: [NOTATION] }),
+  family("f05", "Zoya", "Imran", "i", "781", -36, [-35, -34, -30, -27, -23, -21, -14, -13, -7, -4, -3], { proved: -23, again: [2, 2], right: [PARTS, EQUAL, AREA], missed: [SETS] }),
+  family("f06", "Dev", "Gita", "g", "064", -33, [-33, -31, -26], { buddy: "off", missed: [PARTS] }),
+  family("f07", "Riya", "Rohit", "r", "539", -30, [-29, -28, -25, -20, -17, -11, -6, -3, 0], { proved: -20, again: [1, 2], right: [PARTS, UNIT], missed: [EQUAL] }),
+  family("f08", "Meher", "Nandini", "n", "228", -26, [-25, -22, -18, -15, -10, -8], { proved: -15, again: [1, 1], right: [PARTS], missed: [SETS], ask: ["email", -1] }),
+  family("f09", "Nikhil", "Jaspreet", "j", "873", -19, [-18, -16, -12, -9, -5, -2], { proved: -9, again: [1, 1], right: [NOTATION], missed: [EQUAL] }),
   family("f10", "Sana", "Anil", "a", "145", -17, [-17, -14, -11], { ask: ["code", -3] }),
   // The same first name twice, as will happen: the parent tells them apart.
-  family("f11", "Kabir", "Rehana", "r", "690", -13, [-12, -10, -6, -4, -1], { proved: -4 }),
+  family("f11", "Kabir", "Rehana", "r", "690", -13, [-12, -10, -6, -4, -1], { proved: -4, right: [PARTS], missed: [SETS, EQUAL] }),
   family("f12", "Pooja", "Thomas", "t", "312", -9, [-8, -7, -3], { buddy: "off" }),
   family("f13", "Vihaan", "Kavita", "k", "457", -5, [-4, -2]),
   family("f14", "Mira", "Deepa", "d", "806", -1, []),

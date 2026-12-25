@@ -1,4 +1,5 @@
 import type { Day } from "./dates";
+import type { MINUTES } from "./path";
 
 /** The seven steps of a skill, in the order a child climbs them. */
 export type StepKey = "start" | "learn" | "practise" | "apply" | "fix" | "check" | "followup";
@@ -84,7 +85,7 @@ export type Preferences = {
   chapterId: string;
   /** Weekday numbers, 0 for Sunday. */
   days: number[];
-  minutes: 10 | 15 | 20;
+  minutes: (typeof MINUTES)[number];
   testOn: Day | null;
 };
 

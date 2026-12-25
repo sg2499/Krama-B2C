@@ -24,9 +24,10 @@ export function TalkWords({ className }: { className?: string }) {
 }
 
 /** Where the Buddy's button would be, for a child who doesn't have the Buddy.
- *  It opens over the page, so an answer half typed is still there after. */
-export function TalkButton() {
-  const [open, setOpen] = useState(false);
+ *  It opens over the page, so an answer half typed is still there after.
+ *  `startOpen` is for a child in danger whose Buddy has just gone. */
+export function TalkButton({ startOpen = false }: { startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   if (usePathname() === "/talk-to-someone") return null;
   return (
     <>

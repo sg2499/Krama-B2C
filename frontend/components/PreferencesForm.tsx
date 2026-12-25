@@ -2,6 +2,7 @@
 
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { addDays } from "@/lib/dates";
+import { MINUTES } from "@/lib/path";
 import { CHAPTERS } from "@/lib/sample/course";
 import { useHome } from "@/lib/store";
 import { testInWords } from "@/lib/today";
@@ -16,7 +17,6 @@ const DAYS = [
   { value: 6, label: "Sat" },
   { value: 0, label: "Sun" },
 ];
-const MINUTES = [10, 15, 20] as const;
 
 export function ChapterField({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   return (

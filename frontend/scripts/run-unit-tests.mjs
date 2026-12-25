@@ -35,6 +35,7 @@ const UNITS = [
   "lib/sample/questions.ts",
   "lib/sample/course.ts",
   "lib/sample/family.ts",
+  "lib/forEveryone.ts",
   "lib/talk.ts",
   "lib/home.ts",
   "lib/handOver.ts",
@@ -48,6 +49,10 @@ const UNITS = [
   "lib/weKeep.ts",
   "lib/sample/families.ts",
   "lib/control/record.ts",
+  "lib/control/course.ts",
+  "lib/control/settings.ts",
+  "lib/control/insights.ts",
+  "lib/control/words.ts",
   "lib/control/view.ts",
 ];
 

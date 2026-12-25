@@ -2,8 +2,9 @@
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import type { Day } from "@/lib/dates";
-import { CONTROL_KEY, freshControl, parseControl, type Control, type Entry } from "@/lib/control/record";
+import { freshControl, parseControl, startAgain, type Control, type Entry } from "@/lib/control/record";
 import { look, type View } from "@/lib/control/view";
+import { CONTROL_KEY } from "@/lib/forEveryone";
 import { KEPT_KEY } from "@/lib/kept";
 
 /**
@@ -41,9 +42,12 @@ function write(control: Control) {
 function listen(tell: () => void) {
   listeners.add(tell);
   window.addEventListener("storage", tell);
+  // A page brought back by the Back button was asleep, and heard nothing.
+  window.addEventListener("pageshow", tell);
   return () => {
     listeners.delete(tell);
     window.removeEventListener("storage", tell);
+    window.removeEventListener("pageshow", tell);
   };
 }
 
@@ -74,7 +78,10 @@ export function ControlProvider({ children, unreadable }: { children: React.Reac
     },
     [today],
   );
-  const startOver = useCallback(() => write(freshControl()), []);
+  const startOver = useCallback(() => {
+    const now = parseControl(readOwn());
+    write(startAgain(now, look(readChild(), now ?? freshControl()).today));
+  }, []);
   const store = useMemo(() => (control && view ? { control, view, act, startOver } : null), [control, view, act, startOver]);
 
   if (ownRaw === NOT_YET)

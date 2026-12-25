@@ -19,10 +19,13 @@ browser. Joining, Sign In and Forgotten Password are there too. They come filled
 in with an invented family, send nothing and keep nothing that is typed. One
 answer is kept: the parent's yes or no to the Buddy, for the child's screens.
 
-**Krama Control** is Krama's own side, at `/control`: Today, To Review, Families and
-Change History, on invented families. It has no lock yet. The real sign-in comes with
-the server. It reads the child's record in this browser and never writes it, keeps its
-own, and loads nothing of the child's store. No other page links to it.
+**Krama Control** is Krama's own side, at `/control`: Today, To Review, Families,
+Learning, Settings and Change History, on invented families. It has no lock yet. The
+real sign-in comes with the server. It reads the child's record in this browser and
+never writes it, keeps its own, and loads nothing of the child's store. No other page
+links to it. A setting is tried on test families, then used for everyone, and can be
+put back one step at a time. The child's screens follow only one of them so far: the
+Buddy's switch.
 
 - **No server, no accounts, no AI.** Everything is kept in the browser that
   opens it. The Buddy's replies are written in advance and chosen by rules.
@@ -32,6 +35,9 @@ own, and loads nothing of the child's store. No other page links to it.
 - **A parent can say no to the Buddy,** when joining or later in the account.
   Then there is no AI, no character and no box to write a message in. Every
   screen asks `withBuddy` in the store. An answer that can't be read is a no.
+- **Krama can turn the Buddy off for everyone,** at once. The switch is in Krama's
+  own record, read through `lib/forEveryone.ts`, and no parent's answer is changed.
+  Only a plain "on" lets the Buddy in, so a record that can't be read means off.
 - **Talk to Someone** gives 1098, 112 and a grown-up, with nothing to type. It
   takes the Buddy's place on every screen, and is in every child's account.
 - **The word list in `listening.ts` is not a safety system.** The real one, with

@@ -9,7 +9,8 @@ import { CHIPS } from "../../.test-build/lib/chips.mjs";
 import { LINES, chooseLine } from "../../.test-build/lib/lines.mjs";
 import { readMessage } from "../../.test-build/lib/listening.mjs";
 import { DEFAULT_PREFERENCES, startingRecords } from "../../.test-build/lib/sample/family.mjs";
-import { explainTo, inDanger, sayTo } from "../../.test-build/lib/talk.mjs";
+import { inDanger } from "../../.test-build/lib/talk.mjs";
+import { explainTo, sayTo } from "./krama-on.mjs";
 
 const T = "2026-12-23";
 const NEXT_DAY = "2026-12-24";

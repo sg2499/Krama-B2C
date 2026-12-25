@@ -9,6 +9,7 @@ import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { TALK_TO_SOMEONE } from "@/lib/plain";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
+import type { BuddyNow } from "@/lib/talk";
 import type { Language } from "@/lib/types";
 
 export default function BuddyPage() {
@@ -57,17 +58,21 @@ function WithBuddy() {
   );
 }
 
+const WHY_NOT: Record<Exclude<BuddyNow, "with">, { title: string; line: string }> = {
+  "not-met": { title: "Krama Buddy Comes After Your Check", line: "Finish your check first. Then the Buddy says hello." },
+  "parent-off": { title: "Krama Buddy Is Off", line: "Lessons, practice, hints and checks all work without it. A parent can turn it on in the account." },
+  "krama-off": { title: "Krama Buddy Is Off", line: "Krama has turned the Buddy off for now. Lessons, practice, hints and checks all work without it. If something is wrong, you can still talk to a person." },
+};
+
 /** What this address says while the Buddy is off, and the only way to the
  *  messages from before: to read, never to write. They hold Maths help, so an
  *  open check closes them like everything else that helps. */
 function WithoutBuddy() {
-  const { buddy, chat, lock } = useHome();
-  const later = buddy === "on";
+  const { buddyNow, chat, lock } = useHome();
+  const words = WHY_NOT[buddyNow === "with" ? "parent-off" : buddyNow];
   return (
     <div className="mx-auto max-w-2xl">
-      <PageTitle title={later ? "Krama Buddy Comes After Your Check" : "Krama Buddy Is Off"}>
-        {later ? "Finish your check first. Then the Buddy says hello." : "Lessons, practice, hints and checks all work without it. A parent can turn it on in the account."}
-      </PageTitle>
+      <PageTitle title={words.title}>{words.line}</PageTitle>
       <div className="flex flex-wrap gap-3">
         {lock ? <ButtonLink href={`/step/${lock.skillId}`} variant="accent" size="lg" className="w-full sm:w-auto">Go to My Check</ButtonLink> : <ButtonLink href="/today" variant="accent" size="lg" className="w-full sm:w-auto">Back to Today</ButtonLink>}
         <ButtonLink href="/talk-to-someone" variant="secondary" size="lg" className="w-full sm:w-auto">{TALK_TO_SOMEONE.title}</ButtonLink>

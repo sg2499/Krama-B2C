@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { Maths } from "@/components/path/Maths";
@@ -11,7 +11,7 @@ import { dayAndAge, HIDDEN, hideNames, type Dispute, type Family, type Talk, typ
 import { cn } from "@/lib/utils";
 import { answerText } from "@/lib/sampleMarking";
 import { useControl } from "./ControlStore";
-import { DoneNote, Empty, Head, NO_NAMES, panel, ReasonDialog, Section, Tag, type Done } from "./Parts";
+import { BuddyIsOff, DoneNote, Empty, Head, NO_NAMES, panel, ReasonDialog, Section, Tag, useArrive, type Done } from "./Parts";
 import { Undecided } from "@/components/public/Prose";
 
 // ------------------------------------------------------------- shared pieces
@@ -24,14 +24,7 @@ function useOpened() {
 
 /** One thing to look at. Today links straight to it, so it takes the focus. */
 function Item({ id, label, dark, head, children }: { id: string; label: string; dark?: boolean; head: React.ReactNode; children: React.ReactNode }) {
-  const box = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (window.location.hash !== `#${id}`) return;
-    box.current?.focus({ preventScroll: true });
-    box.current?.scrollIntoView();
-    // Once only: after a decision the same thing is drawn again further down.
-    window.history.replaceState(null, "", window.location.pathname);
-  }, [id]);
+  const box = useArrive(id);
   return (
     <article ref={box} id={id} tabIndex={-1} aria-label={label} className={cn(panel, "scroll-mt-20 overflow-hidden lg:scroll-mt-6", dark && "border-2 border-ink-900")}>
       <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-2.5 text-sm font-semibold", dark ? "bg-ink-900 text-white" : "border-b border-ink-200 text-content-muted")}>{head}</div>
@@ -128,6 +121,7 @@ export function WorryingMessages() {
     <>
       <Head title="Worrying Messages">What a child wrote when the Buddy heard that they may be hurt or in danger. These come before everything else.</Head>
       {view.childReadable ? null : <CantRead />}
+      <BuddyIsOff>Nothing new can come in here while it is off. What came before stays.</BuddyIsOff>
       <DoneNote done={done} onUndone={setDone} />
       <Undecided>
         <p>Who at Krama must act, how fast, whether a parent is told, and when the law asks us to report it. Our lawyer will settle this before any child joins.</p>

@@ -83,6 +83,8 @@ export function useProblems<K extends string>() {
     if (!tries) return;
     const wrong = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
     (wrong?.matches("input, select, textarea") ? wrong : wrong?.querySelector("input"))?.focus();
+    // A hidden radio button takes the focus without bringing its question into view.
+    if (wrong && !wrong.matches("input, select, textarea")) wrong.scrollIntoView({ block: "nearest" });
   }, [tries]);
   return {
     form,

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { Check, MessageCircleOff, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Problem, useProblems } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
-import { hasReason, REASON_LENGTH, undo, type Entry } from "@/lib/control/record";
+import { buddySwitch, hasReason, REASON_LENGTH, undo, type Entry } from "@/lib/control/record";
+import { formatDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useControl } from "./ControlStore";
 
@@ -33,6 +35,19 @@ export function Section({ title, count, children, className }: { title: string; 
   );
 }
 
+/** For one thing on a page that another page links straight to: it takes the
+ *  focus, once. After a decision the same thing may be drawn again elsewhere. */
+export function useArrive(id: string) {
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.location.hash !== `#${id}`) return;
+    box.current?.focus({ preventScroll: true });
+    box.current?.scrollIntoView();
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [id]);
+  return box;
+}
+
 export const panel = "rounded-2xl border border-ink-200 bg-surface";
 
 export function Empty({ children }: { children: React.ReactNode }) {
@@ -41,6 +56,22 @@ export function Empty({ children }: { children: React.ReactNode }) {
 
 export function Tag({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "waiting" | "dark" }) {
   return <span className={cn("inline-flex min-h-7 items-center rounded-full px-3 text-xs font-semibold", tone === "waiting" ? "bg-saffron-100 text-saffron-900" : tone === "dark" ? "bg-ink-900 text-white" : "bg-ink-100 text-ink-800")}>{children}</span>;
+}
+
+/** Said wherever it changes what the page means, for as long as it is so. */
+export function BuddyIsOff({ children }: { children: string }) {
+  const { control } = useControl();
+  const { choice, entry } = buddySwitch(control);
+  if (choice === "on") return null;
+  return (
+    <div className="mb-6 flex items-start gap-3 rounded-2xl border-2 border-ink-900 bg-surface px-5 py-3.5 leading-relaxed">
+      <MessageCircleOff className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+      <div>
+        <p><strong className="font-semibold">The Buddy has been off for everyone since {formatDay(entry!.on)}.</strong> {children}</p>
+        <Link href="/control/settings/buddy" className="inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Open the Switch</Link>
+      </div>
+    </div>
+  );
 }
 
 /** What was just done, with the way back beside it. It takes the focus, since

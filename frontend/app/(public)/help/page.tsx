@@ -30,10 +30,10 @@ const QUESTIONS: { about: string; items: { q: string; a: React.ReactNode }[] }[]
     about: "The Buddy and Your Account",
     items: [
       { q: "Can I read what my child writes to the Buddy?", a: "Yes, all of it, in your child’s account. Your child is told this at the first meeting." },
-      { q: "Can I say no to the Buddy?", a: "Yes, when you join or later. Lessons, practice, hints and checks work without it. To turn it off or on, open your child’s account and choose Krama Buddy." },
+      { q: "Can I say no to the Buddy?", a: "Yes, when you join or later. Lessons, practice, hints and checks work without it. To change your answer, open your child’s account and choose Krama Buddy." },
       { q: "Does it speak Hindi?", a: "The Buddy can write in Hinglish. Lessons and questions stay in English, as they are at school." },
       { q: "We forgot the password. What do we do?", a: <>Go to <Link href="/forgotten-password" className={link}>Forgotten Password</Link>. A code to your email lets you choose a new one.</> },
-      { q: "What is the Parent Code?", a: "A six-digit code sent to you, for the things only a parent should do: paying, cancelling, turning the Buddy on or off, changing your contact, or deleting the account." },
+      { q: "What is the Parent Code?", a: "A six-digit code sent to you, for the things only a parent should do: paying, cancelling, changing your answer about the Buddy, changing your contact, or deleting the account." },
       { q: "What do you keep about my child?", a: <>It is all on one page: <Link href="/safety" className={link}>Safety and Your Child’s Data</Link>.</> },
     ],
   },

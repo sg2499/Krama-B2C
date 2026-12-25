@@ -1,7 +1,7 @@
 import { DEFAULT_PREFERENCES, startingRecords } from "./sample/family";
 import type { Day } from "./dates";
 import { openCheck } from "./path";
-import type { State } from "./talk";
+import { buddyNow, type State } from "./talk";
 import type { BuddyChoice, Preferences } from "./types";
 
 /** How the outline's one record begins, is read back, and changes when a parent
@@ -40,28 +40,28 @@ export const beginAgain = (s: State): State => named(freshState(s.buddy));
 export const named = (s: State): State => (s.run ? s : { ...s, run: Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => n.toString(16).padStart(2, "0")).join("") });
 
 export const setBuddy = (s: State, buddy: BuddyChoice): State => ({ ...s, buddy });
-/** The first screens are finished. With the Buddy on, that was its hello too. */
-export const meet = (s: State, prefs: Preferences): State => ({ ...s, met: true, metBuddy: metNow(s), prefs });
-export const meetBuddy = (s: State): State => ({ ...s, metBuddy: metNow(s) });
+/** The first screens are finished. `heard` is whether it was the Buddy who said
+ *  hello on them. If it was off just then, it still has to: that it is an AI,
+ *  and that parents can read everything. */
+export const meet = (s: State, prefs: Preferences, heard: boolean): State => ({ ...s, met: true, metBuddy: metNow(s, heard), prefs });
+export const meetBuddy = (s: State, heard: boolean): State => ({ ...s, metBuddy: metNow(s, heard) });
 /** It never arrives in the middle of a check. */
-const metNow = (s: State): boolean => s.metBuddy || (s.buddy === "on" && !openCheck(s.records));
+const metNow = (s: State, heard: boolean): boolean => s.metBuddy || (heard === true && s.buddy === "on" && !openCheck(s.records));
 
 /** A child says a question looks wrong. Once for each question. */
 export const report = (s: State, questionId: string, reason: string, given: string | null, on: Day): State => (s.reports.some((r) => r.questionId === questionId) ? s : { ...s, reports: [...s.reports, { questionId, reason, given, on }] });
 
+type Child = Pick<State, "met" | "buddy" | "metBuddy" | "records">;
+
 /** Turned on later, the Buddy still says first that it is an AI and that
  *  parents can read everything. An open check is finished before that. */
-export function helloDue(s: Pick<State, "met" | "buddy" | "metBuddy" | "records">): boolean {
-  return s.met && s.buddy === "on" && !s.metBuddy && !openCheck(s.records);
-}
+export const helloDue = (s: Child, krama: BuddyChoice): boolean => s.met && buddyNow(s, krama) === "not-met" && !openCheck(s.records);
 
 /** Turned on while a check is open: it waits for the last answer, whichever page
  *  is opened, the first screens included. */
-export function helloWaits(s: Parameters<typeof helloDue>[0]): boolean {
-  return s.met && s.buddy === "on" && !s.metBuddy && Boolean(openCheck(s.records));
-}
+export const helloWaits = (s: Child, krama: BuddyChoice): boolean => s.met && buddyNow(s, krama) === "not-met" && Boolean(openCheck(s.records));
 
 /** Pages the hello never gets in the way of: where a parent has just turned the
  *  Buddy on, and where a child finds a person to talk to. */
 const LEFT_ALONE = ["/account", "/talk-to-someone"];
-export const helloFirst = (s: Parameters<typeof helloDue>[0], path: string): boolean => helloDue(s) && !LEFT_ALONE.includes(path);
+export const helloFirst = (s: Child, path: string, krama: BuddyChoice): boolean => helloDue(s, krama) && !LEFT_ALONE.includes(path);

@@ -9,16 +9,17 @@ import { beginAgain, freshState, meet, named, openState, report, setBuddy } from
 import { readMessage } from "../../.test-build/lib/listening.mjs";
 import { emptyRecord } from "../../.test-build/lib/path.mjs";
 import * as R from "../../.test-build/lib/control/record.mjs";
+import { PRACTICE } from "../../.test-build/lib/control/settings.mjs";
 import * as V from "../../.test-build/lib/control/view.mjs";
 import { CHAPTERS } from "../../.test-build/lib/sample/course.mjs";
 import { OTHER_FAMILIES, OTHER_FLAGS, OTHER_REPORTS, OWN_FAMILY } from "../../.test-build/lib/sample/families.mjs";
 import { answerText } from "../../.test-build/lib/sampleMarking.mjs";
 import { DEFAULT_PREFERENCES } from "../../.test-build/lib/sample/family.mjs";
-import { explainTo, sayTo } from "../../.test-build/lib/talk.mjs";
+import { explainTo, sayTo } from "./krama-on.mjs";
 
 const T = "2026-12-23";
 const WHY = "Checked with the reviewer";
-const joined = { ...meet(freshState("on"), DEFAULT_PREFERENCES), run: "abc" };
+const joined = { ...meet(freshState("on"), DEFAULT_PREFERENCES, true), run: "abc" };
 const say = (s, ...texts) => texts.reduce((now, text) => sayTo(now, text, T), s);
 const flagLast = (s) => ({ ...s, chat: s.chat.map((l, i) => (i === s.chat.length - 1 ? { ...l, flagged: true } : l)) });
 const see = (s, c = R.freshControl()) => V.look(s === null ? null : JSON.stringify(s), c);
@@ -96,7 +97,11 @@ describe("one Anaya, from her own record", () => {
   });
   test("the parent's answer is hers to give: Krama only sees it", () => {
     assert.equal(see(setBuddy(joined, "off")).families[0].buddy, "off");
-    assert.ok(!Object.keys(R).some((name) => /buddy/i.test(name)));
+    // Everything that can be done to a family, and what each is called. None is about the Buddy.
+    const toFamily = [R.sendCode(none, "f01", "m•••••@example.com", WHY, T), R.correctContact(none, "f01", "email", "a", "b", WHY, T), R.correctContact(none, "f01", "mobile", "a", "b", WHY, T)];
+    assert.deepEqual(toFamily.map((c) => c.entries[0].what), ["send-code", "correct-email", "correct-mobile"]);
+    const answers = (c) => V.look(JSON.stringify(joined), c).families.map((f) => f.buddy);
+    assert.deepEqual(answers(R.switchBuddy(none, "off", WHY, T)), answers(none), "off for everyone changes nobody's answer");
   });
   test("Krama's day follows hers and never goes back before its own work", () => {
     assert.equal(see({ ...joined, daysAhead: 7 }).today, "2026-12-30");
@@ -120,9 +125,10 @@ describe("worrying messages", () => {
   });
   test("everyday words are not", () => assert.equal(see(say(joined, "hello", "i can't tell which is bigger", "i am bored", "this sum is killing me")).worries.length, 0));
   test("it comes first of everything", () => {
-    const list = V.needs(see(flagLast(cried)));
+    const list = V.needs(see(flagLast(cried), R.tryChange(none, PRACTICE, "4 Questions", WHY, T)));
     assert.deepEqual([list[0].kind, list[0].href], ["worry", "/control/review/worrying#m-abc-3"]);
-    const order = ["worry", "reply", "dispute", "waiting"];
+    const order = ["worry", "reply", "dispute", "waiting", "trial"];
+    assert.deepEqual([...new Set(list.map((n) => n.kind))], order, "one of each kind is here");
     assert.deepEqual(list.map((n) => order.indexOf(n.kind)), list.map((n) => order.indexOf(n.kind)).sort());
     assert.doesNotMatch(JSON.stringify(list[0]), /uncle|Anaya/, "her words and her name are not on the first page");
   });
@@ -140,13 +146,13 @@ describe("worrying messages", () => {
   });
   test("after starting over, the same words are a new message, not one already read", () => {
     const c = R.readWorry(none, "m-abc-3", WHY, T);
-    const again = say(meet(beginAgain(cried), DEFAULT_PREFERENCES), "hello", "my uncle hits me");
+    const again = say(meet(beginAgain(cried), DEFAULT_PREFERENCES, true), "hello", "my uncle hits me");
     assert.equal(see(again, c).worries[0].done, undefined);
   });
   test("nor after her record was lost and hers begins again with the same words", () => {
     const c = R.readWorry(none, "m-abc-3", WHY, T);
     for (const raw of [null, "{"]) {
-      const again = say(meet({ ...named(openState(raw)), buddy: "on" }, DEFAULT_PREFERENCES), "hello", "my uncle hits me");
+      const again = say(meet({ ...named(openState(raw)), buddy: "on" }, DEFAULT_PREFERENCES, true), "hello", "my uncle hits me");
       assert.deepEqual(see(again, c).worries.map((w) => w.done), [undefined], String(raw));
     }
   });

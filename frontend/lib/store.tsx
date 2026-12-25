@@ -1,15 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { addDays, type Day } from "./dates";
 import type { Mode } from "./buddy";
+import { CONTROL_KEY, buddyForEveryone } from "./forEveryone";
 import { KEPT_KEY } from "./kept";
 import { handed, received } from "./handOver";
 import { beginAgain, helloFirst, helloWaits, meet, meetBuddy, named, openState, report, setBuddy } from "./home";
 import { emptyRecord, nextFor, openCheck, STEP_SIZE, type Next } from "./path";
 import { CURRENT_SKILL_ID } from "./sample/course";
 import { SAMPLE_START } from "./sample/family";
-import { KEEP, explainTo, hasBuddy, inDanger, modeOf, sayTo, type OpenQuestion, type State } from "./talk";
+import { KEEP, buddyNow, buddyTab, explainTo, hasBuddy, inDanger, modeOf, sayTo, type BuddyNow, type OpenQuestion, type State } from "./talk";
 import type { Answer, BuddyChoice, Language, Preferences, SkillRecord, StepKey } from "./types";
 
 export type { ChatLine, OpenQuestion } from "./talk";
@@ -48,11 +49,36 @@ function keepLast(spoken: Record<string, string>): Record<string, string> {
   return entries.length > KEEP ? Object.fromEntries(entries.slice(-KEEP)) : spoken;
 }
 
+/** Whether Krama has the Buddy on for everyone, asked of Krama's own record.
+ *  This side reads that one answer and never writes there. */
+function kramaNow(): BuddyChoice {
+  try {
+    return buddyForEveryone(window.localStorage.getItem(CONTROL_KEY));
+  } catch {
+    return "off";
+  }
+}
+function listenToKrama(tell: () => void) {
+  window.addEventListener("storage", tell);
+  // A page brought back by the Back button was asleep, and heard nothing.
+  window.addEventListener("pageshow", tell);
+  return () => {
+    window.removeEventListener("storage", tell);
+    window.removeEventListener("pageshow", tell);
+  };
+}
+
 type Store = State & {
   mode: Mode;
   today: Day;
-  /** The parent said yes to the Buddy, and the child has met it. */
+  /** Why the Buddy is here, or why it isn't. */
+  buddyNow: BuddyNow;
+  /** It is here: on for everyone, on for this child, and met. */
   withBuddy: boolean;
+  /** The Buddy has a place in the menu. */
+  buddyTab: boolean;
+  /** A message was sent just as the Buddy went off, so nobody answered it. */
+  unanswered: boolean;
   /** The Buddy was turned on later, and says hello before this page opens. */
   helloBefore: (path: string) => boolean;
   /** The Buddy was turned on while a check is open, and waits for its end. */
@@ -62,8 +88,9 @@ type Store = State & {
   recordOf: (skillId: string) => SkillRecord;
   nextOf: (skillId: string) => Next;
   lock: ReturnType<typeof openCheck>;
-  meet: (prefs: Preferences) => void;
-  meetBuddy: () => void;
+  /** `heard`: it was the Buddy who said hello, not the page. */
+  meet: (prefs: Preferences, heard: boolean) => void;
+  meetBuddy: (heard: boolean) => void;
   setBuddy: (choice: BuddyChoice) => void;
   setPrefs: (prefs: Partial<Preferences>) => void;
   setLanguage: (language: Language) => void;
@@ -89,6 +116,12 @@ const Context = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State | null>(null);
+  const krama = useSyncExternalStore<BuddyChoice>(listenToKrama, kramaNow, () => "off");
+  const [unanswered, setUnanswered] = useState(false);
+  // Back again: the next time it goes is a new time, and nothing waits from this one.
+  useEffect(() => {
+    if (krama === "on") setUnanswered(false);
+  }, [krama]);
 
   useEffect(() => setState(load()), []);
   // Two tabs, one child: when the other tab saves, this one takes it in. Without
@@ -120,16 +153,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return {
       ...state,
       today,
-      withBuddy: hasBuddy(state),
-      helloBefore: (path) => helloFirst(state, path),
-      helloWaits: helloWaits(state),
+      buddyNow: buddyNow(state, krama),
+      withBuddy: hasBuddy(state, krama),
+      buddyTab: buddyTab(state),
+      unanswered,
+      helloBefore: (path) => helloFirst(state, path, krama),
+      helloWaits: helloWaits(state, krama),
       dangerToday: inDanger(state, today),
       mode: modeOf(state),
       recordOf,
       nextOf: (id) => nextFor(recordOf(id), today),
       lock: openCheck(state.records),
-      meet: (prefs) => change((s) => meet(s, prefs)),
-      meetBuddy: () => change(meetBuddy),
+      meet: (prefs, heard) => change((s) => meet(s, prefs, heard)),
+      meetBuddy: (heard) => change((s) => meetBuddy(s, heard)),
       setBuddy: (choice) => change((s) => setBuddy(s, choice)),
       setPrefs: (prefs) => change((s) => ({ ...s, prefs: { ...s.prefs, ...prefs } })),
       setLanguage: (language) => change((s) => ({ ...s, language })),
@@ -153,7 +189,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       openCheckFor: (id, step) => editRecord(id, (r) => (r[step] ? r : { ...r, [step]: { openedOn: today, answers: [] } })),
       finishRecovery: (id) => editRecord(id, (r) => ({ ...r, recoveredOn: today })),
       stopForToday: () => change((s) => ({ ...s, stoppedOn: today })),
-      say: (text) => change((s) => sayTo(s, text, today)),
+      say: (text) => {
+        // Krama is asked again as it is sent: the screen may be a moment behind.
+        setUnanswered(!hasBuddy(state, kramaNow()));
+        change((s) => sayTo(s, text, today, kramaNow()));
+      },
       speak: (key, id) => change((s) => (s.spoken[key] === id ? s : { ...s, spoken: keepLast({ ...s.spoken, [key]: id }), recent: [...s.recent, id].slice(-KEEP) })),
       enterQuestion: (question) =>
         change((s) => {
@@ -161,8 +201,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return answered || s.openQuestion?.questionId === question.questionId ? s : { ...s, openQuestion: question };
         }),
       tellHow: (skillId, text) => {
-        const { said, keep } = explainTo(state, skillId, text, today);
-        change(keep);
+        const { said, keep } = explainTo(state, skillId, text, today, kramaNow());
+        setUnanswered(!said);
+        change((s) => keep(s, kramaNow()));
         return said;
       },
       flag: (id) => change((s) => ({ ...s, chat: s.chat.map((line) => (line.id === id ? { ...line, flagged: true } : line)) })),
@@ -178,7 +219,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
       startOver: () => change(beginAgain),
     };
-  }, [state, change]);
+  }, [state, change, krama, unanswered]);
 
   if (!store) return <OpeningScreen />;
   return <Context.Provider value={store}>{children}</Context.Provider>;
