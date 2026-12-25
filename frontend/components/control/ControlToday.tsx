@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Flag, MessageCircleWarning, ShieldQuestion, Users } from "lucide-react";
+import { ChevronRight, FlaskConical, Flag, MessageCircleWarning, ShieldQuestion, Users } from "lucide-react";
 import { formatDay, formatDayFull } from "@/lib/dates";
 import { ago, needs, type Need } from "@/lib/control/view";
 import { SAMPLE_START } from "@/lib/sample/family";
 import { cn } from "@/lib/utils";
 import { useControl } from "./ControlStore";
-import { Empty, Head, panel, Section } from "./Parts";
+import { BuddyIsOff, Empty, Head, panel, Section } from "./Parts";
 import { CantRead } from "./Review";
 
-const ICONS = { worry: MessageCircleWarning, reply: Flag, dispute: ShieldQuestion, waiting: Users };
+const ICONS = { worry: MessageCircleWarning, reply: Flag, dispute: ShieldQuestion, waiting: Users, trial: FlaskConical };
 
 function NeedRow({ need, age }: { need: Need; age: string }) {
   const Icon = ICONS[need.kind];
@@ -40,6 +40,7 @@ export function ControlToday() {
     <>
       <Head title="Today">{formatDayFull(view.today)}</Head>
       {view.childReadable ? null : <CantRead />}
+      <BuddyIsOff>Nobody can write to it, so no new worrying message can come from it.</BuddyIsOff>
       <Section title="Needs You" count={list.length} className="mt-0">
         {list.length ? (
           <ul className={cn(panel, "overflow-hidden")}>{list.map((n) => <NeedRow key={`${n.kind}-${n.key}`} need={n} age={capital(ago(n.on, view.today))} />)}</ul>

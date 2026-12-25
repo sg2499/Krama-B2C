@@ -23,7 +23,7 @@ export function Ready() {
   const rows = [
     { name: "Sign-In Name", value: j.signInName },
     { name: "Password", value: "The one you just chose. Write it down for your child. Nobody can read it to you later." },
-    { name: "Krama Buddy", value: buddy === "no" ? "No. You asked for the account without it. You can turn it on later in the account." : "Yes. You can read every message, and turn it off later in the account." },
+    { name: "Krama Buddy", value: buddy === "no" ? "No. You asked for the account without it. You can change that later in the account." : "Yes. You can read every message, and turn it off later in the account." },
     { name: "If the Password Is Forgotten", value: `A code to ${j.confirmed ?? "your email"} lets you choose a new one.` },
   ];
   return (

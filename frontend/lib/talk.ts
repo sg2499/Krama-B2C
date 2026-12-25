@@ -82,11 +82,23 @@ export function modeOf(s: State): Mode {
   return s.openQuestion?.step === "start" ? "start" : "open";
 }
 
-/** Whether this child has the Buddy now: the parent said yes, and they have
- *  met. Every screen and every message asks this one question. */
-export function hasBuddy(s: Pick<State, "buddy" | "metBuddy">): boolean {
-  return s.buddy === "on" && s.metBuddy;
+/** Why the Buddy is here, or why it isn't. Three have a say, in this order:
+ *  Krama for everyone, the parent for this child, and the Buddy itself, which
+ *  says hello before anything else. Only a plain "on" from Krama lets it in. */
+export type BuddyNow = "with" | "not-met" | "parent-off" | "krama-off";
+export function buddyNow(s: Pick<State, "buddy" | "metBuddy">, krama: BuddyChoice): BuddyNow {
+  if (krama !== "on") return "krama-off";
+  if (s.buddy !== "on") return "parent-off";
+  return s.metBuddy === true ? "with" : "not-met";
 }
+
+/** Whether this child has the Buddy now. Every screen and every message asks
+ *  this one question. */
+export const hasBuddy = (s: Pick<State, "buddy" | "metBuddy">, krama: BuddyChoice): boolean => buddyNow(s, krama) === "with";
+
+/** The Buddy's place in the menu. It stays for a child who has the Buddy while
+ *  Krama has it off for everyone, so that they can find out why it is gone. */
+export const buddyTab = (s: Pick<State, "buddy" | "metBuddy">): boolean => s.buddy === "on" && s.metBuddy === true;
 
 /** What the child said, never the Buddy's own next words, is what counts. */
 const saidDanger = (key: string | undefined) => key === "harm" || key === "self-harm";
@@ -131,8 +143,8 @@ function toldAfter(s: State, text: string, reply: BuddyReply, today: Day): State
 
 /** The one place a message is kept. Without the Buddy nothing is, whichever
  *  screen or tab it came from. */
-function withExchange(s: State, text: string, reply: BuddyReply, today: Day): State {
-  if (!hasBuddy(s)) return s;
+function withExchange(s: State, text: string, reply: BuddyReply, today: Day, krama: BuddyChoice): State {
+  if (!hasBuddy(s, krama)) return s;
   const id = (s.chat.at(-1)?.id ?? 0) + 1;
   return {
     ...s,
@@ -144,8 +156,8 @@ function withExchange(s: State, text: string, reply: BuddyReply, today: Day): St
 }
 
 /** The child says something to the Buddy. */
-export function sayTo(s: State, text: string, today: Day): State {
-  if (!hasBuddy(s)) return s;
+export function sayTo(s: State, text: string, today: Day, krama: BuddyChoice): State {
+  if (!hasBuddy(s, krama)) return s;
   const reply = replyTo(text, s, today);
   // Maths help counts as help on the question in hand, wherever it was given.
   const q = s.openQuestion;
@@ -155,17 +167,17 @@ export function sayTo(s: State, text: string, today: Day): State {
     helps && record && !record.helpedOn?.includes(q.questionId)
       ? { ...s.records, [q.skillId]: { ...record, helpedOn: [...(record.helpedOn ?? []), q.questionId] } }
       : s.records;
-  return withExchange({ ...s, records }, text, reply, today);
+  return withExchange({ ...s, records }, text, reply, today, krama);
 }
 
 /** The child explains a skill in their own words. What the Buddy says is worked
  *  out once, so the screen and the kept conversation always agree. */
-export function explainTo(s: State, skillId: string, text: string, today: Day): { said: string; keep: (s: State) => State } {
-  if (!hasBuddy(s)) return { said: "", keep: (now) => now };
+export function explainTo(s: State, skillId: string, text: string, today: Day, krama: BuddyChoice): { said: string; keep: (s: State, krama: BuddyChoice) => State } {
+  if (!hasBuddy(s, krama)) return { said: "", keep: (now) => now };
   // Read for safety first: a child may use any box to say something hard.
   const heard = replyTo(text, s, today, true);
   const urgent = heard.tone === "danger" || heard.tone === "care" || heard.tone === "privacy";
   const id = chooseLine("explain-thanks", s.recent, inDanger(s, today));
   const reply: BuddyReply = urgent ? heard : { id, key: "explain-thanks", tone: "about", text: lineText(id, s.language) };
-  return { said: reply.text, keep: (now) => withExchange(urgent || !hasBuddy(now) ? now : { ...now, ownWords: { ...now.ownWords, [skillId]: text } }, text, reply, today) };
+  return { said: reply.text, keep: (now, then) => withExchange(urgent || !hasBuddy(now, then) ? now : { ...now, ownWords: { ...now.ownWords, [skillId]: text } }, text, reply, today, then) };
 }

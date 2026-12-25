@@ -31,6 +31,7 @@ export default function Safety() {
           <li>It asks before it tells, and gives no Maths help during a check.</li>
           <li>You can read every message, and your child knows that.</li>
           <li>You can say no to the Buddy when you join, or turn it off later. Lessons, practice, hints and checks still work.</li>
+          <li>If something goes wrong with the Buddy, Krama can turn it off for everyone. Your own answer stays as you gave it.</li>
           <li>When it is turned off, the messages so far are kept for you to read, and deleted with the account.</li>
         </Points>
       </Part>

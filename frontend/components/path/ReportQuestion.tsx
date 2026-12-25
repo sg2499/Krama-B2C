@@ -17,7 +17,7 @@ export function ReportQuestion({ questionId, given, className }: { questionId: s
   return (
     <div className={className}>
       {done ? (
-        <p role="status" className="inline-flex min-h-11 items-center text-sm font-semibold text-jade-700">Thank you. Krama will check this question.</p>
+        <p role="status" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-jade-700">Thank you. Krama will check this question.</p>
       ) : (
         <button
           type="button"

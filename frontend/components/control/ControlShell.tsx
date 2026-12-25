@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, SlidersHorizontal, Trash2 } from "lucide-react";
@@ -11,18 +11,40 @@ import { needs } from "@/lib/control/view";
 import { cn } from "@/lib/utils";
 import { ControlProvider, useControl } from "./ControlStore";
 
-type Place = { href: string; label: string; count?: number; under?: true };
+type Place = { href: string; label: string; count?: number };
+type Group = { name?: string; places: Place[] };
 
-function usePlaces(): Place[] {
+function useGroups(): Group[] {
   const { view } = useControl();
   const open = (kind: string) => needs(view).filter((n) => n.kind === kind).length;
   return [
-    { href: "/control/today", label: "Today" },
-    { href: "/control/review/worrying", label: "Worrying Messages", count: open("worry"), under: true },
-    { href: "/control/review/replies", label: "Flagged Replies", count: open("reply"), under: true },
-    { href: "/control/review/questions", label: "Disputed Questions", count: open("dispute"), under: true },
-    { href: "/control/families", label: "Families", count: open("waiting") },
-    { href: "/control/history", label: "Change History" },
+    { places: [{ href: "/control/today", label: "Today" }] },
+    {
+      name: "To Review",
+      places: [
+        { href: "/control/review/worrying", label: "Worrying Messages", count: open("worry") },
+        { href: "/control/review/replies", label: "Flagged Replies", count: open("reply") },
+        { href: "/control/review/questions", label: "Disputed Questions", count: open("dispute") },
+      ],
+    },
+    { places: [{ href: "/control/families", label: "Families", count: open("waiting") }] },
+    {
+      name: "Learning",
+      places: [
+        { href: "/control/learning/courses", label: "Courses" },
+        { href: "/control/learning/path", label: "The Path" },
+        { href: "/control/learning/insights", label: "Insights" },
+      ],
+    },
+    {
+      name: "Settings",
+      places: [
+        { href: "/control/settings/buddy", label: "Buddy" },
+        { href: "/control/settings/plans", label: "Plans" },
+        { href: "/control/settings/notices", label: "Notices" },
+        { href: "/control/history", label: "Change History" },
+      ],
+    },
   ];
 }
 
@@ -80,7 +102,8 @@ function Name({ className }: { className?: string }) {
 
 function Places({ dark = false, onGo }: { dark?: boolean; onGo?: () => void }) {
   const path = usePathname();
-  const places = usePlaces();
+  const groups = useGroups();
+  const id = useId();
   const row = (p: Place) => {
     const here = path === p.href || path.startsWith(`${p.href}/`);
     return (
@@ -90,7 +113,7 @@ function Places({ dark = false, onGo }: { dark?: boolean; onGo?: () => void }) {
           onClick={onGo}
           aria-current={here ? "page" : undefined}
           className={cn(
-            "flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 font-semibold",
+            "flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-1.5 font-semibold",
             dark ? (here ? "bg-white/14 text-white" : "text-white/80 hover:bg-white/8 hover:text-white") : here ? "bg-surface-brand text-content-brand" : "hover:bg-surface-sunken",
           )}
         >
@@ -105,20 +128,15 @@ function Places({ dark = false, onGo }: { dark?: boolean; onGo?: () => void }) {
       </li>
     );
   };
-  const before = places.slice(0, 1);
-  const review = places.filter((p) => p.under);
-  const after = places.slice(1).filter((p) => !p.under);
   return (
-    <ul className="grid gap-1">
-      {before.map(row)}
-      <li className="mt-4">
-        <p id={dark ? "to-review" : "to-review-menu"} className={cn("px-3 pb-1 text-sm", dark ? "text-white/70" : "text-content-muted")}>To Review</p>
-        <ul aria-labelledby={dark ? "to-review" : "to-review-menu"} className="grid gap-1">{review.map(row)}</ul>
-      </li>
-      <li className="mt-4">
-        <ul className="grid gap-1">{after.map(row)}</ul>
-      </li>
-    </ul>
+    <div className="grid gap-3">
+      {groups.map(({ name, places }, i) => (
+        <div key={places[0]!.href}>
+          {name ? <p id={`${id}-${i}`} className={cn("px-3 pb-0.5 text-sm", dark ? "text-white/70" : "text-content-muted")}>{name}</p> : null}
+          <ul aria-labelledby={name ? `${id}-${i}` : undefined} className="grid gap-0.5">{places.map(row)}</ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -142,7 +160,7 @@ function Strip() {
         <div className="grid gap-4 leading-relaxed">
           <p>Anaya’s part comes from her own screens in this browser. Flag one of the Buddy’s replies there, or report a question, and it appears here.</p>
           <a href="/today" target="_blank" rel="noopener" className="inline-flex min-h-11 w-fit items-center font-semibold text-content-brand underline underline-offset-4">Open Anaya’s Screens in a New Tab</a>
-          <p>Starting over clears what Krama decided here, and Change History with it. Anaya’s own record stays as it is. In the finished product nobody can clear it.</p>
+          <p>Starting over clears what Krama decided here, and Change History with it. Anaya’s own record stays as it is, and so does the Buddy’s switch. In the finished product nobody can clear it.</p>
           <Button variant="secondary" fullWidth leadingIcon={<Trash2 className="h-4 w-4" />} onClick={() => {
             startOver();
             setOpen(false);
@@ -161,7 +179,7 @@ function Unreadable({ startOver }: { startOver: () => void }) {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-start justify-center px-6">
       <LogoMark className="h-16 w-16" />
       <h1 className="mt-5 font-display text-display-md font-semibold">Krama’s Record Can’t Be Read</h1>
-      <p className="mt-2 leading-relaxed text-content-muted">What this browser keeps for Krama Control is damaged, so nothing is shown and nothing has been changed. Starting over clears it. Anaya’s own record stays as it is.</p>
+      <p className="mt-2 leading-relaxed text-content-muted">What this browser keeps for Krama Control is damaged, so nothing is shown. The Buddy is off for everyone, because this record may have said so. Starting over clears the rest and leaves the Buddy off, for you to turn on. Anaya’s own record stays as it is.</p>
       <Button size="lg" className="mt-6" onClick={startOver}>Start Control Over</Button>
     </main>
   );

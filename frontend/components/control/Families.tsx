@@ -11,7 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { BUDDY_NAME } from "@/lib/brand";
 import { formatDay } from "@/lib/dates";
 import { cleanMobile, emailProblem, mobileProblem } from "@/lib/join";
-import { correctContact, hideEmail, hideMobile, sendCode, standing, undo, type Contact } from "@/lib/control/record";
+import { buddySwitch, correctContact, hideEmail, hideMobile, sendCode, standing, undo, type Contact } from "@/lib/control/record";
 import { ago, ASK_WORDS, dayAndAge, findFamilies, type Family } from "@/lib/control/view";
 import { CHILD } from "@/lib/sample/family";
 import { cn } from "@/lib/utils";
@@ -133,7 +133,7 @@ export function OneFamily({ id }: { id: string }) {
       <Section title="What the Parent Agreed To">
         <dl className={panel}>
           <Row name="The Account">Yes, on {formatDay(f.joinedOn)}. No account opens without it.</Row>
-          <Row name={BUDDY_NAME}><strong className="font-semibold">{f.buddy === "on" ? "Yes" : "No"}.</strong> This is the parent’s own answer as it stands now. Krama can’t change it, either way.</Row>
+          <Row name={BUDDY_NAME}><strong className="font-semibold">{f.buddy === "on" ? "Yes" : "No"}.</strong> This is the parent’s own answer as it stands now. Krama can’t change it, either way.{buddySwitch(control).choice === "off" ? <span className="mt-1 block font-semibold">The Buddy is off for everyone now, so {f.child} doesn’t have it, whatever the answer.</span> : null}</Row>
           <Row name="The Wording"><p>The “Your Say” step of joining.</p><DraftNote className="mt-2 text-sm">{LAWYER}</DraftNote></Row>
         </dl>
       </Section>

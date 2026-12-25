@@ -50,12 +50,14 @@ describe("faults the school version had, kept out of Krama Home", () => {
     assert.deepEqual(SOURCE.filter((f) => /localStorage|sessionStorage|document\.cookie/.test(code[f])).sort(), ["components/control/ControlStore.tsx", "components/public/useKept.ts", "lib/store.tsx"]);
     assert.doesNotMatch(code["components/public/useKept.ts"], /setItem|removeItem|clear\(/, "a public page only reads");
   });
-  test("Krama's side only reads the child's record, and the child's side never touches Krama's", () => {
+  test("Krama's side only reads the child's record, and the child's side only reads the Buddy's switch from Krama's", () => {
     const writes = [...code["components/control/ControlStore.tsx"].matchAll(/(?:setItem|removeItem)\(([^,)]+)/g)].map(([, key]) => key);
     assert.deepEqual(writes, ["CONTROL_KEY"]);
     assert.doesNotMatch(code["components/control/ControlStore.tsx"], /\.clear\(/);
-    assert.deepEqual(SOURCE.filter((f) => /CONTROL_KEY|krama-control/.test(code[f])).sort(), ["components/control/ControlStore.tsx", "lib/control/record.ts"]);
-    assert.ok([...code["lib/store.tsx"].matchAll(/setItem\(([^,)]+)/g)].every(([, key]) => key === "KEY"));
+    assert.deepEqual(SOURCE.filter((f) => /CONTROL_KEY|krama-control/.test(code[f])).sort(), ["components/control/ControlStore.tsx", "lib/forEveryone.ts", "lib/store.tsx"]);
+    // The child's side takes one answer from Krama's record, and writes only its own.
+    assert.deepEqual([...code["lib/store.tsx"].matchAll(/(?:setItem|removeItem|clear)\(([^,)]*)/g)].map(([, key]) => key), ["KEY", "KEY"]);
+    assert.deepEqual([...code["lib/store.tsx"].matchAll(/.*CONTROL_KEY.*/g)].map(([line]) => line.trim()), ['import { CONTROL_KEY, buddyForEveryone } from "./forEveryone";', "return buddyForEveryone(window.localStorage.getItem(CONTROL_KEY));"]);
   });
   const isControl = (f) => /^(?:app|components|lib)\/control\/|^lib\/sample\/families\.ts$/.test(f);
   test("no child's or parent's page loads any of Krama Control, or links to it", () => {

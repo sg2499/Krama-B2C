@@ -8,6 +8,7 @@ import { CHILD, PARENT, SAMPLE_START } from "../sample/family";
 import type { ChatLine, State } from "../talk";
 import type { Question } from "../types";
 import { standing, type Control, type Entry } from "./record";
+import { trials, type Trial } from "./settings";
 
 /**
  * Everything Krama Control shows, worked out once from two records: the
@@ -48,6 +49,10 @@ export type View = {
   replies: Words[];
   disputes: Dispute[];
   waiting: Waiting[];
+  /** Changes being tried on the test families, not yet used or stopped. */
+  trials: Trial[];
+  /** Messages written to the Buddy today on this browser's screens. */
+  wroteToday: number;
   counts: Count[];
 };
 
@@ -89,6 +94,7 @@ function ownFamily(s: State): Family {
     days,
     firstProvedOn: records.filter(passedCheck).map((r) => r.check!.finishedOn!).sort()[0] ?? null,
     again: { right: twice.filter(passedFollowUp).length, of: twice.length },
+    checks: s.met ? Object.entries(s.records).flatMap(([skillId, r]) => (r.check?.finishedOn ? [{ skillId, right: passedCheck(r) }] : [])) : [],
   };
 }
 
@@ -151,6 +157,8 @@ export function look(childRaw: string | null | undefined, control: Control): Vie
     replies: byAge([...ownFlags, ...otherFlags]),
     disputes: byAge(disputes),
     waiting: [...waiting].sort((a, b) => a.ask.on.localeCompare(b.ask.on)),
+    trials: trials(control),
+    wroteToday: s.chat.filter((line) => line.from === "child" && line.on === childDay).length,
     counts: count(families, today),
   };
 }
@@ -183,7 +191,7 @@ function count(families: Family[], today: Day): Count[] {
 }
 
 // ----------------------------------------------------------- what needs a person
-export type Need = { kind: "worry" | "reply" | "dispute" | "waiting"; key: string; on: Day | null; title: string; line: string; href: string };
+export type Need = { kind: "worry" | "reply" | "dispute" | "waiting" | "trial"; key: string; on: Day | null; title: string; line: string; href: string };
 
 export const ASK_WORDS: Record<Ask["kind"], string> = {
   code: "needs a new-password code",
@@ -198,6 +206,7 @@ export function needs(v: View): Need[] {
     ...v.replies.filter((r) => !r.done).map((r): Need => ({ kind: "reply", key: r.key, on: r.on, title: "Flagged Buddy Reply", line: `“${hideNames(r.said, r.family)}”`, href: `/control/review/replies#${r.key}` })),
     ...v.disputes.filter((d) => !d.done).map((d): Need => ({ kind: "dispute", key: d.key, on: d.on, title: "Disputed Question", line: `${d.skill}: “${d.reason}”`, href: `/control/review/questions#${d.key}` })),
     ...v.waiting.map((w): Need => ({ kind: "waiting", key: w.family.id, on: w.ask.on, title: "A Family Is Waiting", line: `${w.family.child}’s parent, ${w.family.parent}, ${ASK_WORDS[w.ask.kind]}.`, href: `/control/families/${w.family.id}` })),
+    ...v.trials.map(({ setting, href, entry }): Need => ({ kind: "trial", key: setting.id, on: entry.on, title: "A Change Is Being Tried", line: `${setting.name}: ${entry.before} to ${entry.after}.`, href })),
   ];
 }
 

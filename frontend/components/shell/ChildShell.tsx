@@ -21,8 +21,8 @@ const TABS = [
 
 function useTabs() {
   const path = usePathname();
-  const { withBuddy } = useHome();
-  return TABS.filter((tab) => withBuddy || tab.href !== "/buddy").map((tab) => ({ ...tab, active: [tab.href, ...tab.also].some((p) => path === p || path.startsWith(`${p}/`)) }));
+  const { buddyTab } = useHome();
+  return TABS.filter((tab) => buddyTab || tab.href !== "/buddy").map((tab) => ({ ...tab, active: [tab.href, ...tab.also].some((p) => path === p || path.startsWith(`${p}/`)) }));
 }
 
 export function ChildShell({ children }: { children: React.ReactNode }) {

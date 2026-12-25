@@ -6,6 +6,7 @@ import { ArrowRight, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatDay } from "@/lib/dates";
 import { canUndo, undo, wasUndone, type Control, type Entry, type What } from "@/lib/control/record";
+import { everySetting } from "@/lib/control/settings";
 import type { View } from "@/lib/control/view";
 import { cn } from "@/lib/utils";
 import { useControl } from "./ControlStore";
@@ -20,15 +21,26 @@ const TITLES: Record<Exclude<What, "undo">, string> = {
   "send-code": "Sent a New-Password Code",
   "correct-email": "Asked to Correct a Parent’s Email",
   "correct-mobile": "Asked to Correct a Parent’s Mobile",
+  "switch-buddy": "Switched the Buddy for Everyone",
+  "try-change": "Tried on the Test Families",
+  "use-change": "Used for Everyone",
 };
+/** A setting is named, since many can be tried and used. */
+const settingOf = (about: string) => everySetting().find(({ setting }) => setting.id === about);
 function titleOf(c: Control, e: Entry): string {
-  if (e.what !== "undo") return TITLES[e.what];
+  if (e.what !== "undo") {
+    const named = e.what === "try-change" || e.what === "use-change" ? settingOf(e.about)?.setting.name : undefined;
+    return named ? `${TITLES[e.what]}: ${named}` : TITLES[e.what];
+  }
   const first = c.entries.find((x) => x.id === e.undoes);
-  return first && first.what !== "undo" ? `Undid: ${TITLES[first.what]}` : "Undid a Change";
+  return first && first.what !== "undo" ? `Undid: ${titleOf(c, first)}` : "Undid a Change";
 }
 
 /** Where the thing is now, if it is still there. A review never says whose. */
 function placeOf(v: View, e: Entry): { href: string; label: string } | null {
+  if (e.what === "switch-buddy") return { href: "/control/settings/buddy", label: "Open the Switch" };
+  const setting = settingOf(e.about);
+  if (setting) return { href: setting.href, label: "Open the Setting" };
   const family = v.families.find((f) => f.id === e.about);
   if (family) return { href: `/control/families/${family.id}`, label: `${family.child}’s Family` };
   if (v.worries.some((w) => w.key === e.about) && e.what !== "judge-reply") return { href: `/control/review/worrying#${e.about}`, label: "Open the Message" };

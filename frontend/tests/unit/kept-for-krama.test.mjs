@@ -4,13 +4,13 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { beginAgain, freshState, meet, named, openState, report } from "../../.test-build/lib/home.mjs";
-import { explainTo, sayTo } from "../../.test-build/lib/talk.mjs";
+import { explainTo, sayTo } from "./krama-on.mjs";
 import { BUDDY_FACTS, WE_KEEP } from "../../.test-build/lib/weKeep.mjs";
 import { readFileSync } from "node:fs";
 import { DEFAULT_PREFERENCES } from "../../.test-build/lib/sample/family.mjs";
 
 const T = "2026-12-23";
-const joined = meet(freshState("on"), DEFAULT_PREFERENCES);
+const joined = meet(freshState("on"), DEFAULT_PREFERENCES, true);
 
 describe("what is kept for Krama to read", () => {
   test("each message has the day it was written", () => {

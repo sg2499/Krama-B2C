@@ -27,7 +27,14 @@ const PARENT_ACTIONS = [
 type Action = (typeof PARENT_ACTIONS)[number];
 
 export default function Account() {
-  const { language, setLanguage, buddy, withBuddy, chat } = useHome();
+  const { language, setLanguage, buddy, buddyNow, withBuddy, chat } = useHome();
+  const answer = buddy === "on" ? "Yes" : "No";
+  const buddyLine =
+    buddyNow === "krama-off"
+      ? `Krama has turned the Buddy off for now. Your own answer is ${answer}, and it is kept. You can change it here for later.`
+      : buddy === "on"
+        ? `On. ${CHILD.firstName} can write to it. You can turn it off here.`
+        : "Off. Everything else works without it. You can turn it on here.";
   const [action, setAction] = useState<Action | null>(null);
   return (
     <div className="mx-auto max-w-2xl">
@@ -67,14 +74,14 @@ export default function Account() {
               <button type="button" onClick={() => setAction(a)} className="flex min-h-16 w-full items-center gap-4 px-5 py-3 text-left hover:bg-surface-brand focus-visible:-outline-offset-4">
                 <span className="min-w-0 flex-1">
                   <span className={a.id === "delete" ? "block font-semibold text-coral-700" : "block font-semibold"}>{a.title}</span>
-                  <span className="block text-sm text-content-muted">{a.id === "buddy" ? buddy === "on" ? `On. ${CHILD.firstName} can write to it. You can turn it off here.` : `Off. Everything else works without it. You can turn it on here.` : a.line}</span>
+                  <span className="block text-sm text-content-muted">{a.id === "buddy" ? buddyLine : a.line}</span>
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-content-faint" aria-hidden />
               </button>
             </li>
           ))}
         </ul>
-        {buddy === "off" && chat.length ? (
+        {!withBuddy && chat.length ? (
           <Link href="/buddy" className="mt-2 inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Read the Old Messages</Link>
         ) : null}
       </section>

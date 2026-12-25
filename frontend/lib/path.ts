@@ -50,6 +50,11 @@ export const STEP_SIZE: Record<StepKey, number> = {
 
 export const FOLLOW_UP_DAYS = 7;
 
+/** The minutes a day a parent can choose. */
+export const MINUTES = [10, 15, 20] as const;
+/** Minutes without an answer before the Buddy says one quiet word. */
+export const QUIET_MINUTES = 1;
+
 export type Next =
   | { kind: "step"; step: StepKey }
   /** Passed the first check; the second opens on `opensOn`. */

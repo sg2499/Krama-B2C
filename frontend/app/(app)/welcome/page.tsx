@@ -19,11 +19,14 @@ import type { Language, Preferences } from "@/lib/types";
 /** The first screens. With the Buddy, it says hello and asks; without it, the
  *  page does. When the Buddy is turned on later, only its hello is shown. */
 export default function Welcome() {
-  const { prefs, meet, meetBuddy, buddy, helloBefore, helloWaits, language, setLanguage } = useHome();
-  const withBuddy = buddy === "on";
+  const { prefs, meet, meetBuddy, buddyNow, helloBefore, helloWaits, language, setLanguage } = useHome();
   const router = useRouter();
   const [draft, setDraft] = useState<Preferences>(prefs);
   const [page, setPage] = useState(0);
+  // Whether it was the Buddy who said hello on the first of these. If it was off
+  // for everyone just then, the page goes on asking, and the hello comes later.
+  const [heard, setHeard] = useState(false);
+  const withBuddy = (buddyNow === "with" || buddyNow === "not-met") && (page === 0 || heard);
   // Fixed when the page opens, so finishing the hello can't change it into the
   // full first meeting on the way out.
   const [helloOnly] = useState(() => helloBefore("/welcome"));
@@ -125,9 +128,10 @@ export default function Welcome() {
             variant="accent"
             className="flex-1 sm:flex-none"
             onClick={() => {
+              if (page === 0) setHeard(withBuddy);
               if (page < pages.length - 1) return setPage(page + 1);
-              if (helloOnly) meetBuddy();
-              else meet(draft);
+              if (helloOnly) meetBuddy(withBuddy);
+              else meet(draft, heard);
               router.push("/today");
             }}
           >

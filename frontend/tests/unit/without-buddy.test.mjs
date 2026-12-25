@@ -6,17 +6,17 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { beginAgain, freshState, helloDue, helloFirst, helloWaits, meet, meetBuddy, openState, setBuddy } from "../../.test-build/lib/home.mjs";
+import { beginAgain, freshState, meet, openState, setBuddy } from "../../.test-build/lib/home.mjs";
 import { handOver, handed, received } from "../../.test-build/lib/handOver.mjs";
 import { LINES, fill } from "../../.test-build/lib/lines.mjs";
 import { NOTHING_TO_SAY, PLAIN, PLAIN_WELCOME, TALK_TO_SOMEONE } from "../../.test-build/lib/plain.mjs";
 import { DEFAULT_PREFERENCES } from "../../.test-build/lib/sample/family.mjs";
-import { explainTo, hasBuddy, sayTo } from "../../.test-build/lib/talk.mjs";
+import { explainTo, hasBuddy, helloDue, helloFirst, helloWaits, meetBuddy, sayTo } from "./krama-on.mjs";
 import { BUDDY_FACTS } from "../../.test-build/lib/weKeep.mjs";
 
 const T = "2026-12-23";
 const SKILL = "equivalent-fractions";
-const joined = (buddy) => meet(freshState(buddy), DEFAULT_PREFERENCES);
+const joined = (buddy) => meet(freshState(buddy), DEFAULT_PREFERENCES, true);
 const kept = (s) => JSON.stringify(s);
 const inCheck = (s) => ({ ...s, records: { ...s.records, [SKILL]: { start: [], practise: [], apply: [], fix: [], learnedOn: T, check: { openedOn: T, answers: [] } } } });
 
@@ -33,7 +33,7 @@ describe("a parent's no reaches the child's screens, and stays", () => {
     assert.equal(handed(), null);
     // The reload, before the first meeting is finished and after it.
     assert.equal(openState(raw, handed()).buddy, "off");
-    assert.equal(openState(kept(meet(openState(raw), DEFAULT_PREFERENCES))).buddy, "off");
+    assert.equal(openState(kept(meet(openState(raw), DEFAULT_PREFERENCES, true))).buddy, "off");
   });
   test("a new answer wins over the one the browser holds, both ways", () => {
     assert.equal(openState(kept(joined("on")), "off").buddy, "off");
@@ -96,7 +96,7 @@ describe("turned on later, the Buddy says hello before anything else", () => {
   });
   test("the first screens, opened by hand during a check, don't let it in", () => {
     assert.ok(helloWaits(inCheck(on)));
-    assert.equal(hasBuddy(meet(inCheck(on), DEFAULT_PREFERENCES)), false);
+    assert.equal(hasBuddy(meet(inCheck(on), DEFAULT_PREFERENCES, true)), false);
     assert.equal(hasBuddy(meetBuddy(inCheck(on))), false);
     for (const s of [on, joined("on"), inCheck(joined("on")), inCheck(joined("off")), freshState()]) assert.equal(helloWaits(s), false);
   });

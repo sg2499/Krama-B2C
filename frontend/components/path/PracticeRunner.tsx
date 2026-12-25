@@ -10,6 +10,7 @@ import { ReadAloud } from "@/components/ui/ReadAloud";
 import { answerText, isOverZero, markSample, type Mark } from "@/lib/sampleMarking";
 import type { Moment } from "@/lib/lines";
 import { aloneStreak } from "@/lib/memory";
+import { QUIET_MINUTES } from "@/lib/path";
 import { useHome } from "@/lib/store";
 import type { Question, Skill, StepKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -75,7 +76,7 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
   const [quiet, setQuiet] = useState(false);
   useEffect(() => {
     if (step === "start" || settled || help !== "none") return;
-    const timer = window.setTimeout(() => setQuiet(true), 60_000);
+    const timer = window.setTimeout(() => setQuiet(true), QUIET_MINUTES * 60_000);
     return () => window.clearTimeout(timer);
   }, [step, settled, help, value]);
 

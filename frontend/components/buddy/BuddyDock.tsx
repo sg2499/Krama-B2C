@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BuddyFace } from "@/components/brand/Buddy";
@@ -32,16 +32,25 @@ const HELLO: Record<Place, Moment> = {
  *  screen has an empty corner for it instead. It knows which page the child is
  *  on, and which question. While a check is open its eyes are
  *  closed: it answers a worry and never a sum. A child without the Buddy has
- *  Talk to Someone in the same place. */
+ *  Talk to Someone in the same place. If the Buddy goes in the middle of a
+ *  conversation on a day the child has said they are in danger, or before a
+ *  message could be answered, that opens by itself. */
 export function BuddyDock({ step }: { step?: StepKey }) {
   const onStep = step !== undefined;
-  const { mode, openQuestion, chat, withBuddy } = useHome();
+  const { mode, openQuestion, chat, withBuddy, dangerToday, unanswered } = useHome();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [visit, setVisit] = useState(0);
   const [from, setFrom] = useState(0);
 
-  if (!withBuddy) return <TalkButton />;
+  // Whether they were writing to it, remembered from just before it went.
+  const [talking, setTalking] = useState(false);
+  useEffect(() => {
+    if (withBuddy) setTalking(open || path === "/buddy");
+    else setOpen(false);
+  }, [withBuddy, open, path]);
+
+  if (!withBuddy) return <TalkButton startOpen={talking && (dangerToday || unanswered)} />;
   if (path === "/buddy" || (mode === "check" && !BUDDY_BESIDE_CHECKS)) return null;
 
   const starts = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(`${p}/`));
