@@ -105,7 +105,7 @@ describe("the two lists of pages, and the checks on GitHub", () => {
   test("GitHub really runs the server's checks, so a ship without them stops", () => {
     assert.ok(existsSync(join(ROOT, "..", "backend", "requirements.txt")));
     const steps = read("..", ".github", "workflows", "ci.yml");
-    for (const needed of [/^\s+image: postgres:17$/m, /^\s+run: ruff check \.$/m, /^\s+run: python -m pytest tests -q$/m, /^\s+run: pip-audit -r requirements\.txt$/m, /^\s+TEST_DATABASE_URL: \S+_test$/m, /^\s+run: npm test$/m])
+    for (const needed of [/^\s+image: postgres:17$/m, /^\s+run: ruff check \.$/m, /^\s+run: python -m pytest tests -q$/m, /^\s+run: pip-audit -r requirements\.txt$/m, /^\s+TEST_DATABASE_URL: \S+_test$/m, /^\s+run: python scripts\/copy_marker\.py compare$/m, /^\s+run: npm test$/m])
       assert.match(steps, needed, "paste the new ci.yml in first: see the ship's steps");
     assert.doesNotMatch(steps, /continue-on-error|\|\| true/);
   });

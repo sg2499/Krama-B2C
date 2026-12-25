@@ -4,3 +4,11 @@ line-length = 120
 extend-select = ["I", "B"]
 # FastAPI's own way of asking for something: Depends(...) as a default value.
 ignore = ["B008"]
+
+[lint.per-file-ignores]
+# The school version's own code, copied by a script and never edited here. Its
+# style is left as it is. What can hide a fault, such as an unknown name, is still checked.
+"app/marking/{marker,units,unit_reader,figures}.py" = ["B905", "SIM102", "FURB167"]
+
+[format]
+exclude = ["app/marking/marker.py", "app/marking/units.py", "app/marking/unit_reader.py", "app/marking/figures.py"]

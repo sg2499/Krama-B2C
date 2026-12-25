@@ -1,4 +1,5 @@
-"""Every limit on how often something may be done. Two tables, one place (R4).
+"""Every limit on how often something may be done, and how long an answer may be.
+One place (R4).
 
 LIMITS is counted in this process's memory. That is right while one process
 serves everybody. Before a second one is started, those counts have to move to
@@ -46,6 +47,11 @@ TRIES: dict[str, Limit] = {
     # For one person from everywhere together. It takes the right password first.
     "code from everywhere": Limit(15, 60 * 60),
 }
+
+# The longest answer a child may send, in letters. The longest right answer in Class 5
+# has 59. Marking slows down fast on a long one: 200 letters take a thousandth of a
+# second, 16,000 took ten seconds and kept everybody else waiting.
+LONGEST_ANSWER = 200
 
 
 class Counter:

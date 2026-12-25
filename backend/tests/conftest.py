@@ -129,6 +129,13 @@ class Person:
         self.time.go(seconds=30)
         return two_step.code_at(self.secret, int(self.time.at // 30))
 
+    def wrong_code(self, secret: str = "") -> str:
+        """Never a right one by accident. Six zeros are, about once in 300,000 tries,
+        and one day that stopped a test for no fault at all."""
+        now = int(self.time.at // 30)
+        near = {two_step.code_at(secret or self.secret, step) for step in range(now - 200, now + 200)}
+        return next(code for code in map("{:06d}".format, range(1_000)) if code not in near)
+
     def set_up(self, browser: TestClient | None = None):
         browser = browser or self.browser
         sent = {"signInName": self.sign_in_name, "startCode": self.start_code, "password": self.password}

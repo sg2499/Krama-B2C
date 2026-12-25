@@ -94,7 +94,7 @@ def sure(what: str) -> None:
 def show_code(staff: Staff, code: str) -> None:
     print(
         f"\nStart code for {staff.sign_in_name}, for 24 hours, once:\n\n    {code}\n\n"
-        f"They open {settings.control_origin} and choose First Time Here.\n"
+        f"They open {settings.control_origin} and choose “Use a Start Code”.\n"
         "This is the only time it is shown. Never send it in a chat."
     )
 

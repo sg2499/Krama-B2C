@@ -4,7 +4,8 @@ Maths practice at home, for families. A product of Zetta Metrics.
 
 **This is a separate product from the school version of Krama.** It has its own
 code, address, servers, database and sign-ins. Never copy a database address,
-key or password from one to the other, and never import code across.
+key or password from one to the other, and never import code across. One thing is
+the same in both on purpose, how an answer is marked, and a script copies it (below).
 
 ## What is here now: H1, the outline, and the first of the server
 
@@ -83,6 +84,17 @@ Render reads it from `main`.
 - **The server works as a weaker user of the database** (`krama_home_app`), with only
   the rights each migration gives it. A new table needs its own `grant`. It can add a
   line to Change History and can't change or remove one.
+- **An answer is marked by the school version's own rules** (`app/marking`), and
+  `app/marking/__init__.py` is the only way in. No AI marks anything. The files
+  inside are copies: **never change them here.** One changed letter fails a test. When
+  the school version's marking changes, copy it again and make the shared answers again:
+
+  ```
+  python scripts/copy_marker.py copy <a clone of the school version> <commit>
+  python scripts/shared_answers.py <that clone> <the bank's wordings, never in Git>
+  ```
+
+  GitHub compares the two on every ship and warns when they differ. It never stops a ship.
 - **The tables change only by migrations** (`backend/alembic`), which Render runs
   before the new version starts.
 
