@@ -1,5 +1,6 @@
 """The migrations, and the script that makes an empty database ready."""
 
+import os
 import subprocess
 import sys
 
@@ -7,13 +8,16 @@ import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import inspect, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import inspect, select, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 
 from alembic import command
-from app.database import Base, engine
+from app.config import settings
+from app.control_log import ControlLog, What, write
+from app.database import APP_ROLE, Base, engine, owner_engine
 from scripts import make_ready
-from tests.conftest import ALEMBIC, empty_database
+from tests.conftest import ALEMBIC, DESK, empty_database
 
 
 @pytest.fixture
@@ -25,13 +29,15 @@ def from_nothing():
 
 
 def tables():
-    with engine.connect() as db:
+    with owner_engine.connect() as db:
         return set(inspect(db).get_table_names())
 
 
 def run(sql, **values):
-    with engine.begin() as db:
-        return db.execute(text(sql), values)
+    with owner_engine.begin() as db:
+        said = db.execute(text(sql), values)
+        # Read before the connection goes: the owner's is never kept.
+        return said.freeze()() if said.returns_rows else None
 
 
 def test_up_down_and_up_again(from_nothing):
@@ -53,7 +59,7 @@ def test_each_step_can_be_taken_back(from_nothing):
 
 
 def test_the_migrations_make_what_the_code_expects():
-    with engine.connect() as db:
+    with owner_engine.connect() as db:
         assert compare_metadata(MigrationContext.configure(db, opts={"compare_type": True}), Base.metadata) == []
 
 
@@ -62,6 +68,14 @@ def test_an_empty_database_is_made_ready_once(from_nothing):
     assert run("select id, holds from purpose").all() == [(1, "made-up")]
     assert "already" in make_ready.make_ready()
     assert run("select count(*) from purpose").scalar() == 1
+
+
+def test_a_wrong_sign_in_before_it_doesnt_lock_him_out(from_nothing, anyone):
+    """The tables are made by the deploy, and the sign-in page is there at once."""
+    command.upgrade(ALEMBIC, "head")
+    tried = anyone.post("/api/staff/sign-in", json={"signInName": "nobody", "password": "x"}, headers=DESK)
+    assert tried.status_code == 400 and run("select count(*) from sign_in_failures").scalar() == 1
+    assert "Ready." in make_ready.make_ready()
 
 
 def test_it_refuses_a_database_of_real_families(from_nothing):
@@ -106,3 +120,105 @@ def test_a_slow_question_is_stopped():
     with engine.connect() as db:
         assert db.scalar(text("show statement_timeout")) == "15s"
         assert db.scalar(text("show timezone")) == "UTC"
+
+
+# --- what the server's own user of the database may do ----------------------------
+
+# Listed table by table: a new table that isn't here fails the test below, and so
+# does a right nobody asked for (T11).
+RIGHTS = {
+    "alembic_version": "",
+    "control_log": "INSERT SELECT",
+    "faults": "DELETE INSERT SELECT UPDATE",
+    "purpose": "SELECT",
+    "sign_in_failures": "DELETE INSERT SELECT UPDATE",
+    "staff": "INSERT SELECT UPDATE",
+    "staff_codes": "DELETE INSERT SELECT UPDATE",
+    "staff_sessions": "DELETE INSERT SELECT UPDATE",
+}
+
+
+def test_the_server_works_as_the_weaker_user_with_only_these_rights():
+    with engine.connect() as db:
+        assert db.scalar(text("select current_user")) == APP_ROLE
+        role = db.execute(
+            text("select rolsuper, rolcanlogin, rolcreaterole from pg_roles where rolname = current_user")
+        )
+        assert role.one() == (False, False, False)
+        asked = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN")
+        has = {
+            table: " ".join(
+                sorted(r for r in asked if db.scalar(text("select has_table_privilege(:t, :r)"), {"t": table, "r": r}))
+            )
+            for table in tables()
+        }
+        assert has == RIGHTS
+        assert not db.scalar(text("select has_schema_privilege('public', 'CREATE')"))
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "update control_log set reason = 'x'",
+        "delete from control_log",
+        "truncate control_log",
+        "drop table control_log",
+        "alter table control_log add column x int",
+        "alter table control_log disable trigger all",
+        "delete from staff",
+        "update purpose set holds = 'real'",
+        "create table mine (x int)",
+    ],
+)
+def test_a_line_of_change_history_cant_be_changed_or_taken_out(db, sql):
+    write(db, None, What.PERSON_ADDED, "Somebody", reason="as it was")
+    db.commit()
+    with pytest.raises(ProgrammingError, match="permission denied|must be owner"):
+        db.execute(text(sql))
+    db.rollback()
+    assert [(e.about, e.reason) for e in db.scalars(select(ControlLog))] == [("Somebody", "as it was")]
+
+
+def test_a_line_cant_choose_its_own_place(db):
+    """A number that could be picked could be put between two others."""
+    with pytest.raises(ProgrammingError, match="non-DEFAULT value"):
+        db.execute(
+            text(
+                "insert into control_log (id, at, who, roles, what, about, before, after, reason) "
+                "values (1, now(), '', '', '', '', '', '', '')"
+            )
+        )
+
+
+def test_an_owner_who_is_no_superuser_can_do_all_this():
+    """The tests are run by one, and Render's owner is not. Everything here is
+    done by an owner like Render's: it may make roles and nothing more."""
+    where = make_url(settings.database_url)
+    with owner_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as db:
+        db.execute(text("drop database if exists krama_home_owner_test"))
+        db.execute(text("drop role if exists krama_home_owner_test"))
+        db.execute(text("create role krama_home_owner_test login createrole password 'only-here'"))
+        # The role is there already, made by somebody else, on this Postgres. On
+        # Render each database has a Postgres of its own.
+        db.execute(text(f"grant {APP_ROLE} to krama_home_owner_test with admin true"))
+        db.execute(text("create database krama_home_owner_test owner krama_home_owner_test"))
+    try:
+        theirs = where.set(
+            username="krama_home_owner_test", password="only-here", database="krama_home_owner_test"
+        ).render_as_string(hide_password=False)
+        env = {**os.environ, "DATABASE_URL": theirs}
+        for order in (["scripts/make_ready.py"], ["-m", "alembic", "downgrade", "base"], ["scripts/make_ready.py"]):
+            said = subprocess.run([sys.executable, *order], capture_output=True, text=True, check=False, env=env)
+            assert said.returncode == 0, said.stderr
+        look = (
+            "from app.database import SessionLocal\nfrom app.control_log import *\nfrom sqlalchemy import text\n"
+            "db = SessionLocal(); write(db, None, What.ROLES, 'x'); db.commit()\n"
+            "print(db.scalar(text('select current_user')))\n"
+            "db.execute(text('delete from control_log'))"
+        )
+        said = subprocess.run([sys.executable, "-c", look], capture_output=True, text=True, check=False, env=env)
+        assert said.stdout.strip() == APP_ROLE and "permission denied for table control_log" in said.stderr
+    finally:
+        with owner_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as db:
+            db.execute(text("drop database krama_home_owner_test with (force)"))
+            db.execute(text("drop role krama_home_owner_test"))

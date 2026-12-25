@@ -4,7 +4,8 @@
 
 The free database on Render is replaced every 30 days, and this fills the next
 one. Today that is the tables, and the note that everything in it is made up.
-Later ships add the first staff, the made-up families and the last loaded file.
+Later ships add the made-up families and the last loaded file. The people who
+work here are added after it, with scripts/staff.py.
 
 It refuses a database it can't be sure about (T4, T17): one marked "real", or
 one that holds anything and has no mark at all. Running it twice is safe.
@@ -21,11 +22,12 @@ from alembic.config import Config
 from sqlalchemy import Connection, inspect, text
 
 from alembic import command
-from app.database import engine
+from app.database import owner_engine
 from app.purpose import MADE_UP, Purpose
 
 # These can hold rows before anyone has used the database, and none is a family's.
-NOBODYS = {"alembic_version", "faults", "purpose"}
+# A wrong try at signing in is counted for any name, before anyone is added.
+NOBODYS = {"alembic_version", "faults", "purpose", "sign_in_failures"}
 
 
 class NotThisOne(Exception):
@@ -56,10 +58,10 @@ def check(db: Connection) -> bool:
 
 def make_ready() -> str:
     # Asked before the tables are touched, and again after.
-    with engine.connect() as db:
+    with owner_engine.connect() as db:
         check(db)
     command.upgrade(Config(str(BACKEND / "alembic.ini")), "head")
-    with engine.begin() as db:
+    with owner_engine.begin() as db:
         # Two runs at once wait for each other.
         db.execute(text("lock table purpose in access exclusive mode"))
         if check(db):

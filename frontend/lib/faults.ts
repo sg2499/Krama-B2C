@@ -8,12 +8,13 @@
  */
 
 /**
- * The addresses whose pages may send a report. None yet: every page is still an
- * outline, and the outline promises that nothing leaves the browser. An address
- * is added here with the first page that has a server behind it, and the same
- * day the words for parents are read again.
+ * The addresses whose pages may send a report. Only Krama Control's own: the
+ * people there are Krama's. Every family's page is still an outline that promises
+ * that nothing leaves the browser. Their address is added with the first page of
+ * theirs that has a server behind it, and the same day the words for parents are
+ * read again.
  */
-export const REPORTS_FROM: readonly string[] = [];
+export const REPORTS_FROM: readonly string[] = ["https://control.home.zetta-metrics.com"];
 
 export const PAGES: readonly string[] = [
   "/", "/account", "/buddy", "/learn", "/learn/[chapterId]", "/lesson/[skillId]", "/plan", "/progress",

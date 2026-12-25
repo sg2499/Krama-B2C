@@ -16,7 +16,7 @@ export default function ControlDoor() {
         <p className="mt-4 text-lg leading-relaxed text-white/85">Where Krama looks after every family in {PRODUCT_NAME}. For the people who run it, not for children or parents.</p>
         <div className="mt-8 grid gap-3 border-t border-white/20 pt-6 leading-relaxed text-white/85">
           <p><strong className="font-semibold text-white">This is an outline.</strong> The families are invented, and nothing leaves this browser.</p>
-          <p><strong className="font-semibold text-white">There is no lock here yet.</strong> The real sign-in, a password and then a code from an authenticator app, is built with the server. No real family can be in here before that.</p>
+          <p><strong className="font-semibold text-white">There is no lock here,</strong> because nothing here is real. The real Krama Control has one, at control.home.zetta-metrics.com, and these pages move there one part at a time. No real family is ever in here.</p>
         </div>
         <ButtonLink href="/control/today" variant="accent" size="lg" className="mt-8 w-full sm:w-auto">Open Krama Control</ButtonLink>
       </div>

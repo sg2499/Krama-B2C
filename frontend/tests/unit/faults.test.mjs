@@ -8,10 +8,11 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAGES, REPORTS_FROM, patternOf, reportOf, tellKrama } from "../../.test-build/lib/faults.mjs";
 import { CONTROL_PAGES } from "../../.test-build/lib/control/pages.mjs";
+import { DESK_PAGES } from "../../.test-build/lib/desk/pages.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (...at) => readFileSync(join(ROOT, ...at), "utf8");
-const ALL = [...PAGES, ...CONTROL_PAGES];
+const ALL = [...PAGES, ...CONTROL_PAGES, ...DESK_PAGES];
 const BUILD = "7f1f439";
 const broken = (more = {}) => ({ name: "TypeError", message: "Anaya wrote 42", stack: "TypeError: Anaya wrote 42\n    at x (https://home.example/_next/static/chunks/app/(app)/(child)/today/page-0a1b2c3d4e5f6071.js:1:2045)", ...more });
 
@@ -51,8 +52,9 @@ describe("who may send one", () => {
     return calls;
   };
   const HOME = "https://home.example";
-  test("nobody yet: the outline promises that nothing leaves the browser", () => {
-    assert.deepEqual([...REPORTS_FROM], []);
+  test("Krama Control's own address, and no family's: the outline promises that nothing leaves the browser", () => {
+    assert.deepEqual([...REPORTS_FROM], ["https://control.home.zetta-metrics.com"]);
+    assert.equal(sent("https://control.home.zetta-metrics.com", "/desk/people").length, 1);
     for (const origin of ["https://krama-home.vercel.app", "https://home.zetta-metrics.com", "http://localhost:3000", "null"]) assert.equal(sent(origin, "/today").length, 0);
   });
   test("only an address on the list, whole", () => {
@@ -68,8 +70,8 @@ describe("who may send one", () => {
   });
   test("every error page tells, and no other file calls the server", () => {
     const files = ["app", "components", "lib"].flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && /\.tsx?$/.test(e.name)).map((e) => relative(ROOT, join(e.parentPath, e.name)).split(sep).join("/")));
-    for (const f of files.filter((f) => /(^|\/)error\.tsx$/.test(f))) assert.match(read(f), /tellKrama\(error, (?:CONTROL_)?PAGES\)/, f);
-    assert.deepEqual(files.filter((f) => /fetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|NEXT_PUBLIC_API/.test(read(f))), ["lib/faults.ts"]);
+    for (const f of files.filter((f) => /(^|\/)error\.tsx$/.test(f))) assert.match(read(f), /tellKrama\(error, (?:CONTROL_|DESK_)?PAGES\)/, f);
+    assert.deepEqual(files.filter((f) => /fetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|NEXT_PUBLIC_API/.test(read(f))).sort(), ["lib/desk/ask.ts", "lib/faults.ts"]);
   });
   test("the browser may call our own address and our server's, and no other", async () => {
     const at = join(ROOT, "next.config.mjs");
@@ -91,13 +93,13 @@ describe("the two lists of pages, and the checks on GitHub", () => {
     const real = pagesUnder("app").filter((p) => p !== "/talk-to-someone" && !p.includes("[..."));
     assert.ok(real.length > 45);
     assert.deepEqual([...ALL].sort(), real.sort());
-    assert.ok(CONTROL_PAGES.every((p) => p.startsWith("/control")) && PAGES.every((p) => !p.startsWith("/control")));
+    assert.ok(CONTROL_PAGES.every((p) => p.startsWith("/control")) && DESK_PAGES.every((p) => p.startsWith("/desk")) && PAGES.every((p) => !/^\/(?:control|desk)/.test(p)));
   });
   test("the server keeps the same lists", () => {
     const server = read("..", "backend", "app", "faults.py");
     const list = (name) => [...new RegExp(`^${name} = frozenset\\(\\s*\\[([^]*?)\\]\\s*\\)`, "m").exec(server)[1].matchAll(/"([^"]+)"/g)].map(([, x]) => x).sort();
     assert.deepEqual(list("PAGES"), [...PAGES].sort());
-    assert.deepEqual(list("CONTROL_PAGES"), [...CONTROL_PAGES].sort());
+    assert.deepEqual(list("CONTROL_PAGES"), [...CONTROL_PAGES, ...DESK_PAGES].sort());
     for (const kind of list("KINDS").filter((k) => k !== "ServerError")) assert.equal(reportOf({ name: kind }, "/", PAGES, "").kind, kind);
   });
   test("GitHub really runs the server's checks, so a ship without them stops", () => {

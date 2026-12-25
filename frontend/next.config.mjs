@@ -1,3 +1,5 @@
+import { redirects, rewrites } from "./addresses.mjs";
+
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === "production";
 
@@ -29,6 +31,12 @@ const nextConfig = {
     NEXT_PUBLIC_API: API,
     // The commit this was built from, so a fault can be found in the right version.
     NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7),
+  },
+  async redirects() {
+    return redirects;
+  },
+  async rewrites() {
+    return rewrites;
   },
   async headers() {
     return [

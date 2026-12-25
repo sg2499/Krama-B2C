@@ -31,9 +31,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from alembic import command
-from app.database import SessionLocal, engine
+from app import clock, two_step
+from app.control_log import What, write
+from app.database import Base, SessionLocal, engine, owner_engine
 from app.limits import counter
 from app.main import app
+from app.staff import Role, Staff
+from app.staff_sign_in import make_start_code
 
 ALEMBIC = Config("alembic.ini")
 HOME = {"Origin": FAMILIES, "X-Krama-Home": "1", "CF-Connecting-IP": "203.0.113.7"}
@@ -41,7 +45,7 @@ HOME = {"Origin": FAMILIES, "X-Krama-Home": "1", "CF-Connecting-IP": "203.0.113.
 
 def empty_database() -> None:
     engine.dispose()
-    with engine.begin() as db:
+    with owner_engine.begin() as db:
         db.execute(text("drop schema public cascade"))
         db.execute(text("create schema public"))
 
@@ -57,9 +61,10 @@ def tables():
 def nothing_left_over():
     counter.forget()
     yield
-    with engine.begin() as db:
-        db.execute(text("delete from faults"))
-        db.execute(text("delete from purpose"))
+    # As the owner: the server's own user can't take a line out of Change History.
+    with owner_engine.begin() as db:
+        everything = ", ".join(t.name for t in Base.metadata.sorted_tables)
+        db.execute(text(f"truncate {everything}"))
 
 
 @pytest.fixture
@@ -80,3 +85,101 @@ def anyone():
     """Somebody else: no Origin and no header."""
     with TestClient(app, base_url="https://api.test") as client:
         yield client
+
+
+# --- the people at Krama ----------------------------------------------------------
+
+DESK = {"Origin": CONTROL, "X-Krama-Home": "1", "CF-Connecting-IP": "203.0.113.50"}
+PASSWORD = "seven green kettles sing"
+
+
+class Clock:
+    """Time that moves only when a test says so."""
+
+    def __init__(self) -> None:
+        self.at = 1_800_000_000.0
+
+    def go(self, *, seconds: float = 0, minutes: float = 0, hours: float = 0) -> None:
+        self.at += seconds + 60 * minutes + 3600 * hours
+
+
+@pytest.fixture
+def time(monkeypatch):
+    held = Clock()
+    monkeypatch.setattr(clock, "seconds", lambda: held.at)
+    return held
+
+
+class Person:
+    """Somebody at Krama, with a browser and a phone. Everything goes through the
+    server, the way they would do it (T10)."""
+
+    def __init__(self, time: Clock, sign_in_name: str, start_code: str) -> None:
+        self.time, self.sign_in_name, self.start_code = time, sign_in_name, start_code
+        self.password, self.secret, self.back_up = PASSWORD, "", []
+        self.browser = self.another()
+
+    def another(self, network: str = "203.0.113.50", device: str = "Chrome/143 Windows") -> TestClient:
+        """Another browser, signed in to nothing."""
+        headers = {**DESK, "CF-Connecting-IP": network, "User-Agent": device}
+        return TestClient(app, base_url="https://api.test", headers=headers)
+
+    def code(self) -> str:
+        """The next one the phone shows. The last is used up, so time goes on."""
+        self.time.go(seconds=30)
+        return two_step.code_at(self.secret, int(self.time.at // 30))
+
+    def set_up(self, browser: TestClient | None = None):
+        browser = browser or self.browser
+        sent = {"signInName": self.sign_in_name, "startCode": self.start_code, "password": self.password}
+        began = browser.post("/api/staff/start", json=sent)
+        assert began.status_code == 200, began.text
+        self.secret = began.json()["secret"]
+        done = browser.post("/api/staff/start/finish", json={"ticket": began.json()["ticket"], "code": self.code()})
+        assert done.status_code == 200, done.text
+        self.back_up = done.json()["backUpCodes"]
+        return done
+
+    def first_step(self, browser: TestClient, password: str | None = None):
+        sent = {"signInName": self.sign_in_name, "password": password or self.password}
+        return browser.post("/api/staff/sign-in", json=sent)
+
+    def sign_in(self, browser: TestClient, code: str | None = None):
+        ticket = self.first_step(browser).json()["ticket"]
+        return browser.post("/api/staff/sign-in/code", json={"ticket": ticket, "code": code or self.code()})
+
+    def is_in(self, browser: TestClient | None = None) -> bool:
+        return (browser or self.browser).get("/api/staff/me").status_code == 200
+
+
+@pytest.fixture
+def add_person(time):
+    """Adds somebody as scripts/staff.py does. Not set up yet."""
+
+    def add(sign_in_name: str = "nila", *roles: Role) -> Person:
+        with SessionLocal() as db:
+            held = [role.value for role in Role if role in (roles or (Role.OWNER,))]
+            staff = Staff(name=sign_in_name.title(), sign_in_name=sign_in_name, roles=held, added_at=clock.now())
+            db.add(staff)
+            db.flush()
+            code = make_start_code(db, staff)
+            write(db, None, What.PERSON_ADDED, staff.name)
+            db.commit()
+        return Person(time, sign_in_name, code)
+
+    return add
+
+
+@pytest.fixture
+def owner(add_person) -> Person:
+    person = add_person()
+    person.set_up()
+    return person
+
+
+def said(response, status: int, code: str) -> str:
+    """The sentence of a refusal, once it is the right one."""
+    assert response.status_code == status, response.text
+    error = response.json()["error"]
+    assert error["code"] == code, error
+    return error["message"]

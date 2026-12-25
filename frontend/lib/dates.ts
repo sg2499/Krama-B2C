@@ -52,3 +52,11 @@ export function formatDayFull(day: Day): string {
 export function latestSunday(today: Day): Day {
   return addDays(today, -weekdayIndex(today));
 }
+
+/** "25 Dec 2026, 3:05 pm", in India, on every device (U5). For a moment the
+ *  server wrote down. */
+export function formatMoment(iso: string): string {
+  const [day, time] = new Date(Date.parse(iso) + 330 * 60_000).toISOString().split("T") as [string, string];
+  const [hour, minute] = time.split(":").map(Number) as [number, number];
+  return `${formatDay(day)}, ${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "am" : "pm"}`;
+}

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app import front_door, limits
 from app.config import settings
-from app.database import engine, get_db
+from app.database import engine, get_db, owner_engine
 from app.main import app
 from tests.conftest import CONTROL, FAMILIES, HOME
 
@@ -94,6 +94,7 @@ def test_every_route_but_health_is_behind_the_gate(anyone):
     assert ("POST", "/api/faults") in paths
     behind = [(m, p) for m, p in paths if (m, p) not in front_door.OPEN]
     assert {("GET", "/api/health"), ("HEAD", "/api/health")} == set(paths) - set(behind)
+    assert len(behind) > 10
     for method, path in behind:
         assert anyone.request(method, path, json={}).status_code == 403, path
 
@@ -204,7 +205,11 @@ def test_the_log_names_the_route_and_not_the_address(home, break_with, caplog):
 
 def test_a_database_that_is_not_there_is_busy_and_not_broken(home, break_with, caplog):
     def cut_off(db: Session = Depends(get_db)):
-        db.execute(text("select pg_terminate_backend(pg_backend_pid())"))
+        with owner_engine.connect() as owner:
+            owner.execute(
+                text("select pg_terminate_backend(:pid)"), {"pid": db.scalar(text("select pg_backend_pid()"))}
+            )
+        db.execute(text("select 1"))
 
     break_with(cut_off)
     the_error(home.post("/api/broken"), 503, "BUSY")
