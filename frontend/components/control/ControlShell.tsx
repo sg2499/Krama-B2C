@@ -1,18 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Menu, SlidersHorizontal, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { SlidersHorizontal, Trash2 } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { needs } from "@/lib/control/view";
-import { cn } from "@/lib/utils";
 import { ControlProvider, useControl } from "./ControlStore";
-
-type Place = { href: string; label: string; count?: number };
-type Group = { name?: string; places: Place[] };
+import { Rail, type Group } from "./Rail";
 
 function useGroups(): Group[] {
   const { view } = useControl();
@@ -48,8 +44,6 @@ function useGroups(): Group[] {
   ];
 }
 
-/** Krama Control's own frame. The dark rail is on no other page, so it can't be
- *  taken for a child's or a parent's. */
 export function ControlFrame({ children }: { children: React.ReactNode }) {
   return (
     <ControlProvider unreadable={(startOver) => <Unreadable startOver={startOver} />}>
@@ -59,85 +53,7 @@ export function ControlFrame({ children }: { children: React.ReactNode }) {
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
-  const [menu, setMenu] = useState(false);
-  return (
-    <div className="flex min-h-dvh flex-col bg-ink-50 lg:pl-64">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
-        Skip to the Page
-      </a>
-      <aside aria-label="Krama Control" className="on-ink fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto bg-brand-950 px-3 py-5 text-white lg:flex">
-        <Name className="px-3" />
-        <nav aria-label="Main" className="mt-7">
-          <Places dark />
-        </nav>
-      </aside>
-      <header className="on-ink sticky top-0 z-20 flex h-16 items-center justify-between gap-3 bg-brand-950 px-4 text-white sm:px-6 lg:hidden">
-        <Name />
-        <button type="button" onClick={() => setMenu(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold hover:bg-white/10">
-          <Menu className="h-4 w-4" aria-hidden />
-          Menu
-        </button>
-      </header>
-      <Strip />
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-8 lg:pt-10">
-        {children}
-      </main>
-      <Modal open={menu} onClose={() => setMenu(false)} title="Krama Control" size="sm">
-        <nav aria-label="Main">
-          <Places onGo={() => setMenu(false)} />
-        </nav>
-      </Modal>
-    </div>
-  );
-}
-
-function Name({ className }: { className?: string }) {
-  return (
-    <Link href="/control/today" className={cn("flex min-h-11 items-center gap-2.5 rounded-xl", className)} aria-label="Krama Control, Today">
-      <LogoMark className="h-9 w-9" />
-      <span className="whitespace-nowrap font-display text-xl font-semibold tracking-tight">Krama Control</span>
-    </Link>
-  );
-}
-
-function Places({ dark = false, onGo }: { dark?: boolean; onGo?: () => void }) {
-  const path = usePathname();
-  const groups = useGroups();
-  const id = useId();
-  const row = (p: Place) => {
-    const here = path === p.href || path.startsWith(`${p.href}/`);
-    return (
-      <li key={p.href}>
-        <Link
-          href={p.href}
-          onClick={onGo}
-          aria-current={here ? "page" : undefined}
-          className={cn(
-            "flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-1.5 font-semibold",
-            dark ? (here ? "bg-white/14 text-white" : "text-white/80 hover:bg-white/8 hover:text-white") : here ? "bg-surface-brand text-content-brand" : "hover:bg-surface-sunken",
-          )}
-        >
-          {p.label}
-          {p.count ? (
-            <span className={cn("inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs tabular-nums", p.href.endsWith("worrying") ? "bg-saffron-300 text-brand-950" : dark ? "bg-white/16 text-white" : "bg-ink-100 text-ink-800")}>
-              {p.count}
-              <span className="sr-only"> waiting</span>
-            </span>
-          ) : null}
-        </Link>
-      </li>
-    );
-  };
-  return (
-    <div className="grid gap-3">
-      {groups.map(({ name, places }, i) => (
-        <div key={places[0]!.href}>
-          {name ? <p id={`${id}-${i}`} className={cn("px-3 pb-0.5 text-sm", dark ? "text-white/70" : "text-content-muted")}>{name}</p> : null}
-          <ul aria-labelledby={name ? `${id}-${i}` : undefined} className="grid gap-0.5">{places.map(row)}</ul>
-        </div>
-      ))}
-    </div>
-  );
+  return <Rail home="/control/today" homeLabel="Krama Control, Today" groups={useGroups()} strip={<Strip />}>{children}</Rail>;
 }
 
 /** Says that this is an outline, and holds the controls for walking it. */

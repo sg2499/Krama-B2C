@@ -4,6 +4,9 @@ One table. A route can only refuse with a code that is in it, so an error
 without a sentence can't be written (U1). A child or a parent reads `family`; a
 person at Krama reads `staff`. A sentence says what happened and what to do
 next. It holds no name of a field, a route or a table.
+
+`family` is None where only Krama's own people can get there: those routes
+answer no page but Krama Control's.
 """
 
 import math
@@ -18,7 +21,7 @@ from app.config import settings
 @dataclass(frozen=True)
 class Words:
     status: int
-    family: str
+    family: str | None
     staff: str
 
 
@@ -63,6 +66,65 @@ WORDS: dict[str, Words] = {
         "Something went wrong on our side, not yours. Please try again in a moment.",
         "The server made a mistake. Check whether this was done before you try again. The reference below is in its log.",
     ),
+    # --- signing in to Krama Control ---
+    "SIGN_IN_WRONG": Words(
+        400,
+        None,
+        "That name and password don’t match. Check both, then try again. If you were given a start code, use it instead.",
+    ),
+    "SIGN_IN_BUSY": Words(
+        503,
+        None,
+        "Many passwords are being checked right now, so yours was not. Wait half a minute, then try again.",
+    ),
+    "TOO_MANY_PASSWORDS": Words(
+        429,
+        None,
+        "That is too many wrong passwords for this name from your network. Wait {wait}, then try again.",
+    ),
+    "TOO_MANY_CODES": Words(
+        429,
+        None,
+        "That is too many wrong codes. Wait {wait}, then try again.",
+    ),
+    "CODE_WRONG": Words(
+        400,
+        None,
+        "That code doesn’t match. Type the one your authenticator app shows now, or a back-up code you haven’t used.",
+    ),
+    "NEW_CODE_WRONG": Words(
+        400,
+        None,
+        "That code doesn’t match. In your authenticator app, find Krama Control as you have just added it, and type its code.",
+    ),
+    "CODE_USED": Words(
+        400,
+        None,
+        "That code has been used already. Wait for the next one in your authenticator app, then type it.",
+    ),
+    "START_CODE_WRONG": Words(
+        400,
+        None,
+        "That name and start code don’t match, or the code has run out. Check both, or ask for a new start code.",
+    ),
+    "START_AGAIN": Words(
+        400,
+        None,
+        "That took too long, or something changed meanwhile. Nothing was saved. Start again from the first step.",
+    ),
+    "PASSWORD_WRONG": Words(400, None, "That isn’t your password now. Nothing was changed. Type it again."),
+    "PASSWORD_SHORT": Words(400, None, "That password is too short. Use 12 letters, numbers or spaces, or more."),
+    "PASSWORD_LONG": Words(400, None, "That password is too long to keep. Choose a shorter one."),
+    "PASSWORD_COMMON": Words(400, None, "That password is easy to guess. Choose a few words that don’t go together."),
+    "PASSWORD_HAS_NAME": Words(400, None, "That password holds your sign-in name. Choose one that doesn’t."),
+    "PASSWORD_SAME": Words(400, None, "That is the password you have now. Choose a new one."),
+    # --- being signed in: only these five are a 401, so the page can tell ---
+    "SIGNED_OUT": Words(401, None, "You are not signed in to Krama Control. Sign in to go on."),
+    "IDLE": Words(401, None, "You were signed out after 30 minutes without use. Sign in again to go on."),
+    "TWELVE_HOURS": Words(401, None, "A sign-in lasts 12 hours at most, and yours is over. Sign in again to go on."),
+    "ENDED": Words(401, None, "This sign-in was ended, here or on another device. Sign in again to go on."),
+    "SWITCHED_OFF": Words(401, None, "Your sign-in to Krama Control is switched off. Ask an Owner about it."),
+    "NOT_YOURS": Words(403, None, "This part of Krama Control is not in your role. Ask an Owner if you need it."),
 }
 
 # What the framework itself can answer, before any route of ours runs.
@@ -104,5 +166,6 @@ def spoken_wait(seconds: int) -> str:
 
 def sentence(request: Request, code: str, retry_after: int | None = None) -> str:
     words = WORDS[code]
-    text = words.staff if request.headers.get("origin") == settings.control_origin else words.family
+    from_control = request.headers.get("origin") == settings.control_origin
+    text = words.staff if from_control or words.family is None else words.family
     return text.replace("{wait}", spoken_wait(retry_after or 60))

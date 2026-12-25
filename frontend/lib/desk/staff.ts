@@ -1,0 +1,28 @@
+export type Role = "owner" | "message reader" | "academic reviewer";
+export type Me = { name: string; signInName: string; roles: Role[]; backUpCodesLeft: number; idleInSeconds: number; endsInSeconds: number };
+export type Square = { ticket: string; secret: string; square: string };
+export type Device = { id: string; device: string; startedAt: string; lastUsedAt: string; here: boolean };
+export type Person = { id: string; name: string; signInName: string; roles: Role[]; state: "ready" | "not set up" | "off"; lastSignedInAt: string | null };
+export type Line = { id: number; at: string; who: string; roles: string; what: string; about: string; before: string; after: string; reason: string };
+export type Broken = { day: string; page: string; kind: string; build: string; place: string; times: number };
+
+export const ROLE_NAMES: Record<Role, string> = { owner: "Owner", "message reader": "Message Reader", "academic reviewer": "Academic Reviewer" };
+export const isOwner = (me: Me): boolean => me.roles.includes("owner");
+export const rolesSaid = (roles: Role[]): string => roles.map((r) => ROLE_NAMES[r]).join(", ");
+
+/** What each role is for, and what of it is here today. A page never promises
+ *  what isn't there (U3), so this changes with the ships that bring it. */
+export const ROLE_LINES: Record<Role, string> = {
+  owner: "May do everything in Krama Control.",
+  "message reader": "Will read worrying messages and flagged replies. No family is here yet, so there is nothing to read.",
+  "academic reviewer": "Will approve questions, lessons and wording. No course is loaded here yet, so there is nothing to approve.",
+};
+
+/** Where a person starts. */
+export const firstPage = (me: Me): string => (isOwner(me) ? "/desk/people" : "/desk/your-sign-in");
+
+/** Seconds until the page has to be covered, if nothing more is asked. */
+export const secondsLeft = (me: Me): number => Math.max(0, Math.min(me.idleInSeconds, me.endsInSeconds));
+
+/** "ABCD EFGH ...": how the app's own key is read out, four at a time. */
+export const inFours = (secret: string): string => secret.replace(/(.{4})(?=.)/g, "$1 ");

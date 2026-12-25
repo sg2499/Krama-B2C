@@ -1,8 +1,8 @@
-"""Every limit on how often something may be done. One table, one place (R4).
+"""Every limit on how often something may be done. Two tables, one place (R4).
 
-Counted in this process's memory. That is right while one process serves
-everybody. Before a second one is started, the counts have to move to the
-database.
+LIMITS is counted in this process's memory. That is right while one process
+serves everybody. Before a second one is started, those counts have to move to
+the database. TRIES is counted there already (app/tries.py).
 """
 
 import math
@@ -30,6 +30,21 @@ LIMITS: dict[str, Limit] = {
     # counts against the child instead.
     "everything": Limit(600, 60),
     "faults": Limit(20, 60),
+    # Every step of signing in to Krama Control, whoever the name is.
+    "staff sign-in": Limit(20, 60),
+    # A new password, a new phone, new back-up codes.
+    "staff security": Limit(10, 60),
+}
+
+# How many tries at a secret, and then how long to wait from the last one.
+TRIES: dict[str, Limit] = {
+    # For one name from one network, so nobody can shut a person out from
+    # somewhere else (S3).
+    "password": Limit(5, 15 * 60),
+    "start code": Limit(5, 15 * 60),
+    "code": Limit(5, 15 * 60),
+    # For one person from everywhere together. It takes the right password first.
+    "code from everywhere": Limit(15, 60 * 60),
 }
 
 

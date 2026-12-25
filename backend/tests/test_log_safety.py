@@ -62,7 +62,7 @@ def test_nor_the_message_of_the_error_behind_it():
     ("sql", "kept"),
     [
         ("select cast(:v as integer)", "22P02"),
-        ("insert into purpose values (1, :v, now())", "ck_purpose_holds"),
+        ("insert into staff_codes values ('1', '1', left(:v, 10), 'x')", "ck_staff_codes_kind"),
         ("insert into faults (day, page) values (now(), :v)", "faults.kind"),
         ("select * from nothing where name = :v", "42P01"),
     ],

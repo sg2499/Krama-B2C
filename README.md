@@ -23,14 +23,20 @@ in with an invented family, send nothing and keep nothing that is typed. One
 answer is kept: the parent's yes or no to the Buddy, for the child's screens.
 
 **Krama Control** is Krama's own side, at `/control`: Today, To Review, Families,
-Learning, Settings and Change History, on invented families. It has no lock yet. The
-real sign-in comes with the server. It reads the child's record in this browser and
+Learning, Settings and Change History, on invented families. This one is the
+outline: it has no lock, and opens only on the private test link. It reads the child's record in this browser and
 never writes it, keeps its own, and loads nothing of the child's store. No other page
 links to it. A setting is tried on test families, then used for everyone, and can be
 put back one step at a time. The child's screens follow only one of them so far: the
 Buddy's switch.
 
-- **The pages use no server, no accounts and no AI yet.** Everything is kept in
+**The real Krama Control** is at `/desk`, on its own address,
+`control.home.zetta-metrics.com`, with the server behind every page: signing in,
+People at Krama, Change History, Pages That Broke, and your own sign-in. The
+outline's pages move there one part at a time. Which address opens which pages is
+in `frontend/addresses.mjs`, and every other address answers 404.
+
+- **The families' pages use no server, no accounts and no AI yet.** Everything is kept in
   the browser that opens it. The Buddy's replies are written in advance and chosen by rules.
 - **The Buddy is on every screen,** checks included. While a check is open it
   answers a worry and never a sum. `BUDDY_BESIDE_CHECKS` in
@@ -65,9 +71,18 @@ Render reads it from `main`.
   caller can't make up (`app/network.py`).
 - **A database error's row never reaches the log** (`app/log_safety.py`).
 - **A page that breaks can be reported** (`app/faults.py`): which page, which build,
-  which kind. No name, answer, message or address. **Switched off:**
-  `REPORTS_FROM` in `frontend/lib/faults.ts` is empty while the pages promise that
-  nothing leaves the browser. It is never sent from Talk to Someone.
+  which kind. No name, answer, message or address. **On for Krama Control's own
+  address only,** in `REPORTS_FROM` in `frontend/lib/faults.ts`. The families' pages
+  promise that nothing leaves the browser, so none of them sends one. It is never
+  sent from Talk to Someone.
+- **Every route says who may call it** (`app/who_may_call.py`), or the server doesn't
+  start.
+- **Signing in to Krama Control** takes a password and then a code
+  (`app/staff_sign_in.py`). Every try is counted before it is looked at
+  (`app/tries.py`). There are three roles, read again on every call (`app/staff.py`).
+- **The server works as a weaker user of the database** (`krama_home_app`), with only
+  the rights each migration gives it. A new table needs its own `grant`. It can add a
+  line to Change History and can't change or remove one.
 - **The tables change only by migrations** (`backend/alembic`), which Render runs
   before the new version starts.
 
@@ -79,6 +94,17 @@ python scripts/make_ready.py
 ```
 
 It refuses a database that holds real families, or one that doesn't say what it holds.
+Then add the people who work here, in the same Shell:
+
+```
+python scripts/staff.py add
+```
+
+It prints a start code, which works once, for 24 hours. The person uses it at Krama
+Control's address to choose their own password and set up their phone. The same
+script lists everyone, makes a new start code for a lost phone or password
+(`code nila`), changes roles (`roles nila`) and switches a person off (`off nila`).
+None of this can be done from a page, on purpose. **A start code is never sent in a chat.**
 
 To run the server's tests on your own computer you need a local Postgres with an
 empty database whose name ends in `_test`. The tests empty it.
@@ -121,6 +147,15 @@ npm run dev
 Open http://localhost:3000. **Sample Controls**, at the top of every page, skips
 ahead seven days, so the second check can be walked in one sitting.
 
+**The real Krama Control on this computer** needs the server running (copy
+`backend/.env.example` to `backend/.env`, with `CONTROL_ORIGIN=http://localhost:3001`)
+and a second window:
+
+```
+$env:KRAMA_CONTROL_HOST = "localhost"
+npm run dev -- -p 3001
+```
+
 ## How a change goes live
 
 There is one way, for every change, from this folder:
@@ -154,6 +189,8 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
 | Folder | What |
 |---|---|
 | `backend/app` | The server. Each file says at the top what it is for |
+| `frontend/addresses.mjs` | Which address opens which pages |
+| `frontend/lib/desk`, `frontend/components/desk` | The real Krama Control. It loads nothing of the outline's |
 | `frontend/lib/path.ts` | The rules of the path: order, the two checks, the 7-day wait, when help is closed |
 | `frontend/lib/public.ts` | What the public pages may show from the course. Only the server reads it |
 | `frontend/tests/unit/never-again.test.mjs` | The school version's faults, held shut by a script |

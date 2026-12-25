@@ -4,9 +4,9 @@ import re
 from pathlib import Path
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 
-from app.errors import WORDS, Refused, code_for, refuse, spoken_wait
+from app.errors import WORDS, Refused, code_for, refuse, sentence, spoken_wait
 
 CODE = "\n".join(p.read_text(encoding="utf-8") for p in Path("app").rglob("*.py"))
 
@@ -31,10 +31,12 @@ def test_the_framework_can_give_no_status_without_words():
 
 @pytest.mark.parametrize("code", list(WORDS))
 def test_the_words_are_for_a_person(code):
-    for words in (WORDS[code].family, WORDS[code].staff):
+    for words in filter(None, (WORDS[code].family, WORDS[code].staff)):
         assert len(words) > 30 and words.endswith(".")
         assert not re.search(r"[_{}]|\b(?:error|invalid|request|null|HTTP|API|\d{3})\b", words.replace("{wait}", ""))
         assert "'" not in words, "the curly one, as on every page"
+    if WORDS[code].family is None:
+        return
     assert WORDS[code].family != WORDS[code].staff
     # A child or a parent is told what to do next.
     assert re.search(r"[Tt]ry|Open|open|Go back", WORDS[code].family)
@@ -59,3 +61,30 @@ def test_the_wait_is_said_and_never_too_short(seconds, said):
 
 def test_refused_passes_through_the_framework():
     assert issubclass(Refused, HTTPException)
+
+
+def test_a_code_with_no_words_for_a_family_is_used_only_where_no_family_can_be():
+    only_staff = {code for code, words in WORDS.items() if words.family is None}
+    assert len(only_staff) > 15
+    for file in Path("app").rglob("*.py"):
+        if file.name in ("staff.py", "staff_sign_in.py", "passwords.py", "errors.py"):
+            continue
+        used = set(re.findall(r"\"([A-Z_]{4,})\"", file.read_text(encoding="utf-8")))
+        assert not used & only_staff, file
+
+
+def test_a_code_with_no_words_for_a_family_still_says_something():
+    asked = Request({"type": "http", "headers": []})
+    assert sentence(asked, "IDLE") == WORDS["IDLE"].staff
+    assert sentence(asked, "BUSY") == WORDS["BUSY"].family
+
+
+def test_only_not_being_signed_in_is_a_401():
+    """The page covers itself on a 401. A wrong password must not do that."""
+    signed_out = {code for code, words in WORDS.items() if words.status == 401}
+    assert signed_out == {"SIGNED_OUT", "IDLE", "TWELVE_HOURS", "ENDED", "SWITCHED_OFF"}
+
+
+def test_every_code_is_used_somewhere():
+    for code in WORDS:
+        assert CODE.count(f'"{code}"') > 1, code

@@ -85,6 +85,12 @@ CONTROL_PAGES = frozenset(
         "/control/settings/notices",
         "/control/settings/plans",
         "/control/today",
+        "/desk",
+        "/desk/first-time",
+        "/desk/history",
+        "/desk/your-sign-in",
+        "/desk/pages-that-broke",
+        "/desk/people",
     ]
 )
 KINDS = frozenset(
