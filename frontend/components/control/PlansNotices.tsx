@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { forEveryone } from "@/lib/control/record";
-import { NOTICES } from "@/lib/control/settings";
+import { LATER_ON_WHATSAPP, NOTICES } from "@/lib/control/settings";
 import { cn } from "@/lib/utils";
 import { useControl } from "./ControlStore";
 import { DoneNote, Head, panel, Section, Tag, type Done } from "./Parts";
@@ -40,9 +40,9 @@ export function Notices() {
   const [done, setDone] = useState<Done>(null);
   return (
     <>
-      <Head title="Notices">Everything Krama can tell a parent, and the words. By email first. WhatsApp comes later, for the same notices.</Head>
+      <Head title="Notices">Everything Krama can tell a parent, and the words. By email first. WhatsApp comes later.</Head>
       <DoneNote done={done} onUndone={setDone} />
-      <p className={cn(panel, "mb-6 px-5 py-4 leading-relaxed")}><strong className="font-semibold">Never in a notice:</strong> a child’s answers, results or messages. None is a sales message, and none goes to a child.</p>
+      <p className={cn(panel, "mb-6 px-5 py-4 leading-relaxed")}><strong className="font-semibold">Never in a notice:</strong> what a child writes to the Buddy. None is a sales message, and none goes to a child.</p>
       <NotFollowedYet />
       <ul className="grid gap-4">
         {NOTICES.map((n) => (
@@ -63,6 +63,9 @@ export function Notices() {
           </li>
         ))}
       </ul>
+      <Section title="Later, on WhatsApp">
+        <Settled rows={LATER_ON_WHATSAPP.map((row) => ({ ...row, tag: "Waiting for Our Lawyer" }))} />
+      </Section>
       <Section title="Not Decided Yet">
         <Settled rows={[
           { name: "A Child May Be in Danger", line: "Whether a parent is told, when, and by whom. It may be the parent who is hurting the child.", tag: "Waiting for Our Lawyer" },

@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === "production";
 
+// Krama Home's own server. Written here once: the pages may call this address
+// and their own, and no other.
+const API = isProd ? "https://api.home.zetta-metrics.com" : "http://localhost:8000";
+
 // Everything loads from this app's own address. Next.js writes small inline
 // scripts into its pages, so script-src allows inline; 'unsafe-eval' is only
 // for the development server.
@@ -10,7 +14,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data:",
-  `connect-src 'self'${isProd ? "" : " ws:"}`,
+  `connect-src 'self' ${API}${isProd ? "" : " ws:"}`,
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
@@ -21,6 +25,11 @@ const csp = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  env: {
+    NEXT_PUBLIC_API: API,
+    // The commit this was built from, so a fault can be found in the right version.
+    NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7),
+  },
   async headers() {
     return [
       {

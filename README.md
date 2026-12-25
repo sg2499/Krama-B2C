@@ -6,7 +6,10 @@ Maths practice at home, for families. A product of Zetta Metrics.
 code, address, servers, database and sign-ins. Never copy a database address,
 key or password from one to the other, and never import code across.
 
-## What is here now: H1, the outline
+## What is here now: H1, the outline, and the first of the server
+
+The pages still run on sample data in the browser. The server in `backend` is
+being built beside them, one part at a time, and the pages move to it from H3 on.
 
 The child's screens, working on sample data: the first meeting with the Buddy,
 Today, the seven steps of a skill, the Buddy, the weekly plan, progress, the
@@ -27,8 +30,8 @@ links to it. A setting is tried on test families, then used for everyone, and ca
 put back one step at a time. The child's screens follow only one of them so far: the
 Buddy's switch.
 
-- **No server, no accounts, no AI.** Everything is kept in the browser that
-  opens it. The Buddy's replies are written in advance and chosen by rules.
+- **The pages use no server, no accounts and no AI yet.** Everything is kept in
+  the browser that opens it. The Buddy's replies are written in advance and chosen by rules.
 - **The Buddy is on every screen,** checks included. While a check is open it
   answers a worry and never a sum. `BUDDY_BESIDE_CHECKS` in
   `frontend/lib/buddy.ts` takes it off the check screens.
@@ -46,12 +49,55 @@ Buddy's switch.
   child before the academic sign-off.
 - Search engines are told not to list it (`next.config.mjs`, `app/layout.tsx`).
 
+## The server: `backend`
+
+FastAPI and Postgres 17, on Render in Singapore. `render.yaml` describes both, and
+Render reads it from `main`.
+
+- **It starts only with real settings.** A missing or simple secret, a database that
+  isn't Postgres, or an address that isn't exact stops it, with a sentence that
+  names the setting and never its value (`app/config.py`).
+- **Only our own two addresses may call it,** and only with our own header
+  (`app/front_door.py`). The health check is the one exception.
+- **Every error has a sentence** for a family and one for Krama, in one table
+  (`app/errors.py`). A route can't refuse with a code that isn't there.
+- **Every limit is in one table** (`app/limits.py`), counted for a network that a
+  caller can't make up (`app/network.py`).
+- **A database error's row never reaches the log** (`app/log_safety.py`).
+- **A page that breaks can be reported** (`app/faults.py`): which page, which build,
+  which kind. No name, answer, message or address. **Switched off:**
+  `REPORTS_FROM` in `frontend/lib/faults.ts` is empty while the pages promise that
+  nothing leaves the browser. It is never sent from Talk to Someone.
+- **The tables change only by migrations** (`backend/alembic`), which Render runs
+  before the new version starts.
+
+**The test database is a free one, and Render ends it after 30 days.** Once the new
+one is there, this makes it ready, in the service's Shell on Render:
+
+```
+python scripts/make_ready.py
+```
+
+It refuses a database that holds real families, or one that doesn't say what it holds.
+
+To run the server's tests on your own computer you need a local Postgres with an
+empty database whose name ends in `_test`. The tests empty it.
+
+```
+cd backend
+pip install -r requirements-dev.txt
+$env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:postgres@localhost:5432/krama_home_test"
+python -m pytest tests -q
+```
+
+You don't have to: GitHub runs them on every ship.
+
 ## Its own environment
 
 Krama Home shares no environment with the school version.
 
-- **Python:** `.venv`, inside this folder. The server work from H2 on installs
-  here and nowhere else. The prompt shows `(krama-home)` when it is on.
+- **Python:** `.venv`, inside this folder. The server's packages go here
+  and nowhere else. The prompt shows `(krama-home)` when it is on.
 - **Node packages:** `frontend/node_modules`, inside this folder.
 
 Never activate the school's `school_enrichment` environment here. Make this one
@@ -96,7 +142,8 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
   on yet. Until it is, the script is the gate, and `.githooks/pre-push`
   (switched on by the first ship) stops an accident. Neither is a lock.
 - **The checks** are in `.github/workflows/ci.yml`: secrets, stray spaces, known
-  weaknesses in the packages, types, lint, unit tests and the build.
+  weaknesses in the packages, the server's lint and tests on Postgres, then the
+  website's types, lint, unit tests and build.
 - **`vercel deploy` from the PC is only the fallback,** for when Vercel does not
   pick up a merge. It puts up whatever is in the folder, in GitHub or not.
 - **Git starts in this folder, never in the one above it.** That one holds key
@@ -106,6 +153,7 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
 
 | Folder | What |
 |---|---|
+| `backend/app` | The server. Each file says at the top what it is for |
 | `frontend/lib/path.ts` | The rules of the path: order, the two checks, the 7-day wait, when help is closed |
 | `frontend/lib/public.ts` | What the public pages may show from the course. Only the server reads it |
 | `frontend/tests/unit/never-again.test.mjs` | The school version's faults, held shut by a script |

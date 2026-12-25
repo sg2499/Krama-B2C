@@ -54,6 +54,8 @@ const UNITS = [
   "lib/control/insights.ts",
   "lib/control/words.ts",
   "lib/control/view.ts",
+  "lib/control/pages.ts",
+  "lib/faults.ts",
 ];
 
 /**

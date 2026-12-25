@@ -76,6 +76,11 @@ describe("faults the school version had, kept out of Krama Home", () => {
     assert.match(code["lib/control/record.ts"], /who: "Krama Admin"/);
   });
   test("a second tab can't wipe out the first one's answers (A-002, R6-1)", () => assert.match(code["lib/store.tsx"], /addEventListener\("storage"/));
+  test("Talk to Someone says only what we control: our web host keeps its own short list (NEW-B2C-27)", () => {
+    none(/keeps? no note/, "Krama is not told that it was opened");
+    assert.match(text["lib/plain.ts"], /Krama is not told that you opened this\./);
+    assert.match(text["app/(public)/safety/page.tsx"], /Krama is not told that it was opened\./);
+  });
   test("every page names itself in the browser tab", () => {
     for (const page of SOURCE.filter((f) => /\/page\.tsx$/.test(f))) {
       const layout = page.replace(/page\.tsx$/, "layout.tsx");

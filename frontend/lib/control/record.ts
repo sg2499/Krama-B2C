@@ -112,7 +112,8 @@ export function forEveryone(c: Control, s: Setting): string {
 /** The change being tried on the test families, if there is one. */
 export function trialOf(c: Control, s: Setting): Entry | undefined {
   const last = lastStep(c, s.id);
-  return last?.what === "try-change" ? last : undefined;
+  // A choice that is no longer on the list can't be used, so it isn't on trial.
+  return last?.what === "try-change" && s.options.includes(last.after) ? last : undefined;
 }
 const mayBe = (s: Setting, option: string) => s.options.includes(option) && !s.refuse?.(option);
 
