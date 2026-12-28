@@ -7,6 +7,7 @@ No AI marks a child's answer, and nothing here knows who the child is.
 from app.limits import LONGEST_ANSWER
 from app.marking.figures import svg_for
 from app.marking.marker import (
+    UNIT_RULES,
     GradeResult,
     answer_blank_labels,
     answer_blanks,
@@ -17,8 +18,10 @@ from app.marking.marker import (
 )
 from app.marking.marker import grade_answer_detail as _with_no_limit
 from app.marking.question import Question
+from app.marking.units import unit_code
 
 __all__ = (
+    "UNIT_RULES",
     "GradeResult",
     "Question",
     "TooLong",
@@ -30,6 +33,7 @@ __all__ = (
     "answer_unit_label",
     "mark",
     "svg_for",
+    "unit_code",
 )
 
 

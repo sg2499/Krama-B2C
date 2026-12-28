@@ -5,7 +5,7 @@ import { LogOut } from "lucide-react";
 import { Rail, type Group } from "@/components/control/Rail";
 import { Button } from "@/components/ui/Button";
 import { ask, isSignedOut, type Answer } from "@/lib/desk/ask";
-import { isOwner, rolesSaid, secondsLeft, type Me } from "@/lib/desk/staff";
+import { isOwner, rolesSaid, secondsLeft, seesCourses, type Me } from "@/lib/desk/staff";
 import { Outside } from "./Parts";
 import { SignIn } from "./SignIn";
 
@@ -15,7 +15,7 @@ type Desk = {
   me: Me;
   /** Asks the server something. If the answer is that nobody is signed in, the
    *  page is covered, and what was typed on it stays under the cover (W5). */
-  call: <T>(method: "GET" | "POST", path: string, body?: unknown) => Promise<Answer<T>>;
+  call: <T>(...asked: Parameters<typeof ask>) => Promise<Answer<T>>;
   /** Asks again who is signed in, after something about it has changed. */
   refresh: () => Promise<void>;
   signOut: () => Promise<Answer<void>>;
@@ -97,8 +97,8 @@ export function DeskGate({ children }: { children: React.ReactNode }) {
       me && {
         me,
         refresh,
-        call: async <T,>(method: "GET" | "POST", path: string, body?: unknown) => {
-          const answer = await ask<T>(method, path, body);
+        call: async <T,>(...asked: Parameters<typeof ask>) => {
+          const answer = await ask<T>(...asked);
           if (answer.ok) coverIn(Math.max(0, Math.min(IDLE_SECONDS, (ends.current - Date.now()) / 1000)));
           else if (isSignedOut(answer.refusal)) cover(answer.refusal.message);
           return answer;
@@ -153,8 +153,10 @@ export function DeskGate({ children }: { children: React.ReactNode }) {
 
 function groupsFor(me: Me): Group[] {
   const mine = { places: [{ href: "/desk/your-sign-in", label: "Your Sign-In" }] };
-  if (!isOwner(me)) return [mine];
+  const learning = { name: "Learning", places: [{ href: "/desk/courses", label: "Courses" }] };
+  if (!isOwner(me)) return seesCourses(me) ? [learning, mine] : [mine];
   return [
+    learning,
     {
       name: "Krama’s Side",
       places: [

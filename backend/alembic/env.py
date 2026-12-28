@@ -1,5 +1,6 @@
 from alembic import context
 from app import control_log, faults, purpose, staff, tries  # noqa: F401 -- each table is known once its module is loaded
+from app.courses import tables  # noqa: F401
 from app.database import Base, owner_engine
 from app.log_safety import protect_logs
 

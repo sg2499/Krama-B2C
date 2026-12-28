@@ -8,6 +8,7 @@ export type Broken = { day: string; page: string; kind: string; build: string; p
 
 export const ROLE_NAMES: Record<Role, string> = { owner: "Owner", "message reader": "Message Reader", "academic reviewer": "Academic Reviewer" };
 export const isOwner = (me: Me): boolean => me.roles.includes("owner");
+export const seesCourses = (me: Me): boolean => isOwner(me) || me.roles.includes("academic reviewer");
 export const rolesSaid = (roles: Role[]): string => roles.map((r) => ROLE_NAMES[r]).join(", ");
 
 /** What each role is for, and what of it is here today. A page never promises
@@ -15,11 +16,11 @@ export const rolesSaid = (roles: Role[]): string => roles.map((r) => ROLE_NAMES[
 export const ROLE_LINES: Record<Role, string> = {
   owner: "May do everything in Krama Control.",
   "message reader": "Will read worrying messages and flagged replies. No family is here yet, so there is nothing to read.",
-  "academic reviewer": "Will approve questions, lessons and wording. No course is loaded here yet, so there is nothing to approve.",
+  "academic reviewer": "Sees on Courses what is loaded and what is worth correcting. Will sign off questions, lessons and wording.",
 };
 
 /** Where a person starts. */
-export const firstPage = (me: Me): string => (isOwner(me) ? "/desk/people" : "/desk/your-sign-in");
+export const firstPage = (me: Me): string => (isOwner(me) ? "/desk/people" : seesCourses(me) ? "/desk/courses" : "/desk/your-sign-in");
 
 /** Seconds until the page has to be covered, if nothing more is asked. */
 export const secondsLeft = (me: Me): number => Math.max(0, Math.min(me.idleInSeconds, me.endsInSeconds));

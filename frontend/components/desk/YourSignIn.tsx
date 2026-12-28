@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/ui/Field";
 import { Head, panel, Section, Tag } from "@/components/control/Look";
@@ -11,7 +10,7 @@ import { ROLE_LINES, ROLE_NAMES, type Device, type Square } from "@/lib/desk/sta
 import { cn } from "@/lib/utils";
 import { useDesk } from "./Desk";
 import { PASSWORD_HINT } from "./FirstTime";
-import { AddToPhone, CodeBox, KeepTheseCodes, Refused, useSending } from "./Parts";
+import { AddToPhone, CodeBox, Done, KeepTheseCodes, Refused, useSending } from "./Parts";
 
 type Codes = { backUpCodes: string[]; otherDevicesSignedOut?: number };
 
@@ -41,20 +40,6 @@ export function YourSignIn() {
         <NewCodes onDone={setDone} />
       </Section>
     </>
-  );
-}
-
-/** What was just done. It takes the focus: the form that did it has gone. */
-function Done({ children }: { children: React.ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.focus();
-  }, []);
-  return (
-    <div ref={box} tabIndex={-1} role="status" className="mb-6 flex items-start gap-2.5 rounded-2xl border border-jade-300 bg-jade-50 px-5 py-3.5 font-semibold leading-relaxed text-jade-900 outline-hidden">
-      <Check className="mt-1 h-5 w-5 shrink-0" aria-hidden />
-      <p>{children}</p>
-    </div>
   );
 }
 

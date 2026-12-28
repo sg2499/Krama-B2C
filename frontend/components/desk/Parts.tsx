@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -19,6 +20,20 @@ export function Refused({ refusal, className }: { refusal: Refusal | null; class
           {refusal.code === "BROKEN" && refusal.reference ? <p className="mt-1 text-sm">Reference: {refusal.reference}</p> : null}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** What was just done. It takes the focus: the form that did it has gone. */
+export function Done({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.focus();
+  }, []);
+  return (
+    <div ref={box} tabIndex={-1} role="status" className="mb-6 flex items-start gap-2.5 rounded-2xl border border-jade-300 bg-jade-50 px-5 py-3.5 font-semibold leading-relaxed text-jade-900 outline-hidden">
+      <Check className="mt-1 h-5 w-5 shrink-0" aria-hidden />
+      <p>{children}</p>
     </div>
   );
 }

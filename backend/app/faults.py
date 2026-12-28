@@ -90,6 +90,7 @@ CONTROL_PAGES = frozenset(
         "/desk/history",
         "/desk/your-sign-in",
         "/desk/pages-that-broke",
+        "/desk/courses",
         "/desk/people",
     ]
 )

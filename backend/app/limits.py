@@ -35,6 +35,8 @@ LIMITS: dict[str, Limit] = {
     "staff sign-in": Limit(20, 60),
     # A new password, a new phone, new back-up codes.
     "staff security": Limit(10, 60),
+    # Counted before the file is taken in, so nobody can fill the memory with them.
+    "question file": Limit(6, 60),
 }
 
 # How many tries at a secret, and then how long to wait from the last one.
