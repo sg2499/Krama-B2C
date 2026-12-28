@@ -125,6 +125,33 @@ WORDS: dict[str, Words] = {
     "ENDED": Words(401, None, "This sign-in was ended, here or on another device. Sign in again to go on."),
     "SWITCHED_OFF": Words(401, None, "Your sign-in to Krama Control is switched off. Ask an Owner about it."),
     "NOT_YOURS": Words(403, None, "This part of Krama Control is not in your role. Ask an Owner if you need it."),
+    # --- loading questions ---
+    "FILE_NOT_OURS": Words(
+        400,
+        None,
+        "That isn’t a question file from Curriculum Studio, or it was changed after it was made. Nothing was read. "
+        "Choose the file the export wrote, or run the export again.",
+    ),
+    "FILE_BUSY": Words(503, None, "Another file is being read right now. Wait half a minute, then try again."),
+    "FILE_GONE": Words(
+        404, None, "That file isn’t waiting any more: another was sent, or it was put away. Nothing was loaded by this."
+    ),
+    "FILE_LOADED": Words(409, None, "That file is loaded already. Nothing was done a second time."),
+    "FILE_STOPPED": Words(409, None, "That file can’t be loaded. Its report says why. Nothing was changed."),
+    "FILE_NOTHING_NEW": Words(409, None, "Everything in that file is here already, so there was nothing to load."),
+    "FILE_OLD_REPORT": Words(
+        409,
+        None,
+        "Something here has changed since that report was made, so it is no longer true. Nothing was loaded. "
+        "Send the file again to get a new report.",
+    ),
+    "FILE_NOT_TRIED": Words(409, None, "Do the dry run first. Nothing was loaded."),
+    "FILE_UNDONE": Words(
+        500,
+        None,
+        "The questions didn’t come out as the report said, so all of it was undone. Nothing was loaded. "
+        "The reference below is in the server’s log.",
+    ),
 }
 
 # What the framework itself can answer, before any route of ours runs.

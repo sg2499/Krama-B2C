@@ -14,6 +14,7 @@ from tests.conftest import said
 
 EVERYBODY = frozenset(Role)
 OWNERS = frozenset({Role.OWNER})
+REVIEWERS = frozenset({Role.OWNER, Role.ACADEMIC_REVIEWER})
 RULES = rules(app)
 # Read from the routes. What each should be is written here a second time, by
 # hand, so a rule can't be loosened without somebody saying so.
@@ -36,6 +37,12 @@ SHOULD_BE = {
     ("GET", "/api/control/people"): OWNERS,
     ("GET", "/api/control/history"): OWNERS,
     ("GET", "/api/control/faults"): OWNERS,
+    ("GET", "/api/control/courses"): REVIEWERS,
+    ("GET", "/api/control/courses/file/{load_id}/lists/{name}"): REVIEWERS,
+    ("POST", "/api/control/courses/file"): OWNERS,
+    ("POST", "/api/control/courses/file/{load_id}/dry-run"): OWNERS,
+    ("POST", "/api/control/courses/file/{load_id}/load"): OWNERS,
+    ("POST", "/api/control/courses/file/{load_id}/drop"): OWNERS,
 }
 
 
@@ -112,21 +119,28 @@ def one_of_each(add_person, monkeypatch):
     return people
 
 
+def an_address(path: str) -> str:
+    """The route with nothing real in it."""
+    return path.replace("{device_id}", "none").replace("{load_id}", "1").replace("{name}", "none")
+
+
 def test_every_staff_route_is_refused_to_each_wrong_role_and_open_to_each_right_one(one_of_each):
     asked = 0
     for (method, path), may in RULES.items():
         if isinstance(may, str) or path.endswith("sign-out"):
             continue
         for role, person in one_of_each.items():
-            got = person.browser.request(method, path.replace("{device_id}", "none"), json={})
+            got = person.browser.request(method, an_address(path), json={})
             if role in may:
-                assert got.status_code in (200, 404, 422), (path, role, got.text)
+                # 400: what was sent isn't a file.
+                assert got.status_code in (200, 404, 422) or said(got, 400, "FILE_NOT_OURS"), (path, role, got.text)
             else:
                 said(got, 403, "NOT_YOURS")
             asked += 1
         nobody = person.another()
-        said(nobody.request(method, path.replace("{device_id}", "none"), json={}), 401, "SIGNED_OUT")
-    assert asked == 30
+        said(nobody.request(method, an_address(path), json={}), 401, "SIGNED_OUT")
+    # Every route but the open ones and signing out, once for each role.
+    assert asked == 3 * (len(RULES) - len(ANYONE) - len(AT_THE_DOOR) - 1) == 48
 
 
 def test_a_person_with_two_roles_may_do_what_either_may(add_person):

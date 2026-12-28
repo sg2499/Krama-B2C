@@ -30,6 +30,7 @@ class What(StrEnum):
     NEW_PHONE = "Moved to a New Phone"
     NEW_CODES = "New Back-Up Codes Made"
     DEVICE_ENDED = "Device Signed Out"
+    QUESTIONS_LOADED = "Questions Loaded"
 
 
 # Who a line names when nobody was signed in: the script was run on the server.

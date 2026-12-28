@@ -128,13 +128,22 @@ def test_a_slow_question_is_stopped():
 # does a right nobody asked for (T11).
 RIGHTS = {
     "alembic_version": "",
+    "chapters": "INSERT SELECT UPDATE",
     "control_log": "INSERT SELECT",
+    "courses": "INSERT SELECT UPDATE",
     "faults": "DELETE INSERT SELECT UPDATE",
+    "loads": "DELETE INSERT SELECT UPDATE",
+    "placements": "DELETE INSERT SELECT",
     "purpose": "SELECT",
+    "question_versions": "INSERT SELECT",
+    "questions": "INSERT SELECT UPDATE",
     "sign_in_failures": "DELETE INSERT SELECT UPDATE",
+    "skill_links": "DELETE INSERT SELECT",
+    "skills": "INSERT SELECT UPDATE",
     "staff": "INSERT SELECT UPDATE",
     "staff_codes": "DELETE INSERT SELECT UPDATE",
     "staff_sessions": "DELETE INSERT SELECT UPDATE",
+    "withdrawals": "INSERT SELECT UPDATE",
 }
 
 

@@ -95,6 +95,12 @@ Render reads it from `main`.
   ```
 
   GitHub compares the two on every ship and warns when they differ. It never stops a ship.
+- **Questions are loaded from one file** (`app/courses`), on the Courses page of Krama
+  Control: a report, a dry run, then the load, all of it or none of it. The file is
+  written by the school version's `export_for_home.py`. **It never goes into this
+  repository, and neither does a question of it:** the tests use a made-up course
+  (`tests/a_course.py`). A wording is kept as a version that nothing here can change.
+  Loading shows nothing to a child.
 - **The tables change only by migrations** (`backend/alembic`), which Render runs
   before the new version starts.
 
@@ -106,7 +112,8 @@ python scripts/make_ready.py
 ```
 
 It refuses a database that holds real families, or one that doesn't say what it holds.
-Then add the people who work here, in the same Shell:
+Then add the people who work here, in the same Shell, and load the questions again from
+the Courses page:
 
 ```
 python scripts/staff.py add

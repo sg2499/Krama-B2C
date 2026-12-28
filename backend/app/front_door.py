@@ -27,6 +27,9 @@ logger = logging.getLogger(LOGGER)
 REFERENCE_HEADER = "X-Request-ID"
 KRAMA_HEADER = "X-Krama-Home"
 BODY_LIMIT = 64 * 1024
+# The few that may send more, each with a limit of its own in app/limits.py. A whole
+# class in one packed file is half a megabyte today.
+MAY_SEND_MORE = {("POST", "/api/control/courses/file"): (4 * 1024 * 1024, "question file")}
 # What may pass without an Origin and our own header is listed, never what may
 # not (T11). Render's health check sends neither. It is not counted either: a
 # "too fast" there would read as a server that has died.
@@ -167,12 +170,16 @@ class Gate:
         wait = counter.wait("everything", network_of(request))
         if wait:
             return failure(request, "TOO_FAST", wait), b""
+        most, own_limit = MAY_SEND_MORE.get((request.method, request.url.path), (BODY_LIMIT, None))
+        wait = counter.wait(own_limit, network_of(request)) if own_limit else 0
+        if wait:
+            return failure(request, "TOO_FAST", wait), b""
         # Read here, and counted while it is read: what a caller says about the
         # length need not be true.
         body = b""
         async for chunk in request.stream():
             body += chunk
-            if len(body) > BODY_LIMIT:
+            if len(body) > most:
                 return failure(request, "TOO_BIG"), b""
         return None, body
 

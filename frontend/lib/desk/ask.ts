@@ -24,18 +24,23 @@ export function refusalIn(body: unknown, otherwise: Refusal): Refusal {
   return { code: error.code, message: error.message, ...(typeof error.reference === "string" ? { reference: error.reference } : {}) };
 }
 
-export async function ask<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<Answer<T>> {
+/** Most answers come at once. Reading a file of questions takes a while. */
+const PATIENCE = { usual: 45_000, file: 120_000 };
+
+/** A Blob is sent as it is, under its own type. Anything else is sent as JSON. */
+export async function ask<T>(method: "GET" | "POST", path: string, body?: unknown, patience: keyof typeof PATIENCE = "usual"): Promise<Answer<T>> {
   const otherwise = method === "GET" ? NO_ANSWER : NOT_KNOWN;
+  const file = body instanceof Blob ? body : null;
   try {
     const answer = await fetch(`${process.env.NEXT_PUBLIC_API}${path}`, {
       method,
-      headers: { "X-Krama-Home": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { "X-Krama-Home": "1", ...(body === undefined ? {} : { "Content-Type": file ? file.type : "application/json" }) },
+      body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
       // The sign-in is a cookie that no script can read, this one included.
       credentials: "include",
       cache: "no-store",
       referrerPolicy: "no-referrer",
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(PATIENCE[patience]),
     });
     if (answer.status === 204) return { ok: true, data: undefined as T };
     const said: unknown = await answer.json();

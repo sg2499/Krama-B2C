@@ -31,6 +31,13 @@ describe("asking the server", () => {
     assert.equal(calls[1][1].body, undefined);
     assert.equal(calls[1][1].headers["Content-Type"], undefined);
   });
+  test("a file goes as it is, under its own type", async () => {
+    const calls = answers(reply(200, {}));
+    const file = new Blob(["packed"], { type: "application/gzip" });
+    await ask("POST", "/x", file, "file");
+    assert.equal(calls[0][1].body, file);
+    assert.equal(calls[0][1].headers["Content-Type"], "application/gzip");
+  });
   test("an answer with nothing in it is an answer", async () => {
     answers(reply(204));
     assert.equal((await ask("POST", "/x")).ok, true);
@@ -74,6 +81,7 @@ describe("small things the pages work out", () => {
   test("where each person starts: never a page that isn't theirs", () => {
     assert.equal(firstPage(me()), "/desk/your-sign-in");
     assert.equal(firstPage(me({ roles: ["academic reviewer", "owner"] })), "/desk/people");
+    assert.equal(firstPage(me({ roles: ["message reader", "academic reviewer"] })), "/desk/courses");
     assert.ok(!isOwner(me()));
     assert.equal(rolesSaid(["owner", "message reader"]), "Owner, Message Reader");
   });

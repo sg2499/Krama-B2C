@@ -58,6 +58,7 @@ const UNITS = [
   "lib/faults.ts",
   "lib/desk/pages.ts",
   "lib/desk/ask.ts",
+  "lib/desk/courses.ts",
   "lib/desk/staff.ts",
 ];
 
