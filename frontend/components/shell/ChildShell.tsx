@@ -36,6 +36,8 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
     if (toWelcome) router.replace("/welcome");
   }, [toWelcome, router]);
   if (toWelcome) return null;
+  // Today is a whole screen of its own. The other pages keep a column in the middle.
+  const whole = path === "/today";
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -43,11 +45,11 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
         Skip to the Page
       </a>
       <SampleBar />
-      <header className="no-print sticky top-0 z-20 border-b border-line bg-surface xl:static">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 lg:gap-6 sm:px-6">
+      <header className={cn("on-ink k-top no-print sticky top-0 z-20", whole ? "k-top-over min-[92rem]:relative" : "xl:relative")}>
+        <div className={cn("flex h-(--k-head) items-center gap-4 lg:gap-6", whole ? "k-edge" : "mx-auto max-w-5xl px-4 sm:px-6")}>
           <Link href="/today" className="flex min-h-11 items-center gap-2.5 rounded-xl" aria-label="Krama Home, Today">
-            <LogoMark className="h-9 w-9" />
-            <span className="whitespace-nowrap font-display text-xl font-semibold tracking-tight">Krama Home</span>
+            <LogoMark className="h-10 w-10 md:h-11 md:w-11" />
+            <span className="whitespace-nowrap font-display text-[1.3125rem] font-semibold tracking-[-0.02em] lg:text-[1.5625rem]">Krama Home</span>
           </Link>
           <nav aria-label="Main" className="ml-auto hidden md:block">
             <ul className="flex items-center gap-1">
@@ -57,8 +59,8 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold transition-colors lg:px-4",
-                      active ? "bg-surface-brand text-content-brand" : "text-content-muted hover:bg-surface-sunken hover:text-content",
+                      "inline-flex h-11 items-center rounded-full px-2.5 font-semibold underline-offset-8 transition-colors lg:px-4",
+                      active ? "text-saffron-200" : "hover:text-saffron-200 hover:underline",
                     )}
                   >
                     {label}
@@ -73,14 +75,14 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
               href="/account"
               aria-label={`${CHILD.firstName}'s Account`}
               aria-current={path === "/account" ? "page" : undefined}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-700 font-display text-lg font-semibold text-white hover:bg-brand-800"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-white/10 font-display text-lg font-semibold text-white hover:bg-white/20"
             >
               {CHILD.firstName[0]}
             </Link>
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-16 md:pt-10">
+      <main id="main" className={cn("flex-1", whole ? "k-night" : "mx-auto w-full max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 md:pt-10")}>
         {children}
       </main>
       <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-safe md:hidden">

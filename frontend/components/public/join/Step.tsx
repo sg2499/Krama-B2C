@@ -19,14 +19,15 @@ export function useMove(): (to: string) => void {
   };
 }
 
-export function Heading({ children }: { children: React.ReactNode }) {
+/** `card`: on a white card, where it stands beside a larger line. */
+export function Heading({ card = false, children }: { card?: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (moved) ref.current?.focus({ preventScroll: true });
     moved = false;
   }, []);
   return (
-    <h1 ref={ref} tabIndex={-1} className="font-display text-display-md font-semibold outline-hidden sm:text-display-lg">
+    <h1 ref={ref} tabIndex={-1} className={cn("font-display font-semibold outline-hidden", card ? "text-[2.125rem] leading-[1.1] tracking-[-0.02em]" : "text-display-md sm:text-display-lg")}>
       {children}
     </h1>
   );

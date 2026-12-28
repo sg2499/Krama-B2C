@@ -7,7 +7,8 @@ import { HELP_AFTER, NOT_TOGETHER, signsIn } from "@/lib/join";
 import { CHILD } from "@/lib/sample/family";
 import { SAMPLE_SIGN_IN } from "@/lib/sample/joining";
 import { useKept } from "../useKept";
-import { Heading, Lead, Narrow, OutlineNote, TextLink, useMove } from "./Step";
+import { SignInStage } from "./SignInStage";
+import { Heading, OutlineNote, TextLink, useMove } from "./Step";
 
 /** For the child, so the words are for a child. */
 export function SignIn() {
@@ -20,12 +21,11 @@ export function SignIn() {
 
   if (met)
     return (
-      <Narrow>
-        <Heading>{CHILD.firstName} Is Signed In Here</Heading>
-        <Lead>There is nothing to type. Your place is saved.</Lead>
-        <ButtonLink href="/today" variant="accent" size="lg" className="mt-8 w-full sm:w-auto">Open {CHILD.firstName}’s Krama</ButtonLink>
-        <p className="mt-6 text-content-muted">Parents: a brother or sister needs their own account. <TextLink href="/join">Set Up Another Child</TextLink></p>
-      </Narrow>
+      <SignInStage foot={<>Parents: a brother or sister needs their own account. <TextLink href="/join">Set Up Another Child</TextLink></>}>
+        <Heading card>{CHILD.firstName} Is Signed In Here</Heading>
+        <p className="mt-2 leading-relaxed text-content-muted">There is nothing to type. Your place is saved.</p>
+        <ButtonLink href="/today" size="xl" fullWidth className="mt-7">Open {CHILD.firstName}’s Krama</ButtonLink>
+      </SignInStage>
     );
 
   const typing = (set: (value: string) => void) => (value: string) => {
@@ -33,15 +33,22 @@ export function SignIn() {
     set(value);
   };
   return (
-    <Narrow>
-      <Heading>Sign In</Heading>
-      <Lead>Type the name and password your parent chose for you.</Lead>
-      <OutlineNote className="mt-6">
+    <SignInStage
+      foot={
+        <>
+          <span className="block">For parents: <TextLink href="/forgotten-password">Forgotten Password</TextLink></span>
+          <span className="block">New here? <TextLink href="/join">Set Up Your Child’s Account</TextLink></span>
+        </>
+      }
+    >
+      <Heading card>Sign In</Heading>
+      <p className="mt-1.5 leading-relaxed text-content-muted">Type the name and password your parent chose for you.</p>
+      <OutlineNote className="mt-4">
         one sample opens Krama Home, and it is already filled in: <strong className="font-semibold">{SAMPLE_SIGN_IN.name}</strong> with <strong className="font-semibold">{SAMPLE_SIGN_IN.password}</strong>.
       </OutlineNote>
       <form
         noValidate
-        className="mt-8 grid gap-6"
+        className="mt-5 grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (signsIn(name, password)) return move("/welcome");
@@ -59,12 +66,8 @@ export function SignIn() {
             </p>
           ) : null}
         </div>
-        <Button type="submit" size="lg" variant="accent" className="w-full sm:w-fit">Sign In</Button>
+        <Button type="submit" size="xl" fullWidth className="mt-1">Sign In</Button>
       </form>
-      <div className="mt-8 grid gap-1 border-t border-line-strong pt-5 text-content-muted">
-        <p>For parents: <TextLink href="/forgotten-password">Forgotten Password</TextLink></p>
-        <p>New here? <TextLink href="/join">Set Up Your Child’s Account</TextLink></p>
-      </div>
-    </Narrow>
+    </SignInStage>
   );
 }

@@ -1,117 +1,183 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BuddySays } from "@/components/buddy/BuddySays";
-import { Maths } from "@/components/path/Maths";
-import { Staircase } from "@/components/path/Staircase";
-import { SampleProof } from "@/components/public/SampleProof";
-import { StartButtons, TryNote } from "@/components/public/StartButtons";
+import { ClimbOnce } from "@/components/path/Climb";
+import { BuddyExample } from "@/components/public/BuddyExample";
+import { StartLine, WayIn } from "@/components/public/StartButtons";
 import { PRODUCT_NAME } from "@/lib/brand";
-import { STEPS, type StepState } from "@/lib/path";
-import { DINNER_QUESTION, buddyExample } from "@/lib/public";
-import { CHILD } from "@/lib/sample/family";
-import type { StepKey } from "@/lib/types";
+import { FOLLOW_UP_DAYS, MINUTES, STEP_NAME } from "@/lib/path";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: { absolute: `${PRODUCT_NAME}: See What Your Child Can Do Alone` } };
 
-const HALFWAY = Object.fromEntries(STEPS.map((s, i) => [s, i < 2 ? "done" : i === 2 ? "now" : "later"])) as Record<StepKey, StepState>;
+/* Boards, classes and subjects are added over time, so this page names none.
+   What is open today is on What You Get, and nowhere else. */
 
-const NEVER = [
-  { title: "No Sales Calls", line: "We don’t ask for your number so that someone can ring you." },
-  { title: "No Automatic Charge", line: "A plan ends when it ends. You choose whether to take another." },
-  { title: "No Leaderboards", line: "Your child is never ranked against other children." },
-  { title: "No Help in a Check", line: "What you see on a Proof Page is what your child did without us." },
+const PROOF = [
+  { name: "The Questions", line: "Every one, in full." },
+  { name: "The Answers", line: "Your child’s own, as they gave them." },
+  { name: "The Help", line: "None with the questions." },
+  { name: "The Marking", line: "By Krama’s fixed rules, not by AI." },
 ];
 
+const WEEK = [
+  { day: "Tuesday", what: STEP_NAME.learn, pip: "k-pip-done" },
+  { day: "Today", what: `${STEP_NAME.practise} and ${STEP_NAME.apply}`, pip: "k-pip-now" },
+  { day: "Thursday", what: STEP_NAME.check, pip: "" },
+];
+
+const SUNDAY = [
+  { name: "Done Alone", line: "What your child did this week with no help." },
+  { name: "Not There Yet", line: "What still needs time, said honestly." },
+  { name: "One Question for Dinner", line: "Something to ask at the table. The answer goes to your email." },
+];
+
+const NEVER = [
+  { name: "No Sales Calls", line: "We don’t ask for your number so that someone can ring you." },
+  { name: "No Automatic Charge", line: "A plan ends when it ends. You choose whether to take another." },
+  { name: "No Leaderboards", line: "Your child is never ranked against other children." },
+  { name: "No Help in a Check", line: "What a Proof Page shows is what your child did without us." },
+];
+
+const minutes = `${MINUTES.slice(0, -1).join(", ")} or ${MINUTES.at(-1)}`;
+
 export default function Home() {
-  const chat = buddyExample();
   return (
     <>
-      <div className="relative">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-[calc(100%-16rem)] bg-brand-gradient" />
-        <div className="on-ink relative mx-auto max-w-6xl px-4 pb-16 pt-10 text-white sm:px-6 sm:pt-16 lg:pt-20">
-          <h1 className="max-w-3xl font-display text-[2.5rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">See what your child can do alone.</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-content-inverse-muted sm:text-xl sm:leading-relaxed">
-            Krama Home is Maths practice for Class 5, a little on the days you choose. When a skill is learnt, you see the answers your child gave with all help closed, and again a week later.
-          </p>
-          <StartButtons className="mt-7" />
-          <TryNote className="mt-4 text-content-inverse-muted" />
-          <div className="mt-10 sm:mt-14">
-            <SampleProof />
-          </div>
-        </div>
-      </div>
-
-      <section aria-labelledby="day" className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-16">
-        <div>
-          <h2 id="day" className="font-display text-display-md font-semibold sm:text-display-lg">One Job a Day, Then It’s Over</h2>
-          <div className="mt-4 grid max-w-prose gap-4 text-lg leading-relaxed">
-            <p>Your child opens Krama Home and finds one job, not a menu. You choose the days, and 10, 15 or 20 minutes.</p>
-            <p>A wrong answer brings a hint. Still stuck, and one short question follows. After that comes the working.</p>
-            <p>When the day’s part is finished, the screen says so and lets your child go.</p>
-          </div>
-          <More href="/how-it-works">See How It Works</More>
-        </div>
-        <Staircase states={HALFWAY} className="mx-auto max-w-sm" />
-      </section>
-
-      <section aria-labelledby="buddy" className="bg-canvas-deep">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-2 md:gap-16">
-          <div>
-            <h2 id="buddy" className="font-display text-display-md font-semibold sm:text-display-lg">Krama Buddy Asks Before It Tells</h2>
-            <div className="mt-4 grid max-w-prose gap-4 text-lg leading-relaxed">
-              <p>The Buddy is beside your child on every screen, in English or Hinglish. It is an AI, and it tells your child so.</p>
-              <p>You can read every message. You can also say no to the Buddy, now or later, and keep the lessons, practice, hints and checks.</p>
-            </div>
-            <More href="/safety">Read About Safety</More>
-          </div>
-          <div className="grid content-start gap-4">
-            <p className="leading-relaxed text-content-muted">The question was: <Maths>{chat.question}</Maths></p>
-            <BuddySays mood="thinking"><Maths>{chat.ask}</Maths></BuddySays>
-            <p className="ml-auto max-w-[85%] rounded-3xl rounded-br-md bg-brand-700 px-5 py-3.5 leading-relaxed text-white">
-              <span className="sr-only">The child says: </span>
-              {chat.child}
+      <section aria-label="Krama Home" className="on-ink k-night k-hero k-under-top">
+        <ClimbOnce />
+        <div className="k-row">
+          <div className="k-hero-words">
+            <h1 className="k-display">
+              See what your child can do <span className="k-goldword">alone.</span>
+            </h1>
+            <p className="k-lead k-night-soft mt-4 max-w-[500px] md:mt-6">
+              Short practice at home, on the days you choose. When a skill is learnt, you see what your child did with no help, and again a week later.
             </p>
-            <BuddySays><Maths>{chat.reply}</Maths></BuddySays>
+            <WayIn other={{ href: "/sign-in", label: "Sign In" }} className="k-hero-ways md:mt-8" />
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="sunday" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-        <h2 id="sunday" className="font-display text-display-md font-semibold sm:text-display-lg">Two Minutes for You, on Sunday</h2>
-        <p className="mt-4 max-w-prose text-lg leading-relaxed">The Sunday Page says what your child did alone, what isn’t there yet, and gives you one question to ask at dinner.</p>
-        <blockquote className="mt-8 max-w-4xl border-l-4 border-saffron-400 pl-5 font-display text-2xl font-medium leading-snug sm:pl-8 sm:text-4xl sm:leading-tight">“{DINNER_QUESTION}”</blockquote>
-        <p className="mt-6 max-w-prose leading-relaxed text-content-muted">The answer, and what to listen for, goes to your email, because {CHILD.firstName} reads the Sunday Page too.</p>
-      </section>
-
-      <section aria-labelledby="never" className="border-t border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <h2 id="never" className="font-display text-display-md font-semibold sm:text-display-lg">What We Won’t Do</h2>
-          <dl className="mt-8 grid gap-x-12 gap-y-7 sm:grid-cols-2">
-            {NEVER.map(({ title, line }) => (
-              <div key={title}>
-                <dt className="font-display text-xl font-semibold">{title}</dt>
-                <dd className="mt-1 leading-relaxed text-content-muted">{line}</dd>
+      <section aria-labelledby="proof" className="on-ink k-pad bg-[linear-gradient(#120e2b,#1a1542)] text-white">
+        <div className="k-row">
+          <h2 id="proof" className="k-h2 k-title">Not a score. The answers themselves.</h2>
+          <p className="k-lead k-night-soft k-line">Every skill your child learns gets a Proof Page. A skill counts as Mastered only when both days are right.</p>
+          <div className="k-full k-sheet k-proof">
+            <div className="k-proof-when">
+              <h3 className="font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.016em] md:text-[2.125rem]">{STEP_NAME.check}</h3>
+              <p className="mt-1.5 text-content-muted">When the skill is learnt.</p>
+            </div>
+            <div className="k-proof-when">
+              <h3 className="font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.016em] md:text-[2.125rem]">{STEP_NAME.followup}</h3>
+              <p className="mt-1.5 text-content-muted">Seven days later, with different questions.</p>
+            </div>
+            <div aria-hidden className="k-proof-days">
+              <span>{Array.from({ length: FOLLOW_UP_DAYS }, (_, i) => <i key={i} />)}</span>
+              <span><b className="k-orb" /></span>
+            </div>
+            {PROOF.map(({ name, line }) => (
+              <div key={name} className="k-fact">
+                <h4 className="font-bold text-content-brand">{name}</h4>
+                <p className="mt-1.5 leading-relaxed text-content-muted">{line}</p>
               </div>
             ))}
-          </dl>
-          <More href="/money-promise">Read Our Money Promise</More>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="start" className="bg-canvas-deep">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <h2 id="start" className="font-display text-display-md font-semibold sm:text-display-lg">Start With One Skill</h2>
-          <p className="mt-3 max-w-prose text-lg leading-relaxed text-content-muted">One short lesson and three questions, about ten minutes, on your phone or computer.</p>
-          <StartButtons className="mt-7" />
+      <section aria-labelledby="day" className="k-pad bg-(--k-pale)">
+        <div className="k-row items-center">
+          <div className="k-words">
+            <h2 id="day" className="k-h2">One job a day, then it’s over.</h2>
+            <p className="k-lead mt-6 text-content-muted">
+              Your child opens Krama Home and finds one job, not a menu. You choose the days, and {minutes} minutes. When it’s done, the screen says so and lets your child go.
+            </p>
+            <More href="/how-it-works">See How It Works</More>
+          </div>
+          <div className="k-thing k-pair">
+            <div className="on-ink k-night k-card">
+              <span aria-hidden className="k-orb" />
+              <h3 className="mt-6 font-display text-[2.125rem] font-semibold leading-tight tracking-[-0.016em]">{STEP_NAME.practise}</h3>
+              <p className="k-night-soft mt-2">Three questions, and hints are open.</p>
+              <p className="k-night-soft mt-auto pt-8">Then one from daily life, and that is the day done.</p>
+            </div>
+            <div className="k-card k-card-white">
+              <h3 className="k-h3">Your Child’s Week</h3>
+              <ul className="k-week mt-3">
+                {WEEK.map(({ day, what, pip }) => (
+                  <li key={day}>
+                    <i aria-hidden className={cn("k-pip", pip)} />
+                    <span className={cn(day === "Today" && "font-bold")}>{day}</span>
+                    <span className={cn("text-right", day === "Today" ? "font-bold text-content-brand" : "text-content-muted")}>{what}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="buddy" className="on-ink k-night k-pad">
+        <div className="k-row items-center">
+          <BuddyExample>
+            <h2 id="buddy" className="k-h2">Krama Buddy asks before it tells.</h2>
+            <p className="k-lead k-night-soft mt-6">
+              It sits beside your child and helps them find the next step. It is an AI, and it says so. You can read every message, or say no to it and keep everything else.
+            </p>
+            <More href="/safety" night>Read About Safety</More>
+          </BuddyExample>
+        </div>
+      </section>
+
+      <section aria-labelledby="sunday" className="k-pad bg-white">
+        <div className="k-row items-center">
+          <div className="k-words">
+            <h2 id="sunday" className="k-h2">Two minutes for you, every Sunday.</h2>
+            <p className="k-lead mt-6 text-content-muted">The Sunday Page is written for you, in plain words, with no charts to work out.</p>
+          </div>
+          <div className="k-thing k-card k-card-white k-letter">
+            {SUNDAY.map(({ name, line }) => (
+              <div key={name}>
+                <h3 className="k-h3">{name}</h3>
+                <p className="text-content-muted">{line}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="never" className="k-pad bg-(--k-pale)">
+        <div className="k-row">
+          <h2 id="never" className="k-h2 k-title">What we won’t do.</h2>
+          <div className="k-full k-facts">
+            {NEVER.map(({ name, line }) => (
+              <div key={name} className="k-fact">
+                <h3 className="k-h3">{name}</h3>
+                <p className="mt-3 leading-relaxed text-content-muted">{line}</p>
+              </div>
+            ))}
+          </div>
+          <div className="col-span-full"><More href="/money-promise">Read Our Money Promise</More></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="start" className="on-ink k-night k-pad">
+        <div className="k-row">
+          <div className="k-title">
+            <h2 id="start" className="k-h2">Start with one skill.</h2>
+            <StartLine className="k-lead k-night-soft mt-5 max-w-[560px]" />
+            <More href="/what-you-get" night>See What Is Open Today</More>
+          </div>
+          <WayIn other={{ href: "/try", label: "Try One Skill" }} className="k-line md:justify-end" />
         </div>
       </section>
     </>
   );
 }
 
-function More({ href, children }: { href: string; children: string }) {
+function More({ href, night = false, children }: { href: string; night?: boolean; children: string }) {
   return (
-    <Link href={href} className="mt-6 inline-flex min-h-11 items-center font-semibold text-content-brand underline decoration-saffron-400 decoration-2 underline-offset-[6px] hover:decoration-saffron-600">
+    <Link href={href} className={cn("mt-6 inline-flex min-h-11 items-center font-bold underline decoration-saffron-400 decoration-2 underline-offset-[6px]", night ? "text-white hover:text-saffron-200" : "text-content-brand hover:decoration-saffron-600")}>
       {children}
     </Link>
   );

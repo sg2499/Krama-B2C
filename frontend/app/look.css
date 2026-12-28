@@ -1,0 +1,596 @@
+/*
+ * The Krama Home look (28 Dec 2026): one layout for every page.
+ *   - 12 columns, 24px between them, never wider than 1280px.
+ *   - One left edge. Words in columns 1 to 5 and the thing beside them in 6 to
+ *     12, or a heading in 1 to 7 and its line in 8 to 12.
+ *   - Spaces: 8 16 24 32 48 64 96 128. Letters: display, h2, h3, lead, body, small.
+ *   - The first screen is sized from the window it is seen in.
+ * The names begin with k-. Pages that don't have the new look yet use none of them.
+ */
+:root {
+  --k-side: max(clamp(20px, 5vw, 80px), calc((100vw - 1280px) / 2));
+  --k-gap: 24px;
+  --k-pad: clamp(72px, 9vw, 128px);
+  --k-head: 72px;
+  --k-line: #e3e0f2;
+  --k-pale: #f7f6fc;
+  --k-gold: #f9ab2b;
+  --k-gold-light: #fddc92;
+  /* How far down the picture the light is. A page with a climb sets its own. */
+  --k-light: 0.5;
+}
+@media (width >= 48rem) {
+  :root {
+    --k-head: 88px;
+  }
+}
+
+.k-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--k-gap);
+  padding-inline: var(--k-side);
+}
+.k-edge {
+  padding-inline: var(--k-side);
+}
+.k-pad {
+  padding-block: var(--k-pad);
+}
+/* Words, and the thing beside them. */
+.k-words,
+.k-thing,
+.k-title,
+.k-line,
+.k-full {
+  grid-column: 1 / -1;
+}
+.k-words + .k-thing {
+  margin-top: 40px;
+}
+.k-title + .k-line {
+  margin-top: 20px;
+}
+.k-full {
+  margin-top: 40px;
+}
+@media (width >= 68rem) {
+  .k-words {
+    grid-column: 1 / 6;
+  }
+  .k-thing {
+    grid-column: 6 / 13;
+  }
+  .k-title {
+    grid-column: 1 / 8;
+  }
+  .k-line {
+    grid-column: 8 / 13;
+    align-self: end;
+  }
+  .k-words + .k-thing,
+  .k-title + .k-line {
+    margin-top: 0;
+  }
+  .k-full {
+    margin-top: 64px;
+  }
+}
+
+/* Letters. */
+.k-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(46px, min(6.6vw, 12.4svh), 96px);
+  line-height: 0.98;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+.k-stage .k-display {
+  font-size: clamp(42px, min(5.4vw, 10.4svh), 78px);
+  line-height: 1;
+}
+.k-stage .k-display-long {
+  font-size: clamp(36px, min(4vw, 7.8svh), 58px);
+}
+.k-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(36px, 4.2vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+.k-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.016em;
+}
+.k-lead {
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.k-goldword {
+  padding-right: 0.1em;
+  font-family: var(--font-gold), var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  background: linear-gradient(95deg, #fddc92, #f9ab2b 60%, #f08d0c);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .k-goldword {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/* The night. */
+.k-night {
+  color: #fff;
+  background:
+    radial-gradient(60% 70% at 82% 0%, rgba(104, 88, 196, 0.55), transparent 70%),
+    radial-gradient(45% 60% at 0% 60%, rgba(133, 121, 210, 0.16), transparent 70%),
+    linear-gradient(165deg, #231c5e, #181339 52%, #120e2b);
+}
+.k-night-soft {
+  color: rgba(255, 255, 255, 0.82);
+}
+/* The top bar. Over a night page it lets the night through. */
+.k-top {
+  color: #fff;
+  background: linear-gradient(90deg, #211a59, #2c2470);
+}
+.k-top-over {
+  background: rgba(28, 22, 76, 0.95);
+  backdrop-filter: blur(14px);
+}
+@media (width >= 92rem) {
+  .k-top-over {
+    background: none;
+    backdrop-filter: none;
+  }
+}
+.k-under-top {
+  margin-top: calc(var(--k-head) * -1);
+  padding-top: var(--k-head);
+}
+
+/* The climb: one box of one shape, so names and light stay on their steps. */
+.k-climb {
+  position: absolute;
+  width: var(--k-climb);
+  aspect-ratio: 1240 / 910;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.k-climb-art {
+  mix-blend-mode: screen;
+}
+.k-climb-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.k-climb li {
+  position: absolute;
+  color: #fff;
+  font: 600 clamp(12px, 1.75cqw, 19px) / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.k-climb li.k-lit {
+  color: #1d0f00;
+}
+.k-climb li span {
+  display: block;
+}
+.k-climb .k-where {
+  margin-bottom: 2px;
+  font: 600 clamp(12px, 1.25cqw, 14px) / 1.3 var(--font-sans);
+  letter-spacing: 0;
+}
+.k-light {
+  position: absolute;
+  width: 3.1cqw;
+  height: 3.1cqw;
+  margin: -1.55cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, #ffe9b8 42%, #ffbe4a);
+  box-shadow:
+    0 0 2.6cqw 0.7cqw rgba(255, 196, 92, 0.7),
+    0 0 11cqw 4cqw rgba(249, 171, 43, 0.28);
+}
+/* On the front page the light climbs once, then rests at the top. */
+@keyframes k-lit {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes k-name {
+  from {
+    color: #fff;
+  }
+}
+@keyframes k-rise {
+  0% {
+    left: 15.66%;
+    top: 64.78%;
+  }
+  16.6% {
+    left: 26.06%;
+    top: 57.1%;
+  }
+  33.3% {
+    left: 36.46%;
+    top: 49.43%;
+  }
+  50% {
+    left: 46.86%;
+    top: 41.75%;
+  }
+  66.6% {
+    left: 57.26%;
+    top: 34.07%;
+  }
+  83.3% {
+    left: 67.67%;
+    top: 26.39%;
+  }
+}
+.k-rise img + img {
+  animation: k-lit 0.9s ease both;
+}
+.k-rise .k-light {
+  animation: k-rise 3.8s 0.6s cubic-bezier(0.4, 0.1, 0.3, 1) both;
+}
+.k-rise li + li {
+  animation: k-name 0.6s ease both;
+}
+
+/* The first screen of the front page. */
+.k-hero {
+  --k-h: clamp(600px, calc(100svh - 38px), 860px);
+  --k-climb: min(66vw, 1080px, calc((var(--k-h) - 60px) * 1.44));
+  position: relative;
+  height: var(--k-h);
+  overflow: hidden;
+}
+.k-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 180px;
+  background: linear-gradient(rgba(18, 14, 43, 0), #120e2b);
+}
+.k-hero .k-climb {
+  z-index: 1;
+  right: calc(var(--k-side) - var(--k-climb) * 0.146);
+  bottom: calc(var(--k-climb) * -0.045);
+}
+.k-hero-words {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / 9;
+  padding-top: clamp(16px, 4.6svh, 56px);
+}
+
+/* Sign In and Today: the climb on the left, one white card on the right. */
+.k-stage {
+  --k-h: clamp(612px, calc(100svh - 38px), 860px);
+  --k-climb: min(60vw, 900px, calc((var(--k-h) - 84px) * 1.3));
+  position: relative;
+  min-height: var(--k-h);
+  overflow: hidden;
+}
+/* The climb is measured from the first screen, however long the card is. */
+.k-stage-climb {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--k-h);
+  pointer-events: none;
+}
+.k-stage .k-climb {
+  left: calc(var(--k-side) - var(--k-climb) * 0.081);
+  bottom: 0;
+}
+.k-stage-words {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / 8;
+  padding-top: clamp(8px, 3svh, 40px);
+}
+.k-stage-card {
+  position: relative;
+  z-index: 2;
+  grid-column: 8 / 13;
+  align-self: start;
+  margin-block: clamp(4px, 1.4svh, 24px) 40px;
+}
+.k-card-in {
+  padding: clamp(22px, 4svh, 36px) 36px clamp(20px, 3.4svh, 30px);
+}
+.k-card-foot {
+  padding: 16px 36px;
+  border-top: 1px solid var(--k-line);
+  background: var(--k-pale);
+}
+
+/* Proof: two checks, a week apart. */
+.k-proof {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--k-gap);
+  padding: 48px 48px 44px;
+}
+.k-proof-when {
+  grid-column: span 2;
+}
+.k-proof-days {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--k-gap);
+  margin: 32px 0 40px;
+}
+.k-proof-days span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 12px;
+}
+.k-proof-days i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d5d0ec;
+}
+.k-proof-days i:first-child {
+  width: 18px;
+  height: 18px;
+  background: var(--k-gold);
+}
+.k-proof-days span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.k-proof-days span:last-child::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--k-gold), rgba(249, 171, 43, 0));
+}
+.k-orb {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, #ffe9b8 42%, #ffbe4a);
+  box-shadow: 0 0 20px 5px rgba(255, 196, 92, 0.55);
+}
+.k-proof-days .k-orb {
+  width: 26px;
+  height: 26px;
+  margin-left: -4px;
+  box-shadow:
+    0 0 0 7px rgba(249, 171, 43, 0.2),
+    0 0 24px 6px rgba(255, 170, 40, 0.6);
+}
+.k-fact {
+  border-top: 1px solid #cac6e0;
+  padding-top: 24px;
+}
+.k-proof .k-fact {
+  border-color: var(--k-line);
+  padding-top: 20px;
+}
+
+/* A white sheet, and a card beside it. */
+.k-sheet {
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+  color: var(--color-content);
+  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.7);
+}
+.k-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  padding: 32px;
+}
+.k-card-white {
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--k-line),
+    0 30px 60px -40px rgba(38, 33, 92, 0.45);
+}
+.k-pair {
+  display: grid;
+  gap: var(--k-gap);
+}
+.k-week li {
+  display: grid;
+  grid-template-columns: 28px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 12px;
+  min-height: 46px;
+  padding-block: 8px;
+  border-top: 1px solid var(--k-line);
+}
+.k-week li:first-child {
+  border-top: 0;
+}
+.k-pip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d9d5ec;
+}
+.k-pip-now {
+  background: var(--k-gold);
+  box-shadow: 0 0 0 5px rgba(249, 171, 43, 0.22);
+}
+.k-pip-done {
+  background: var(--color-jade-600);
+}
+.k-letter {
+  padding: 8px 24px;
+}
+.k-letter > div {
+  display: grid;
+  gap: 8px var(--k-gap);
+  align-items: baseline;
+  padding-block: 24px;
+  border-top: 1px solid var(--k-line);
+}
+.k-letter > div:first-child {
+  border-top: 0;
+}
+.k-facts {
+  display: grid;
+  gap: 32px var(--k-gap);
+}
+.k-talk {
+  display: grid;
+  gap: 24px;
+}
+@media (width >= 48rem) {
+  .k-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .k-letter {
+    padding: 16px 40px;
+  }
+  .k-letter > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 28px;
+  }
+  .k-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .k-talk {
+    grid-template-columns: 232px minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+  }
+}
+@media (width >= 68rem) {
+  .k-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A tablet: half and half, and steps too narrow for their names. */
+@media (48rem <= width < 68rem) {
+  .k-hero {
+    --k-climb: 86vw;
+  }
+  .k-stage {
+    --k-climb: 55vw;
+  }
+  .k-stage .k-climb {
+    top: 196px;
+    bottom: auto;
+  }
+  .k-stage-words {
+    grid-column: 1 / 7;
+  }
+  .k-stage-card {
+    grid-column: 7 / 13;
+  }
+  .k-card-in {
+    padding-inline: 24px;
+  }
+  .k-card-foot {
+    padding-inline: 24px;
+  }
+  .k-stage ol.k-climb {
+    display: none;
+  }
+}
+
+/* Phones: one column, and the climb without its names. */
+@media (width < 48rem) {
+  .k-hero {
+    --k-climb: 106vw;
+    height: auto;
+  }
+  .k-hero-words {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+  }
+  .k-hero .k-climb {
+    bottom: 96px;
+  }
+  .k-hero-ways {
+    padding-top: max(188px, calc(min(100svh, 844px) - 540px));
+    padding-bottom: 20px;
+  }
+  ol.k-climb {
+    display: none;
+  }
+  .k-stage {
+    --k-climb: 104vw;
+    --k-room: clamp(36px, calc(60svh - 344px), 176px);
+    --k-low: 0px;
+  }
+  /* The light always shows above the card: on a low step the climb moves up. */
+  .k-stage .k-climb {
+    top: clamp(60px, calc(142px + var(--k-room) + var(--k-low) - var(--k-light) * var(--k-climb) * 0.734), 118px);
+    bottom: auto;
+  }
+  .k-stage-words,
+  .k-stage-card {
+    grid-column: 1 / -1;
+  }
+  .k-stage-card {
+    align-self: end;
+    margin: calc(var(--k-room) + var(--k-low)) calc(var(--k-side) * -1) 0;
+    border-radius: 28px 28px 0 0;
+  }
+  .k-card-in {
+    padding: 22px 24px 22px;
+  }
+  .k-card-foot {
+    padding: 16px 24px 22px;
+  }
+  .k-proof {
+    padding: 28px 24px;
+    gap: 24px 16px;
+  }
+  .k-proof-days {
+    gap: 16px;
+    margin: 0 0 4px;
+  }
+  .k-proof-days i {
+    width: 6px;
+    height: 6px;
+  }
+  .k-proof-days i:first-child {
+    width: 12px;
+    height: 12px;
+  }
+  .k-proof-days .k-orb {
+    width: 20px;
+    height: 20px;
+  }
+  .k-proof .k-fact {
+    grid-column: span 2;
+  }
+}
+/* A tall phone has room to spare, so the first steps push the card down a little
+   and the top of the climb stays clear of the heading. */
+@media (width < 48rem) and (height >= 45rem) {
+  .k-stage {
+    --k-low: max(0px, calc((var(--k-light) - 0.52) * var(--k-climb) * 0.734));
+  }
+}

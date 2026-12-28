@@ -54,7 +54,7 @@ export function todayJob(input: {
       kind: "check-open",
       skill: { id: open.skillId, title: titles[open.skillId] ?? current.title },
       heading: "Finish Your Check",
-      detail: "Maths help stays closed until your last answer.",
+      detail: "Hints and lessons stay closed until your last answer.",
       action: "Go to My Check",
       href: `/step/${open.skillId}`,
       note: "Your place is saved. Come back to it when you are ready.",
@@ -135,7 +135,7 @@ export function todayJob(input: {
       ? { kind: "done", skill: current, heading: "Done for Today", detail: `A fresh check opens when Krama has two ${current.title} questions you have never seen.`, action: nextSkill.label, href: nextSkill.href, note: ENOUGH }
       : { kind: "next-skill", skill: upNext, heading: "On to the Next Skill", detail: `A fresh check in ${current.title} opens when Krama has two questions you have never seen.`, action: nextSkill.label, href: nextSkill.href, note: LOOK };
   return done
-    ? { kind: "done", skill: current, heading: "Mastered", detail: "Both checks right, a week apart, with all Maths help closed.", action: "Open the Proof Page", href: `/proof/${current.id}`, note: ENOUGH, more: nextSkill }
+    ? { kind: "done", skill: current, heading: "Mastered", detail: "Both checks right, a week apart, with no help on the questions.", action: "Open the Proof Page", href: `/proof/${current.id}`, note: ENOUGH, more: nextSkill }
     : { kind: "next-skill", skill: upNext, heading: "On to the Next Skill", detail: `${current.title} is Mastered. This one builds on it.`, action: nextSkill.label, href: nextSkill.href, note: LOOK };
 }
 

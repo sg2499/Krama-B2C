@@ -28,7 +28,11 @@ export function TalkWords({ className }: { className?: string }) {
  *  `startOpen` is for a child in danger whose Buddy has just gone. */
 export function TalkButton({ startOpen = false }: { startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
-  if (usePathname() === "/talk-to-someone") return null;
+  const path = usePathname();
+  if (path === "/talk-to-someone") return null;
+  // Today is wider than the other pages, so its corner is empty only on a wider
+  // screen, and has room for the words later still.
+  const today = path === "/today";
   return (
     <>
       <button
@@ -39,11 +43,13 @@ export function TalkButton({ startOpen = false }: { startOpen?: boolean }) {
           "no-print flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface font-semibold text-content-brand transition-transform duration-200 ease-spring hover:border-brand-400 active:scale-95",
           // A wide screen has an empty corner for it, as wide as this circle. The
           // words come only where the corner is wide enough for them too.
-          "xl:fixed xl:bottom-6 xl:right-6 xl:z-30 xl:h-16 xl:min-w-16 xl:shadow-panel xl:focus-visible:outline-brand-500 2xl:h-14 2xl:px-6",
+          today
+            ? "min-[92rem]:fixed min-[92rem]:bottom-6 min-[92rem]:right-6 min-[92rem]:z-30 min-[92rem]:h-16 min-[92rem]:min-w-16 min-[92rem]:shadow-panel min-[110rem]:h-14 min-[110rem]:px-6"
+            : "xl:fixed xl:bottom-6 xl:right-6 xl:z-30 xl:h-16 xl:min-w-16 xl:shadow-panel xl:focus-visible:outline-brand-500 2xl:h-14 2xl:px-6",
         )}
       >
-        <TalkIcon className="xl:h-7 xl:w-7 2xl:h-5 2xl:w-5" />
-        <span className="hidden 2xl:inline">{WORDS.title}</span>
+        <TalkIcon className={cn(today ? "min-[92rem]:h-7 min-[92rem]:w-7 min-[110rem]:h-5 min-[110rem]:w-5" : "xl:h-7 xl:w-7 2xl:h-5 2xl:w-5")} />
+        <span className={cn("hidden", today ? "min-[110rem]:inline" : "2xl:inline")}>{WORDS.title}</span>
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title={WORDS.title} size="sm">
         <TalkWords />

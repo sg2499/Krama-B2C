@@ -218,6 +218,10 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
 | `frontend/lib/sample/` | Sample family, course and questions. All of it goes in H8 |
 | `frontend/lib/sampleMarking.ts` | Marks the sample questions only. The real marking rules come in H2 |
 | `frontend/lib/today.ts` | The one job on Today, by the same rules as the plan |
+| `frontend/lib/todayView.ts` | How Today looks for each kind of day: the heading, the word on the lit step, the week |
+| `frontend/lib/climb.ts` | The seven steps as a picture: which one the light is on, never one still to come |
+| `frontend/app/look.css` | The layout every page is moving to: 12 columns, one left edge, one set of sizes |
+| `frontend/assets/look` | The pictures of the climb and the Buddy, drawn by Krama. Nothing 3D runs on a child's device |
 | `frontend/lib/lines.ts` | What the Buddy says first, moment by moment, in both languages, never the same twice running |
 | `frontend/lib/plain.ts` | What the page says instead when there is no Buddy, and the words of Talk to Someone |
 | `frontend/lib/home.ts` | How the kept record begins, is read back, and changes with a parent's yes or no |

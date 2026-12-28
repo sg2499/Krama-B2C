@@ -68,11 +68,14 @@ export function BuddyDock({ step }: { step?: StepKey }) {
         }}
         className={cn(
           "no-print flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-saffron-300 bg-surface transition-transform duration-200 ease-spring active:scale-95",
-          "xl:fixed xl:bottom-6 xl:right-6 xl:z-30 xl:h-16 xl:w-16 xl:shadow-panel xl:focus-visible:outline-brand-500",
+          // Today's card reaches further to the side than the other pages do.
+          path === "/today"
+            ? "min-[92rem]:fixed min-[92rem]:bottom-6 min-[92rem]:right-6 min-[92rem]:z-30 min-[92rem]:h-16 min-[92rem]:w-16 min-[92rem]:shadow-panel"
+            : "xl:fixed xl:bottom-6 xl:right-6 xl:z-30 xl:h-16 xl:w-16 xl:shadow-panel xl:focus-visible:outline-brand-500",
         )}
         aria-label="Talk to Krama Buddy"
       >
-        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className="h-9 w-9 xl:h-12 xl:w-12" />
+        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className={cn("h-9 w-9", path === "/today" ? "min-[92rem]:h-12 min-[92rem]:w-12" : "xl:h-12 xl:w-12")} />
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Krama Buddy" size="sm">
         <Panel key={visit} place={place} from={from} visit={visit} onLeave={() => setOpen(false)} />
