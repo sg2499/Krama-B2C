@@ -14,14 +14,9 @@ const DEPTH = 9;
 
 export function Staircase({
   states,
-  onInk = false,
-  climb = false,
   className,
 }: {
   states: Record<StepKey, StepState>;
-  onInk?: boolean;
-  /** The steps rise one after another, once: for the moment a skill is Mastered. */
-  climb?: boolean;
   className?: string;
 }) {
   const width = TREAD * STEPS.length + DEPTH * 2;
@@ -31,8 +26,8 @@ export function Staircase({
   const colours = (state: StepState) => {
     if (state === "now") return { top: "#FEEFCB", front: "#F9AB2B", side: "#D06B06" };
     if (state === "done" || state === "skipped")
-      return onInk ? { top: "#FFFFFF", front: "#ADA5E4", side: "#6355BC" } : { top: "#CFCBF0", front: "#6355BC", side: "#3C3489" };
-    return onInk ? { top: "#A79FDF", front: "#4A40A0", side: "#2E2870" } : { top: "#FFFFFF", front: "#E7E5F8", side: "#CFCBF0" };
+      return { top: "#CFCBF0", front: "#6355BC", side: "#3C3489" };
+    return { top: "#FFFFFF", front: "#E7E5F8", side: "#CFCBF0" };
   };
   return (
     <svg
@@ -47,9 +42,9 @@ export function Staircase({
         const top = height - 22 - RISE * (index + 1);
         const base = height - 4;
         return (
-          <g key={step} strokeLinejoin="round" strokeWidth="0.8" className={climb ? "animate-step-up" : undefined} style={climb ? { animationDelay: `${index * 110}ms` } : undefined}>
+          <g key={step} strokeLinejoin="round" strokeWidth="0.8">
             <path d={`M${x} ${top}H${x + TREAD}V${base}H${x}Z`} fill={c.front} stroke={c.front} />
-            <path d={`M${x + TREAD} ${top}V${base}`} stroke={onInk ? "#171338" : "#FFFFFF"} strokeOpacity="0.45" strokeWidth="1.4" />
+            <path d={`M${x + TREAD} ${top}V${base}`} stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.4" />
             <path d={`M${x} ${top}l${DEPTH} ${-DEPTH * 0.7}h${TREAD}l${-DEPTH} ${DEPTH * 0.7}Z`} fill={c.top} stroke={c.top} />
             {index === STEPS.length - 1 ? (
               <path d={`M${x + TREAD} ${top}l${DEPTH} ${-DEPTH * 0.7}V${base - DEPTH * 0.7}L${x + TREAD} ${base}Z`} fill={c.side} stroke={c.side} />

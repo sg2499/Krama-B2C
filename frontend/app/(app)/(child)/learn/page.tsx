@@ -1,42 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { PageTitle } from "@/components/shell/ChildShell";
-import { statusOf } from "@/lib/path";
-import { CHAPTERS, COURSE_NAME } from "@/lib/sample/course";
+import { ChapterBand, ChapterCounts } from "@/components/learn/ChapterBand";
+import { MiniClimb } from "@/components/path/MiniClimb";
+import { ButtonLink } from "@/components/ui/Button";
+import { countWords, countsIn, leadOf } from "@/lib/learnView";
+import { emptyRecord, stepStates } from "@/lib/path";
+import { CHAPTERS, SUBJECT_NAME } from "@/lib/sample/course";
 import { useHome } from "@/lib/store";
+import { useTodayJob } from "@/lib/useTodayJob";
 import { cn } from "@/lib/utils";
 
 export default function Learn() {
   const { prefs, records, today } = useHome();
+  const { job } = useTodayJob();
+  const { chapter, where, skill, label } = leadOf({ job, classChapterId: prefs.chapterId, records, today });
   return (
     <>
-      <PageTitle title="Learn">{COURSE_NAME}. Each chapter has 15 skills, and each skill has seven steps.</PageTitle>
-      <ol className="grid gap-3 sm:grid-cols-2">
-        {CHAPTERS.map((chapter) => {
-          const here = chapter.id === prefs.chapterId;
-          const mastered = chapter.skills.filter((s) => statusOf(records[s.id], today) === "mastered").length;
-          const learning = chapter.skills.filter((s) => !["not-started", "mastered"].includes(statusOf(records[s.id], today))).length;
-          const words = [mastered ? `${mastered} Mastered` : "", learning ? `${learning} in Progress` : ""].filter(Boolean).join(", ");
-          return (
-            <li key={chapter.id}>
-              <Link
-                href={`/learn/${chapter.id}`}
-                className={cn(
-                  "flex h-full items-center gap-4 rounded-3xl border bg-surface p-4 transition-colors sm:p-5",
-                  here ? "border-saffron-400 bg-surface-accent" : "border-line hover:border-brand-300",
-                )}
-              >
-                <span className={cn("w-10 shrink-0 text-center font-display text-3xl font-semibold tabular-nums", here ? "text-saffron-700" : "text-brand-400")}>{chapter.number}</span>
-                <span className="min-w-0">
-                  <span className="block font-semibold">{chapter.title}</span>
-                  <span className="block text-sm text-content-muted">{here ? `Your class is here${words ? `. ${words}` : ""}` : words || "Not Started"}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+      <ChapterBand number={chapter.number} title={chapter.title} line={where} above={<p className="k-band-above">{SUBJECT_NAME}<span className="sr-only">, Chapter {chapter.number}</span></p>}>
+        <ChapterCounts {...countsIn(chapter, records, today)} />
+        <div className="mt-5 flex items-end justify-between gap-4 border-t border-(--k-line) pt-4">
+          <p className="min-w-0">
+            <span className="block text-[0.9375rem] text-content-muted">{label}</span>
+            <strong className="block text-lg font-semibold leading-snug">{skill.title}</strong>
+          </p>
+          <MiniClimb states={stepStates(records[skill.id] ?? emptyRecord(), today)} />
+        </div>
+        <ButtonLink href={`/learn/${chapter.id}`} size="xl" fullWidth className="mt-5">Open the Chapter</ButtonLink>
+      </ChapterBand>
+      <section aria-labelledby="all" className="k-paper">
+        <div className="k-edge">
+          <h2 id="all" className="k-paper-title">All Chapters</h2>
+          <ol className="k-chapters">
+            {CHAPTERS.map((c) => {
+              const here = c.id === prefs.chapterId;
+              const words = [here ? "Your class is here" : "", countWords(countsIn(c, records, today))].filter(Boolean).join(". ");
+              return (
+                <li key={c.id}>
+                  <Link href={`/learn/${c.id}`} className={cn(here && "k-here")}>
+                    <span className="k-chapters-number">{c.number}</span>
+                    <span className="min-w-0">
+                      <span className="k-chapters-name">{c.title}</span>
+                      {words ? <span className="block text-[0.9375rem] font-medium text-content-muted">{words}</span> : null}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
     </>
   );
 }

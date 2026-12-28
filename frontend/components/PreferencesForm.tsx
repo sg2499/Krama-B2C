@@ -38,16 +38,17 @@ export function ChapterField({ value, onChange }: { value: string; onChange: (id
   );
 }
 
-export function TimeFields({ prefs, onChange }: { prefs: Preferences; onChange: (p: Partial<Preferences>) => void }) {
+export function TimeFields({ prefs, onChange, boxes = false }: { prefs: Preferences; onChange: (p: Partial<Preferences>) => void; boxes?: boolean }) {
   const toggle = (day: number) => {
     const days = prefs.days.includes(day) ? prefs.days.filter((d) => d !== day) : [...prefs.days, day];
     if (days.length > 0) onChange({ days });
   };
   return (
     <div className="grid gap-6">
-      <ChoiceChips legend="Days for Maths" name="days" multiple options={DAYS} selected={prefs.days} onToggle={toggle} />
+      <ChoiceChips legend="Days to Practise" name="days" look={boxes ? "days" : "chips"} multiple options={DAYS} selected={prefs.days} onToggle={toggle} />
       <ChoiceChips
         legend="Minutes a Day"
+        look={boxes ? "one-of" : "chips"}
         name="minutes"
         options={MINUTES.map((m) => ({ value: m, label: `${m} Minutes` }))}
         selected={[prefs.minutes]}
@@ -62,7 +63,7 @@ export function TestField({ prefs, onChange }: { prefs: Preferences; onChange: (
   return (
     <div>
       <label className="block">
-        <span className="mb-2 block font-semibold">Next School Maths Test</span>
+        <span className="mb-2 block font-semibold">Next School Test</span>
         <input
           type="date"
           min={today}

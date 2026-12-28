@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { BarChart3, BookOpen, House, Mail, MessageCircle } from "lucide-react";
 import { BuddyDock } from "@/components/buddy/BuddyDock";
 import { LogoMark } from "@/components/brand/Logo";
+import { isWhole } from "@/lib/places";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -36,8 +37,7 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
     if (toWelcome) router.replace("/welcome");
   }, [toWelcome, router]);
   if (toWelcome) return null;
-  // Today is a whole screen of its own. The other pages keep a column in the middle.
-  const whole = path === "/today";
+  const whole = isWhole(path);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -82,7 +82,7 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main" className={cn("flex-1", whole ? "k-night" : "mx-auto w-full max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 md:pt-10")}>
+      <main id="main" className={cn("flex-1", whole ? "k-night flex flex-col" : "mx-auto w-full max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-16 md:pt-10")}>
         {children}
       </main>
       <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-safe md:hidden">

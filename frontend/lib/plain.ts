@@ -25,7 +25,7 @@ export const PLAIN: Partial<Record<Moment, string>> = {
   "end-apply-shown": "That one was hard. The same idea comes once more before your check.",
   "end-fix-right": "This skill leans on an earlier idea: {earlier}. Your check will show if it holds.",
   "end-fix-shown": "This skill leans on an earlier idea: {earlier}. Read the lesson once more before your check.",
-  "end-check-pass": "Both right, with all Maths help closed. The second check opens on {date}.",
+  "end-check-pass": "Both right, with no help on the questions. The second check opens on {date}.",
   "end-check-fail": "{n} of 2 this time. That shows what to work on. A Recovery Session comes next, and then a fresh check.",
   "end-followup-fail": "{n} of 2 after a week. Some of it faded, which happens to everyone. A Recovery Session brings it back.",
   "end-mastered": "You did it alone twice, a week apart.",
@@ -49,13 +49,13 @@ export const NOTHING_TO_SAY: readonly Moment[] = [
 /** The first screens, without the Buddy. */
 export const PLAIN_WELCOME = {
   hello: "Welcome, {name}",
-  day: "Krama Home gives you one small job in Maths each day. When it is done, you are done.",
+  day: "Krama Home gives you one small job each day. When it is done, you are done.",
   stuck: "Stuck is fine. Press “I’m Stuck” on a question and a hint opens.",
   parents: "Your parents can see your work in this account.",
   someone: "This button is on every screen. It is for when something is wrong, or you want to talk to a person.",
   chapter: "Which chapter is your class on?",
   time: "Which days, and for how long?",
-  test: "Is a Maths test coming up?",
+  test: "Is a school test coming up?",
 } as const;
 
 /** Talk to Someone, for every child. The helplines' own facts are the ones the

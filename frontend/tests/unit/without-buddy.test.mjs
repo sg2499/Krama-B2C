@@ -136,14 +136,16 @@ describe("only these files may hold the Buddy", () => {
   const using = (name) => files.filter((f) => new RegExp(`import[^;]*\\b${name}\\b[^;]*from`).test(code[f])).sort();
   // Each of these shows it only when hasBuddy says so, or is a page about it.
   test("its face", () =>
-    assert.deepEqual(using("BuddyFace"), ["app/(app)/(child)/buddy/page.tsx", "app/(app)/(child)/today/page.tsx", "app/(app)/welcome/page.tsx", "components/buddy/BuddyDock.tsx", "components/buddy/BuddySays.tsx", "components/path/MasteredMoment.tsx", "components/path/PracticeRunner.tsx"]));
+    assert.deepEqual(using("BuddyFace"), ["app/(app)/(child)/buddy/page.tsx", "app/(app)/(child)/today/page.tsx", "components/buddy/BuddyDock.tsx", "components/buddy/BuddySays.tsx", "components/path/Room.tsx"]));
+  test("its large picture", () => assert.deepEqual(using("BuddyLarge"), ["app/(app)/welcome/page.tsx", "components/path/Room.tsx"]));
   test("its voice in a page", () => assert.deepEqual(using("BuddySays"), ["components/buddy/BuddyTalk.tsx", "components/buddy/InYourWords.tsx", "components/buddy/Says.tsx"]));
   test("its box to write in", () => assert.deepEqual(using("BuddyTalk"), ["app/(app)/(child)/buddy/page.tsx", "components/buddy/BuddyDock.tsx"]));
   test("every one of them on the child's side asks whether the child has the Buddy", () => {
-    for (const f of new Set([...using("BuddyFace"), ...using("BuddySays"), ...using("BuddyTalk")])) if (!f.startsWith("app/(public)/") && !["components/buddy/BuddySays.tsx", "components/buddy/BuddyTalk.tsx"].includes(f)) assert.match(code[f], /withBuddy/, f);
+    for (const f of new Set([...using("BuddyFace"), ...using("BuddyLarge"), ...using("BuddySays"), ...using("BuddyTalk")])) if (!f.startsWith("app/(public)/") && !["components/buddy/BuddySays.tsx", "components/buddy/BuddyTalk.tsx"].includes(f)) assert.match(code[f], /withBuddy/, f);
     // Drawn in the middle of a page that is there either way, so asked on the spot.
-    assert.match(code["components/path/MasteredMoment.tsx"], /\{withBuddy \? <BuddyFace/);
     assert.match(code["components/path/PracticeRunner.tsx"], /return children && withBuddy \? \(/);
+    for (const el of ["BuddyLarge", "BuddyFace"]) assert.match(code["components/path/Room.tsx"], new RegExp(`\\{withBuddy && mood \\? <${el} `));
+    assert.match(code["app/(app)/welcome/page.tsx"], /\{withBuddy \? <BuddyLarge /);
   });
   test("no address can turn it on or off", () => {
     for (const f of files) assert.doesNotMatch(code[f], /useSearchParams|searchParams|location\.search/, f);

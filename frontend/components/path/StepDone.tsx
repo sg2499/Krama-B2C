@@ -2,7 +2,6 @@
 
 import { Check, X } from "lucide-react";
 import { InYourWords, YouSaid } from "@/components/buddy/InYourWords";
-import { Says } from "@/components/buddy/Says";
 import { useLine } from "@/components/buddy/useLine";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { STEP_ACTION } from "@/lib/copy";
@@ -15,6 +14,7 @@ import { useHome } from "@/lib/store";
 import type { Answer, Skill, SkillRecord, StepKey } from "@/lib/types";
 import { MasteredMoment } from "./MasteredMoment";
 import { Maths } from "./Maths";
+import { Beside, Room, Said } from "./Room";
 
 /** What a finished step is called, and which of the Buddy's moments it is. Said
  *  as it happened: a child who was shown the answer is not told they did it. */
@@ -58,58 +58,56 @@ export function StepDone({ skill, step, onNext }: { skill: Skill; step: StepKey;
   const proud = check ? passed : step === "apply" ? Boolean(record.apply[0]?.right) : step === "fix" ? Boolean(record.fix[0]?.right) : true;
 
   return (
-    <div className="mx-auto max-w-xl">
-      {mastered ? (
-        <MasteredMoment title={skill.title} line={line} states={stepStates(record, today)} />
-      ) : (
+    <Room
+      moment={mastered}
+      beside={<Beside mood={proud ? "proud" : "ready"}><Said buddy>{line}</Said></Beside>}
+      foot={
         <>
-          <h1 className="font-display text-display-md font-semibold sm:text-display-lg">{title}</h1>
-          <Says mood={proud ? "proud" : "ready"} className="mt-6">
-            {line ? <p className="sm:text-lg">{line}</p> : null}
-          </Says>
+          {check ? (
+            <ol className="mb-6 grid gap-3">
+              {check.answers.map((answer) => (
+                <CheckedAnswer key={answer.questionId} skill={skill} answer={answer} />
+              ))}
+            </ol>
+          ) : null}
+          {step === "practise" ? <InYourWords skill={skill} /> : null}
+          {check ? <YouSaid skillId={skill.id} step={step} /> : null}
+          <div className="flex flex-wrap gap-3">
+            {partDone ? (
+              <ButtonLink size="xl" href="/today" className="w-full sm:w-auto">
+                Done for Today
+              </ButtonLink>
+            ) : next.kind === "step" ? (
+              <Button size="xl" onClick={onNext} className="w-full sm:w-auto">
+                {STEP_ACTION[next.step]}
+              </Button>
+            ) : next.kind === "recover" ? (
+              <ButtonLink size="xl" href={`/recovery/${skill.id}`} className="w-full sm:w-auto">
+                Start the Recovery Session
+              </ButtonLink>
+            ) : (
+              <ButtonLink size="xl" href={`/proof/${skill.id}`} className="w-full sm:w-auto">
+                See the Proof Page
+              </ButtonLink>
+            )}
+            {partDone ? (
+              <Button size="xl" variant="secondary" onClick={onNext} className="w-full sm:w-auto">
+                Carry On Anyway
+              </Button>
+            ) : (
+              <ButtonLink size="xl" variant="secondary" href="/today" onClick={next.kind === "step" ? stopForToday : undefined} className="w-full sm:w-auto">
+                {next.kind === "step" ? "Stop Here for Today" : "Back to Today"}
+              </ButtonLink>
+            )}
+          </div>
+          <p className="sr-only" role="status">
+            {STEP_NAME[step]} finished.
+          </p>
         </>
-      )}
-      {check ? (
-        <ol className="mt-6 grid gap-3">
-          {check.answers.map((answer) => (
-            <CheckedAnswer key={answer.questionId} skill={skill} answer={answer} />
-          ))}
-        </ol>
-      ) : null}
-      {step === "practise" ? <InYourWords skill={skill} /> : null}
-      {check ? <YouSaid skillId={skill.id} step={step} /> : null}
-      <div className="mt-8 flex flex-wrap gap-3">
-        {partDone ? (
-          <ButtonLink size="lg" variant="accent" href="/today" className="w-full sm:w-auto">
-            Done for Today
-          </ButtonLink>
-        ) : next.kind === "step" ? (
-          <Button size="lg" variant="accent" onClick={onNext} className="w-full sm:w-auto">
-            {STEP_ACTION[next.step]}
-          </Button>
-        ) : next.kind === "recover" ? (
-          <ButtonLink size="lg" variant="accent" href={`/recovery/${skill.id}`} className="w-full sm:w-auto">
-            Start the Recovery Session
-          </ButtonLink>
-        ) : (
-          <ButtonLink size="lg" variant="accent" href={`/proof/${skill.id}`} className="w-full sm:w-auto">
-            See the Proof Page
-          </ButtonLink>
-        )}
-        {partDone ? (
-          <Button size="lg" variant="secondary" onClick={onNext} className="w-full sm:w-auto">
-            Carry On Anyway
-          </Button>
-        ) : (
-          <ButtonLink size="lg" variant="secondary" href="/today" onClick={next.kind === "step" ? stopForToday : undefined} className="w-full sm:w-auto">
-            {next.kind === "step" ? "Stop Here for Today" : "Back to Today"}
-          </ButtonLink>
-        )}
-      </div>
-      <p className="sr-only" role="status">
-        {STEP_NAME[step]} finished.
-      </p>
-    </div>
+      }
+    >
+      {mastered ? <MasteredMoment title={skill.title} states={stepStates(record, today)} /> : <h1 className="k-room-title">{title}</h1>}
+    </Room>
   );
 }
 

@@ -2,24 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
-import { BuddyFace } from "@/components/brand/Buddy";
+import { BuddyLarge } from "@/components/brand/Buddy";
 import { LogoMark } from "@/components/brand/Logo";
+import { Climb, lightAt } from "@/components/path/Climb";
 import { ChapterField, TestField, TimeFields } from "@/components/PreferencesForm";
 import { SampleBar } from "@/components/shell/SampleBar";
 import { TalkIcon } from "@/components/shell/TalkToSomeone";
 import { Button } from "@/components/ui/Button";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
+import { climbOf } from "@/lib/climb";
+import { goldEnd } from "@/lib/gold";
 import { WELCOME, fill } from "@/lib/lines";
+import { emptyRecord, stepStates } from "@/lib/path";
 import { PLAIN_WELCOME, TALK_TO_SOMEONE } from "@/lib/plain";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import type { Language, Preferences } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 /** The first screens. With the Buddy, it says hello and asks; without it, the
  *  page does. When the Buddy is turned on later, only its hello is shown. */
 export default function Welcome() {
-  const { prefs, meet, meetBuddy, buddyNow, helloBefore, helloWaits, language, setLanguage } = useHome();
+  const { prefs, meet, meetBuddy, buddyNow, helloBefore, helloWaits, language, setLanguage, today } = useHome();
   const router = useRouter();
   const [draft, setDraft] = useState<Preferences>(prefs);
   const [page, setPage] = useState(0);
@@ -44,17 +48,19 @@ export default function Welcome() {
   const hello = withBuddy
     ? {
         say: say("hello"),
+        gold: 2,
         body: (
-          <ul className="grid gap-4 text-lg leading-relaxed">
-            <li>{say("with")}</li>
-            <li>
+          <div className="grid gap-3.5 leading-relaxed">
+            <p>{say("with")}</p>
+            <p>
               <strong className="font-semibold">{say("ai")}</strong> {say("wrong")}
-            </li>
-            <li>{say("parents")}</li>
-            <li>
+            </p>
+            <p>{say("parents")}</p>
+            <div className="mt-1.5">
               <ChoiceChips<Language>
                 legend="How Shall I Talk to You?"
                 name="language"
+                look="one-of"
                 options={[
                   { value: "english", label: "English" },
                   { value: "hinglish", label: "Hinglish" },
@@ -62,28 +68,29 @@ export default function Welcome() {
                 selected={[language]}
                 onToggle={setLanguage}
               />
-            </li>
-          </ul>
+            </div>
+          </div>
         ),
         next: "Nice to Meet You",
       }
     : {
         say: plain("hello"),
+        gold: 1,
         body: (
-          <ul className="grid gap-4 text-lg leading-relaxed">
-            <li>{plain("day")}</li>
-            <li>{plain("stuck")}</li>
-            <li>{plain("parents")}</li>
-            <li className="flex items-start gap-4 rounded-3xl border border-line bg-surface p-5">
+          <div className="grid gap-3.5 leading-relaxed">
+            <p>{plain("day")}</p>
+            <p>{plain("stuck")}</p>
+            <p>{plain("parents")}</p>
+            <div className="mt-1.5 flex items-start gap-4 border-t border-(--k-line) pt-5">
               <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong text-content-brand">
                 <TalkIcon />
               </span>
-              <span>
+              <p>
                 <strong className="block font-semibold">{TALK_TO_SOMEONE.title}</strong>
                 {plain("someone")}
-              </span>
-            </li>
-          </ul>
+              </p>
+            </div>
+          </div>
         ),
         next: "Next",
       };
@@ -92,53 +99,65 @@ export default function Welcome() {
     ? [hello]
     : [
         hello,
-        { say: ask("chapter"), body: <ChapterField value={draft.chapterId} onChange={(chapterId) => change({ chapterId })} />, next: "Next" },
-        { say: ask("time"), body: <TimeFields prefs={draft} onChange={change} />, next: "Next" },
-        { say: ask("test"), body: <TestField prefs={draft} onChange={change} />, next: "See My First Day" },
+        { say: ask("chapter"), gold: 2, body: <ChapterField value={draft.chapterId} onChange={(chapterId) => change({ chapterId })} />, next: "Next" },
+        { say: ask("time"), gold: withBuddy ? 1 : 2, body: <TimeFields boxes prefs={draft} onChange={change} />, next: "Next" },
+        { say: ask("test"), gold: 2, body: <TestField prefs={draft} onChange={change} />, next: "See My First Day" },
       ];
   const current = pages[page]!;
+  const [start, end] = goldEnd(current.say, current.gold);
+  const climb = climbOf(stepStates(emptyRecord(), today));
 
   if (helloWaits) return null;
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="k-night flex min-h-dvh flex-col">
       <SampleBar />
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pb-8 pt-8 sm:pt-16">
-        {helloOnly ? null : (
-          <p className="text-sm font-semibold text-content-subtle">
-            {page + 1} of {pages.length}
-          </p>
-        )}
-        <div className="mt-4 flex items-center gap-4">
-          {withBuddy ? <BuddyFace mood={page === 0 ? "proud" : "ready"} className="h-20 w-20 sm:h-24 sm:w-24" /> : page === 0 ? <LogoMark className="h-14 w-14 shrink-0 sm:h-16 sm:w-16" /> : null}
-          <h1 key={page} className="animate-fade-up font-display text-display-sm font-semibold sm:text-display-md">
-            {current.say}
-          </h1>
-        </div>
-        <div key={`b${page}`} className="mt-8 flex-1 animate-fade-in sm:flex-none">
-          {current.body}
-        </div>
-        <div className="mt-10 flex items-center gap-3">
-          {page > 0 ? (
-            <Button variant="ghost" size="lg" leadingIcon={<ChevronLeft className="h-4 w-4" />} onClick={() => setPage(page - 1)}>
-              Back
-            </Button>
-          ) : null}
-          <Button
-            size="lg"
-            variant="accent"
-            className="flex-1 sm:flex-none"
-            onClick={() => {
-              if (page === 0) setHeard(withBuddy);
-              if (page < pages.length - 1) return setPage(page + 1);
-              if (helloOnly) meetBuddy(withBuddy);
-              else meet(draft, heard);
-              router.push("/today");
-            }}
-          >
-            {current.next}
-          </Button>
-        </div>
-      </main>
+      <div className={cn("k-stage k-first flex-1", withBuddy && "k-meet")} style={lightAt(climb)}>
+        <header className="k-edge relative z-2 flex h-(--k-head) items-center gap-2.5">
+          <LogoMark className="h-10 w-10 md:h-11 md:w-11" />
+          <span className="font-display text-[1.3125rem] font-semibold tracking-[-0.02em] lg:text-[1.5625rem]">Krama Home</span>
+        </header>
+        {withBuddy ? <BuddyLarge mood={page === 0 ? "proud" : "ready"} className="k-meet-buddy" /> : <div aria-hidden className="k-stage-climb"><Climb climb={climb} where="" /></div>}
+        <main className="k-row">
+          <div className="k-stage-words" aria-live="polite">
+            <h1 key={page} className="k-display k-display-meet animate-fade-up">
+              {start} <span className="k-goldword">{end}</span>
+            </h1>
+          </div>
+          <div className="k-stage-card k-sheet">
+            <div className="k-card-in">
+              {helloOnly ? null : (
+                <p className="mb-5 flex items-center gap-2 text-[0.9375rem] font-semibold text-content-muted">
+                  {pages.map((p, i) => <span key={p.say} aria-hidden className={cn("h-1.5 w-7 rounded-full", i <= page ? "bg-saffron-400" : "bg-brand-100")} />)}
+                  <span className="ml-2">
+                    {page + 1} of {pages.length}
+                  </span>
+                </p>
+              )}
+              <div key={page} className="animate-fade-in">{current.body}</div>
+              <div className="mt-7 flex gap-3">
+                {page > 0 ? (
+                  <Button variant="secondary" size="xl" className="px-5" onClick={() => setPage(page - 1)}>
+                    Back
+                  </Button>
+                ) : null}
+                <Button
+                  size="xl"
+                  className="flex-1 px-3"
+                  onClick={() => {
+                    if (page === 0) setHeard(withBuddy);
+                    if (page < pages.length - 1) return setPage(page + 1);
+                    if (helloOnly) meetBuddy(withBuddy);
+                    else meet(draft, heard);
+                    router.push("/today");
+                  }}
+                >
+                  {current.next}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

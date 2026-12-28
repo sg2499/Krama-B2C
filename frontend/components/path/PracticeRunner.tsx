@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Lightbulb } from "lucide-react";
-import { BuddyFace, type BuddyMood } from "@/components/brand/Buddy";
-import { Says } from "@/components/buddy/Says";
+import { Check } from "lucide-react";
 import { useLine } from "@/components/buddy/useLine";
 import { Button } from "@/components/ui/Button";
 import { ReadAloud } from "@/components/ui/ReadAloud";
@@ -17,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { AnswerInput, isAnswered, NotYetAnAnswer } from "./AnswerInput";
 import { Maths } from "./Maths";
 import { ReportQuestion } from "./ReportQuestion";
+import { ANSWER_BUTTON, Beside, Room, Said, StepLine } from "./Room";
 
 type OpenStep = Extract<StepKey, "start" | "practise" | "apply" | "fix">;
 
@@ -130,126 +129,119 @@ function QuestionPage({ skill, step, question, place, last, onNext }: { skill: S
   const note = latest ? (latest.mark.reason === "not-simplest" ? "That is the right amount. The question asks for simplest form, so look for a number that still divides both." : question.wrongNotes?.[latest.given]) : undefined;
   const hint = question.hint ?? skill.content!.startHint;
 
+  const mood = settled === "right" || (!settled && reply?.right) ? "proud" : !settled && help === "smaller" ? "thinking" : "ready";
+
   return (
-    <div>
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <p className="font-semibold text-content-muted">{place}</p>
-        <ReadAloud text={[question.prompt, ...(question.choices?.map((c) => c.text) ?? [])].join(". ")} />
-      </div>
-      <h1 ref={heading} tabIndex={-1} className="mt-2 text-xl font-semibold leading-relaxed outline-hidden sm:text-2xl sm:leading-relaxed">
-        <Maths>{question.prompt}</Maths>
-      </h1>
-      <form
-        className="mt-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!settled && isAnswered(question, value)) submit();
-        }}
-      >
-        <AnswerInput question={question} value={value} onChange={change} disabled={settled !== null} crossed={question.kind === "choice" ? wrong.map((w) => w.given) : []} />
+    <Room
+      as="form"
+      onSubmit={() => {
+        if (!settled && isAnswered(question, value)) submit();
+      }}
+      beside={
+        <Beside live words={result} mood={step === "start" ? undefined : mood}>
+          {settled || help !== "none" || moment === "quiet" ? null : <StepLine step={step} />}
+          <Said buddy>{moment === "quiet" ? line : null}</Said>
 
-        <NotYetAnAnswer show={overZero} />
-        <div role="status">{moment === "quiet" ? <Says className="mt-6 animate-fade-in">{line}</Says> : null}</div>
-
-        <div ref={result} aria-live="polite" className="grid gap-4 empty:hidden [&>*]:mt-6 [&>*+*]:mt-0">
           {settled === "right" ? (
-            <div className="animate-scale-in rounded-3xl border border-jade-200 bg-jade-50 p-5">
-              <p className="flex items-center gap-2 font-display text-xl font-semibold text-jade-800">
+            <Said className="k-said-right animate-scale-in">
+              <p className="k-said-title flex items-center gap-2">
                 <Check className="h-5 w-5" aria-hidden />
                 {alone ? "Right, First Time" : "Right"}
               </p>
-              <BuddyLine mood="proud">{line}</BuddyLine>
-              <p className="mt-2 leading-relaxed"><Maths>{question.working}</Maths></p>
-            </div>
+              <BuddyLine>{line}</BuddyLine>
+              <p className="k-said-why"><Maths>{question.working}</Maths></p>
+            </Said>
           ) : null}
 
           {!settled && help !== "none" ? (
-            <div className="rounded-3xl border border-line bg-surface p-5">
-              {latest ? <p className="font-display text-xl font-semibold">Not This Time</p> : null}
-              {latest ? <BuddyLine mood="ready">{line}</BuddyLine> : null}
-              {note ? <p className={cn("leading-relaxed", latest && "mt-3")}><Maths>{note}</Maths></p> : null}
-              <p className={cn("flex items-start gap-2.5 leading-relaxed", latest && "mt-3")}>
-                <Lightbulb className="mt-1 h-4 w-4 shrink-0 text-saffron-600" aria-hidden />
-                <span><strong className="font-semibold">Hint:</strong> <Maths>{hint}</Maths></span>
+            <Said>
+              {latest ? <p className="k-said-title">Not This Time</p> : null}
+              {latest ? <BuddyLine>{line}</BuddyLine> : null}
+              {note ? <p className={cn(latest && "mt-2.5")}><Maths>{note}</Maths></p> : null}
+              <p className={cn(latest && "k-said-why")}>
+                <strong className="k-said-mark">Hint:</strong> <Maths>{hint}</Maths>
               </p>
-            </div>
+            </Said>
           ) : null}
 
           {!settled && help === "smaller" && question.buddyAsk ? (
-            <Says card mood={reply?.right ? "proud" : "thinking"}>
-              {withBuddy ? null : <h2 className="mb-2 font-display text-xl font-semibold">A Smaller Question First</h2>}
+            <Said buddy>
+              {withBuddy ? null : <h2 className="k-said-title mb-2">A Smaller Question First</h2>}
               <p><Maths>{question.buddyAsk.ask}</Maths></p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {question.buddyAsk.options.map((option) => (
-                  <button
-                    key={option.text}
-                    type="button"
-                    aria-pressed={reply?.reply === option.reply}
-                    onClick={() => setReply(option)}
-                    className={cn(
-                      "min-h-11 rounded-full border px-4 text-sm font-semibold",
-                      reply?.reply === option.reply ? "border-brand-700 bg-brand-700 text-white" : "border-line-field bg-surface hover:border-brand-500",
-                    )}
-                  >
+                  <button key={option.text} type="button" aria-pressed={reply?.reply === option.reply} onClick={() => setReply(option)} className="k-said-pick">
                     {option.text}
                   </button>
                 ))}
               </div>
               {reply ? <p className="mt-3 animate-fade-in"><Maths>{reply.reply}</Maths></p> : null}
-            </Says>
+            </Said>
           ) : null}
 
           {settled === "shown" ? (
-            <div className="rounded-3xl border border-line-brand bg-surface-brand p-5">
-              <h2 className="font-display text-xl font-semibold">Here Is How It Works</h2>
-              <BuddyLine mood="ready">{line}</BuddyLine>
-              <p className="mt-2 leading-relaxed"><Maths>{question.working}</Maths></p>
-              <p className="mt-2 leading-relaxed">
+            <Said>
+              <h2 className="k-said-title">Here Is How It Works</h2>
+              <BuddyLine>{line}</BuddyLine>
+              <p className="k-said-why"><Maths>{question.working}</Maths></p>
+              <p className="mt-2.5">
                 The answer is <strong className="font-semibold"><Maths>{answerText(question, question.answer)}</Maths></strong>. We’ll come back to this idea before your check.
               </p>
-            </div>
+            </Said>
           ) : null}
-        </div>
-
-        <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2">
-          {settled ? (
-            <Button key="next" autoFocus size="lg" variant="accent" onClick={onNext} className="w-full sm:w-auto">
-              {last ? "Finish This Step" : "Next Question"}
-            </Button>
-          ) : (
-            <>
-              <Button key="answer" type="submit" size="lg" disabled={!isAnswered(question, value)} className="w-full sm:w-auto">
-                {step === "start" ? "Save My Answer" : "Check My Answer"}
+        </Beside>
+      }
+      foot={
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            {settled ? (
+              <Button key="next" autoFocus size="xl" onClick={onNext} className="w-full sm:w-auto sm:min-w-52">
+                {last ? "Finish This Step" : "Next Question"}
               </Button>
-              {step === "start" ? null : help === "smaller" && (reply || wrong.length >= 2) ? (
-                <Button variant="secondary" size="lg" onClick={showWorking} className="w-full sm:w-auto">
-                  Show Me How
+            ) : (
+              <>
+                <Button key="answer" type="submit" size="xl" disabled={!isAnswered(question, value)} className={ANSWER_BUTTON}>
+                  {step === "start" ? "Save My Answer" : "Check My Answer"}
                 </Button>
-              ) : help !== "smaller" ? (
-                <Button variant="secondary" size="lg" onClick={moreHelp} className="w-full sm:w-auto">
-                  {help === "none" ? "I’m Stuck" : withBuddy ? "Ask the Buddy" : "Give Me a Smaller Question"}
-                </Button>
-              ) : null}
-            </>
-          )}
-        </div>
-      </form>
-      <ReportQuestion questionId={question.id} given={settled === "right" ? value : (latest?.given ?? (isAnswered(question, value) ? value : null))} className="-ml-3 mt-4" />
-    </div>
+                {step === "start" ? null : help === "smaller" && (reply || wrong.length >= 2) ? (
+                  <Button variant="secondary" size="xl" onClick={showWorking} className="w-full sm:w-auto">
+                    Show Me How
+                  </Button>
+                ) : help !== "smaller" ? (
+                  <Button variant="secondary" size="xl" onClick={moreHelp} className="w-full sm:w-auto">
+                    {help === "none" ? "I’m Stuck" : withBuddy ? "Ask the Buddy" : "Give Me a Smaller Question"}
+                  </Button>
+                ) : null}
+              </>
+            )}
+          </div>
+          <ReportQuestion questionId={question.id} given={settled === "right" ? value : (latest?.given ?? (isAnswered(question, value) ? value : null))} className="-ml-3 mt-2" />
+        </>
+      }
+    >
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <p className="font-semibold text-content-muted">{place}</p>
+        <ReadAloud text={[question.prompt, ...(question.choices?.map((c) => c.text) ?? [])].join(". ")} />
+      </div>
+      <h1 ref={heading} tabIndex={-1} className="k-asked">
+        <Maths>{question.prompt}</Maths>
+      </h1>
+      <div className="k-answer">
+        <AnswerInput question={question} value={value} onChange={change} disabled={settled !== null} right={settled === "right"} crossed={question.kind === "choice" ? wrong.map((w) => w.given) : []} />
+      </div>
+      <NotYetAnAnswer show={overZero} />
+    </Room>
   );
 }
 
 /** A word from the Buddy inside a result, small enough to leave the result first.
  *  Without the Buddy the result says it all. */
-function BuddyLine({ mood, children }: { mood: BuddyMood; children: string }) {
+function BuddyLine({ children }: { children: string }) {
   const { withBuddy } = useHome();
   return children && withBuddy ? (
-    <p className="mt-2 flex items-start gap-2 leading-relaxed">
-      <BuddyFace mood={mood} className="-mt-0.5 h-8 w-8" />
-      <span className="pt-0.5">
-        <span className="sr-only">Krama Buddy says: </span>
-        {children}
-      </span>
+    <p className="mt-1.5">
+      <span className="sr-only">Krama Buddy says: </span>
+      {children}
     </p>
   ) : null;
 }

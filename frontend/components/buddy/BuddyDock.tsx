@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BuddyFace } from "@/components/brand/Buddy";
@@ -11,6 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { BUDDY_BESIDE_CHECKS } from "@/lib/buddy";
 import type { Place } from "@/lib/chips";
 import type { Moment } from "@/lib/lines";
+import { isRoom, isWhole } from "@/lib/places";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import type { StepKey } from "@/lib/types";
@@ -27,9 +28,38 @@ const HELLO: Record<Place, Moment> = {
   any: "hello-any",
 };
 
+/** Whether a child can talk to the Buddy from here. One rule, for the round
+ *  button and for the words beside a question. */
+function useBuddyHere(): boolean {
+  const { mode, withBuddy } = useHome();
+  const path = usePathname();
+  return withBuddy && path !== "/buddy" && (mode !== "check" || BUDDY_BESIDE_CHECKS);
+}
+
+const Ask = createContext<{ asked: number; ask: () => void } | null>(null);
+
+/** Around a page that has its own words for opening the Buddy. */
+export function BuddyWithin({ children }: { children: React.ReactNode }) {
+  const [asked, setAsked] = useState(0);
+  const ask = useCallback(() => setAsked((n) => n + 1), []);
+  return <Ask value={{ asked, ask }}>{children}</Ask>;
+}
+
+/** Opens the same Buddy as the round button does. */
+export function TalkToBuddy({ className }: { className?: string }) {
+  const within = useContext(Ask);
+  const here = useBuddyHere();
+  return here && within ? (
+    <button type="button" onClick={within.ask} className={className}>
+      Talk to Krama Buddy
+    </button>
+  ) : null;
+}
+
 /** The Buddy, one tap away on every screen. It sits in the top bar, which stays
  *  in view, so it can never cover something a child wants to press; a wide
- *  screen has an empty corner for it instead. It knows which page the child is
+ *  screen has an empty corner for it instead, or beside a question the words
+ *  above. It knows which page the child is
  *  on, and which question. While a check is open its eyes are
  *  closed: it answers a worry and never a sum. A child without the Buddy has
  *  Talk to Someone in the same place. If the Buddy goes in the middle of a
@@ -39,9 +69,21 @@ export function BuddyDock({ step }: { step?: StepKey }) {
   const onStep = step !== undefined;
   const { mode, openQuestion, chat, withBuddy, dangerToday, unanswered } = useHome();
   const path = usePathname();
+  const here = useBuddyHere();
+  const asked = useContext(Ask)?.asked ?? 0;
   const [open, setOpen] = useState(false);
   const [visit, setVisit] = useState(0);
   const [from, setFrom] = useState(0);
+  const [heard, setHeard] = useState(asked);
+  const openIt = () => {
+    setFrom(chat.length);
+    setVisit(visit + 1);
+    setOpen(true);
+  };
+  if (asked !== heard) {
+    setHeard(asked);
+    openIt();
+  }
 
   // Whether they were writing to it, remembered from just before it went.
   const [talking, setTalking] = useState(false);
@@ -51,7 +93,7 @@ export function BuddyDock({ step }: { step?: StepKey }) {
   }, [withBuddy, open, path]);
 
   if (!withBuddy) return <TalkButton startOpen={talking && (dangerToday || unanswered)} />;
-  if (path === "/buddy" || (mode === "check" && !BUDDY_BESIDE_CHECKS)) return null;
+  if (!here) return null;
 
   const starts = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(`${p}/`));
   const place: Place =
@@ -61,21 +103,19 @@ export function BuddyDock({ step }: { step?: StepKey }) {
     <>
       <button
         type="button"
-        onClick={() => {
-          setFrom(chat.length);
-          setVisit(visit + 1);
-          setOpen(true);
-        }}
+        onClick={openIt}
         className={cn(
           "no-print flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-saffron-300 bg-surface transition-transform duration-200 ease-spring active:scale-95",
-          // Today's card reaches further to the side than the other pages do.
-          path === "/today"
+          // A page that fills the window reaches further to the side than the others.
+          isRoom(path)
+            ? "min-[68rem]:hidden"
+            : isWhole(path)
             ? "min-[92rem]:fixed min-[92rem]:bottom-6 min-[92rem]:right-6 min-[92rem]:z-30 min-[92rem]:h-16 min-[92rem]:w-16 min-[92rem]:shadow-panel"
             : "xl:fixed xl:bottom-6 xl:right-6 xl:z-30 xl:h-16 xl:w-16 xl:shadow-panel xl:focus-visible:outline-brand-500",
         )}
         aria-label="Talk to Krama Buddy"
       >
-        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className={cn("h-9 w-9", path === "/today" ? "min-[92rem]:h-12 min-[92rem]:w-12" : "xl:h-12 xl:w-12")} />
+        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className={cn("h-9 w-9", isRoom(path) ? null : isWhole(path) ? "min-[92rem]:h-12 min-[92rem]:w-12" : "xl:h-12 xl:w-12")} />
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Krama Buddy" size="sm">
         <Panel key={visit} place={place} from={from} visit={visit} onLeave={() => setOpen(false)} />

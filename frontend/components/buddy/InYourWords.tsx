@@ -28,13 +28,13 @@ export function InYourWords({ skill }: { skill: Skill }) {
   // it could answer. A person's number stays in its place.
   if (!withBuddy && told && (numbers.length || unanswered))
     return (
-      <section aria-label={TALK_TO_SOMEONE.title} className="mt-8 rounded-3xl border border-line bg-surface p-5">
+      <section aria-label={TALK_TO_SOMEONE.title} className="mb-6 rounded-3xl border border-line bg-surface p-5">
         <TalkWords />
       </section>
     );
   if (toldBefore || !withBuddy) return null;
   return (
-    <section aria-label="In Your Own Words" className="mt-8 rounded-3xl border border-line bg-surface p-5">
+    <section aria-label="In Your Own Words" className="mb-6 rounded-3xl border border-line bg-surface p-5">
       <BuddySays>{ask}</BuddySays>
       <div aria-live="polite">{reply ? <p className="mt-4 leading-relaxed">{reply}</p> : null}</div>
       <CallButtons numbers={numbers} className="mt-4" />
@@ -71,7 +71,7 @@ export function YouSaid({ skillId, step }: { skillId: string; step: string }) {
   const line = useLine(words ? "explain-back" : null, `said:${skillId}:${step}`);
   if (!words || !withBuddy) return null;
   return (
-    <section aria-label="What You Said" className="mt-6">
+    <section aria-label="What You Said" className="mb-6">
       <BuddySays>
         <p>{line}</p>
         <blockquote className="mt-3 border-l-4 border-saffron-300 pl-4 font-semibold [overflow-wrap:anywhere]">{words}</blockquote>

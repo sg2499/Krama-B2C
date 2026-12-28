@@ -6,6 +6,7 @@ import { CheckDoor, CheckRunner } from "@/components/path/CheckRunner";
 import { FocusFrame } from "@/components/path/FocusFrame";
 import { LessonView } from "@/components/path/LessonView";
 import { PracticeRunner } from "@/components/path/PracticeRunner";
+import { Beside, Room, StepLine } from "@/components/path/Room";
 import { StepDone } from "@/components/path/StepDone";
 import { Button } from "@/components/ui/Button";
 import { stepStates } from "@/lib/path";
@@ -62,21 +63,24 @@ function Runner({ skill }: { skill: Skill }) {
       {finished ? (
         <StepDone skill={skill} step={step} onNext={moveOn} />
       ) : step === "learn" ? (
-        <>
+        <Room
+          beside={<Beside mood="ready"><StepLine step="learn" /></Beside>}
+          foot={
+            <Button
+              size="xl"
+              className="w-full sm:w-auto"
+              onClick={() => {
+                finishLesson(skill.id);
+                window.scrollTo({ top: 0 });
+                setDone(true);
+              }}
+            >
+              I’ve Read It
+            </Button>
+          }
+        >
           <LessonView skill={skill} />
-          <Button
-            size="lg"
-            variant="accent"
-            className="mt-10 w-full sm:w-auto"
-            onClick={() => {
-              finishLesson(skill.id);
-              window.scrollTo({ top: 0 });
-              setDone(true);
-            }}
-          >
-            I’ve Read It
-          </Button>
-        </>
+        </Room>
       ) : isCheck ? (
         checkOpen ? (
           <CheckRunner skill={skill} step={step} />
