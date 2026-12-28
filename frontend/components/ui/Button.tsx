@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "accent" | "secondary" | "tinted" | "ghost" | "quiet" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "gold" | "accent" | "secondary" | "tinted" | "ghost" | "quiet" | "danger";
+export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
 const BASE =
   "group relative inline-flex select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full font-semibold " +
@@ -23,6 +23,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "bg-brand-gradient text-content-inverse shadow-brand hover:shadow-card-hover " +
     "active:translate-y-0 active:scale-[0.985] active:shadow-brand focus-visible:shadow-focus-ring",
+  // The gold of the climb -- the one thing to do next on a night page.
+  gold:
+    "bg-[linear-gradient(135deg,#fddc92,#f9ab2b_55%,#f08d0c)] text-brand-950 shadow-[0_18px_36px_-18px_rgba(249,171,43,0.75)] " +
+    "hover:brightness-[1.04] active:translate-y-0 active:scale-[0.985] focus-visible:shadow-focus-inverse",
   // Warm saffron -- reserved for the single most inviting action on a view.
   accent:
     "bg-accent-gradient text-brand-950 shadow-accent hover:brightness-[1.04] " +
@@ -75,6 +79,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 // for the eye to catch.
 const HAS_SHEEN: Record<ButtonVariant, boolean> = {
   primary: true,
+  gold: true,
   accent: true,
   danger: true,
   secondary: false,
@@ -87,6 +92,8 @@ const SIZES: Record<ButtonSize, string> = {
   sm: "h-9 px-4 text-[0.8125rem]",
   md: "h-11 px-5 text-sm",
   lg: "h-12 px-7 text-[0.9375rem]",
+  // The new look: a tall button with the corners of a card.
+  xl: "h-14 rounded-2xl px-7 text-base",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

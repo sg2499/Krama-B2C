@@ -1,0 +1,31 @@
+import { Climb, lightAt } from "@/components/path/Climb";
+import { climbOf } from "@/lib/climb";
+import { STEPS } from "@/lib/path";
+import type { StepKey } from "@/lib/types";
+
+/** A climb part of the way up. It is nobody's own, so it says only what the
+ *  heading beside it says. */
+const SOMEWHERE = {
+  ...climbOf(Object.fromEntries(STEPS.map((s, i) => [s, i < 2 ? "done" : "later"])) as Record<StepKey, "done" | "later">),
+  at: 2,
+  said: "Seven steps, with a light on the third.",
+};
+const PICTURE = { ...SOMEWHERE, steps: SOMEWHERE.steps.map((s, i) => ({ ...s, lit: i <= SOMEWHERE.at })) };
+
+/** Where a child signs in: their place on the steps, and one white card. */
+export function SignInStage({ children, foot }: { children: React.ReactNode; foot: React.ReactNode }) {
+  return (
+    <div className="k-night k-stage k-under-top" style={lightAt(PICTURE)}>
+      <div className="k-stage-climb"><Climb climb={PICTURE} where="" /></div>
+      <div className="k-row">
+        <p className="k-stage-words k-display">
+          Your place <br />is <span className="k-goldword">saved.</span>
+        </p>
+        <div className="k-stage-card k-sheet">
+          <div className="k-card-in">{children}</div>
+          <div className="k-card-foot text-[0.9375rem] text-content-muted">{foot}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

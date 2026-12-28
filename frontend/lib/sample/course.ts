@@ -73,6 +73,8 @@ export const CHAPTERS: Chapter[] = [
 ];
 
 export const COURSE_NAME = "CBSE Class 5 Mathematics";
+/** What a child calls it. */
+export const SUBJECT_NAME = "Maths";
 
 /** The skill the outline walks through, and the one that follows it. */
 export const CURRENT_SKILL_ID = "equivalent-fractions";

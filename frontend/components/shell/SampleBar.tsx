@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { formatDayLong } from "@/lib/dates";
 import { SAMPLE_PARENT_CODE } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 /** The strip that says this is an outline, and the controls for walking it.
  *  The whole strip goes when real accounts arrive in H3. */
@@ -22,8 +23,8 @@ export function SampleBar() {
     if (path !== to) router.push(to);
   };
   return (
-    <aside aria-label="About This Outline" className="no-print border-b border-saffron-200 bg-saffron-100 text-saffron-900">
-      <div className="mx-auto flex min-h-10 max-w-5xl items-center justify-between gap-3 px-4 py-1.5 text-[0.8125rem] sm:px-6">
+    <aside aria-label="About This Outline" className="on-ink no-print bg-brand-950 text-saffron-200">
+      <div className={cn("flex min-h-10 items-center justify-between gap-3 py-1.5 text-[0.8125rem]", path === "/today" ? "k-edge" : "mx-auto max-w-5xl px-4 sm:px-6")}>
         <p>
           <span className="font-semibold">Outline with sample data.</span>{" "}
           <span className="hidden sm:inline">Nothing is saved outside this browser. Questions and replies are drafts.</span>
@@ -31,7 +32,7 @@ export function SampleBar() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 font-semibold underline decoration-saffron-400 underline-offset-4 hover:bg-saffron-200/60"
+          className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 font-semibold underline decoration-saffron-400 underline-offset-4 hover:bg-white/10"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
           Sample Controls

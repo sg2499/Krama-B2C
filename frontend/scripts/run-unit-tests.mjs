@@ -32,6 +32,8 @@ const UNITS = [
   "lib/buddy.ts",
   "lib/copy.ts",
   "lib/today.ts",
+  "lib/climb.ts",
+  "lib/todayView.ts",
   "lib/sample/questions.ts",
   "lib/sample/course.ts",
   "lib/sample/family.ts",

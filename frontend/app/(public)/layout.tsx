@@ -10,8 +10,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
         Skip to the Page
       </a>
-      <aside aria-label="About This Outline" className="border-b border-saffron-200 bg-saffron-100 text-saffron-900">
-        <p className="mx-auto max-w-6xl px-4 py-2 text-[0.8125rem] leading-snug sm:px-6">
+      <aside aria-label="About This Outline" className="on-ink bg-brand-950 text-saffron-200">
+        <p className="k-edge py-2 text-[0.8125rem] leading-snug">
           <strong className="font-semibold">This is an outline.</strong> Krama Home isn’t open to families yet, and every page here is a draft.
         </p>
       </aside>

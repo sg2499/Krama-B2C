@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { PRODUCT_NAME, PRODUCT_SCOPE } from "@/lib/brand";
+import { PRODUCT_CREDIT, PRODUCT_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 /**
@@ -211,7 +211,7 @@ export function Wordmark({
             tone === "dark" ? "text-content-faint" : "text-content-inverse-muted",
           )}
         >
-          {PRODUCT_SCOPE}
+          {PRODUCT_CREDIT}
         </span>
       ) : null}
     </span>

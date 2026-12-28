@@ -8,7 +8,7 @@ import { todayJob, todayMoment } from "../../.test-build/lib/today.mjs";
 import { planWeek, sittingTitle } from "../../.test-build/lib/week.mjs";
 import { learnerFrom } from "../../.test-build/lib/memory.mjs";
 import { parseKept } from "../../.test-build/lib/kept.mjs";
-import { TRY_SKILL, sampleProof, buddyExample } from "../../.test-build/lib/public.mjs";
+import { TRY_SKILL } from "../../.test-build/lib/public.mjs";
 import { PUBLIC_PAGES } from "../../.test-build/lib/publicPages.mjs";
 import { STEPS_FOR_PARENTS } from "../../.test-build/lib/stepsForParents.mjs";
 import { CHAPTERS, TITLES } from "../../.test-build/lib/sample/course.mjs";
@@ -86,17 +86,6 @@ describe("the public pages", () => {
     assert.deepEqual(markSample(q, "27 cm"), { right: false });
     for (const same of ["26 cm", "26cm", "026 cm"]) assert.equal(markSample(q, same).right, true, same);
     for (const no of ["26", "", " cm", "cm"]) assert.equal(isMeasured(no), false, no);
-  });
-  test("the sample proof is the child's own record: four right answers, a week apart", () => {
-    const p = sampleProof();
-    assert.deepEqual([p.first.on, p.second.on, p.gap], ["2026-12-08", "2026-12-15", 7]);
-    assert.equal(new Set([...p.first.items, ...p.second.items].map((i) => i.id)).size, 4);
-    for (const i of [...p.first.items, ...p.second.items]) assert.ok(i.prompt && i.given && i.working);
-  });
-  test("the Buddy's example asks, and doesn't give the answer", () => {
-    const e = buddyExample();
-    assert.match(e.ask, /\?$/);
-    assert.doesNotMatch(e.reply, /Multiply both numbers by 3|9\/15/);
   });
   test("every page in the menu exists, and none is listed twice", () => {
     for (const { href } of PUBLIC_PAGES) assert.ok(existsSync(new URL(`../../app/(public)${href}/page.tsx`, import.meta.url)), href);

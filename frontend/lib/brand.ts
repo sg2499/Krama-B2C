@@ -2,7 +2,7 @@
 export const PRODUCT_NAME = "Krama Home";
 export const COMPANY_NAME = "Zetta Metrics";
 export const PRODUCT_CREDIT = `A product of ${COMPANY_NAME}`;
-/** What opens first, and nothing more. It is in the text a shared link shows,
- *  so it may never name a class or board that isn't open. */
-export const PRODUCT_SCOPE = "CBSE Class 5";
+/** The text a shared link shows. Boards, classes and subjects are added over
+ *  time, so it names none of them. */
+export const PRODUCT_LINE = "Short practice at home, and a page that shows what your child can do alone.";
 export const BUDDY_NAME = "Krama Buddy";
