@@ -24,7 +24,7 @@ export const WELCOME = {
   parents: { en: "Your parents can read everything we write to each other.", hi: "Hum ek doosre ko jo bhi likhte hain, tumhare parents sab padh sakte hain." },
   chapter: { en: "Which chapter is your class on?", hi: "Tumhari class abhi kaunse chapter par hai?" },
   time: { en: "When shall we meet?", hi: "Hum kab milein?" },
-  test: { en: "Is a Maths test coming up?", hi: "Kya Maths ka test aane wala hai?" },
+  test: { en: "Is a school test coming up?", hi: "Kya school mein test aane wala hai?" },
 } satisfies Record<string, Wording>;
 
 export const LINES = {
@@ -55,8 +55,8 @@ export const LINES = {
     { en: "Before you go alone, one more go at the wobbly bit, together.", hi: "Akele karne se pehle, us kachche hisse par ek baar aur, saath mein." },
   ],
   "today-check": [
-    { en: "You’re ready to do this without my Maths help.", hi: "Ab yeh tumse meri Maths help ke bina ho jaayega." },
-    { en: "Two questions, all yours. I’ll be near, but I won’t help with the sums.", hi: "Do sawaal, poore tumhare. Main paas hi hoon, par sums mein help nahi milegi." },
+    { en: "You’re ready to do this without my help on the questions.", hi: "Ab sawaalon mein meri help ke bina bhi yeh tumse ho jaayega." },
+    { en: "Two questions, all yours. I’ll be near, but I won’t help with the questions.", hi: "Do sawaal, poore tumhare. Main paas hi hoon, par sawaalon mein help nahi milegi." },
     { en: "Today you show yourself what you can do. Slow is fine.", hi: "Aaj khud ko dikhao tumhe kya aata hai. Aaram se karna theek hai." },
   ],
   "today-followup": [
@@ -97,7 +97,7 @@ export const LINES = {
   "today-rest": [
     { en: "Nothing from me today. Rest is part of learning too.", hi: "Aaj meri taraf se kuch nahi. Rest bhi seekhne ka hissa hai." },
     { en: "Your day off. Go and play.", hi: "Aaj chhutti. Jao, khelo." },
-    { en: "No Maths needed today. Your place is safe.", hi: "Aaj Maths ki zaroorat nahi. Tumhari jagah safe hai." },
+    { en: "Nothing to do today. Your place is safe.", hi: "Aaj kuch karne ki zaroorat nahi. Tumhari jagah safe hai." },
   ],
   "today-stopped": [
     { en: "That was enough for one day. We’ll begin right where you stopped.", hi: "Ek din ke liye itna kaafi hai. Wahin se shuru karenge jahan chhoda tha." },
@@ -192,18 +192,18 @@ export const LINES = {
     { en: "We did those together. That’s how it starts.", hi: "Yeh humne saath mein kiye. Shuruaat aise hi hoti hai." },
   ],
   "end-apply-alone": [
-    { en: "First time, on your own. That is harder than a sum on a page.", hi: "Pehli baar mein, khud se. Yeh kitaab ke sum se mushkil hota hai." },
-    { en: "You spotted the Maths inside a story. That’s the real skill.", hi: "Kahani ke andar ka Maths pakad liya. Asli hunar yahi hai." },
+    { en: "First time, on your own. That is harder than a question on a page.", hi: "Pehli baar mein, khud se. Yeh kitaab ke sawaal se mushkil hota hai." },
+    { en: "You spotted the idea inside a story. That’s the real skill.", hi: "Kahani ke andar ka idea pakad liya. Asli hunar yahi hai." },
     { en: "Out of the book and still right. Look for one like it at home today.", hi: "Kitaab ke bahar bhi sahi. Aaj ghar mein aisa ek dhoondho." },
   ],
   "end-apply-helped": [
     { en: "It took a second look, and then you worked it out.", hi: "Doosri baar dekhna pada, phir tumne nikaal liya." },
-    { en: "Stories hide the Maths. You dug it out.", hi: "Kahani Maths ko chhupa deti hai. Tumne khod nikaala." },
+    { en: "Stories hide the idea. You dug it out.", hi: "Kahani idea ko chhupa deti hai. Tumne khod nikaala." },
     { en: "You changed your mind for a good reason. That’s thinking.", hi: "Tumne sahi wajah se soch badli. Yahi sochna hai." },
   ],
   "end-apply-shown": [
     { en: "That one was hard, and you stayed until it was explained. We’ll use the same idea again before your check.", hi: "Yeh mushkil tha, aur tumne samajhne tak chhoda nahi. Check se pehle yahi idea phir se use karenge." },
-    { en: "Now you’ve seen how a story turns into a sum. We’ll try it again soon.", hi: "Ab dekh liya kahani sum kaise banti hai. Jaldi phir try karenge." },
+    { en: "Now you’ve seen how a story turns into a question you can answer. We’ll try it again soon.", hi: "Ab dekh liya kahani se sawaal kaise banta hai. Jaldi phir try karenge." },
     { en: "Not yet, and that’s useful to know. One more question on the idea, then your check.", hi: "Abhi nahi hua, aur yeh pata chalna kaam ki baat hai. Is idea par ek sawaal aur, phir check." },
   ],
   "end-fix-right": [
@@ -217,7 +217,7 @@ export const LINES = {
     { en: "Now we know. It’s {earlier} that needs another look. No hurry to take the check today.", hi: "Ab pata chal gaya. {earlier} ko phir se dekhna hai. Aaj hi check dene ki jaldi nahi." },
   ],
   "end-check-pass": [
-    { en: "Both right, with no Maths help. We’ll check again on {date}, with new questions.", hi: "Dono sahi, bina Maths help ke. {date} ko naye sawaalon se phir check karenge." },
+    { en: "Both right, with no help on the questions. We’ll check again on {date}, with new questions.", hi: "Dono sahi, sawaalon mein bina kisi help ke. {date} ko naye sawaalon se phir check karenge." },
     { en: "I didn’t help with a single thing. That was you. The second check opens on {date}.", hi: "Maine kuch bhi help nahi ki. Sab tumne kiya. Doosra check {date} ko khulega." },
     { en: "Two out of two, alone. Now let it rest until {date}.", hi: "Do mein se do, akele. Ab {date} tak ise rest do." },
   ],
@@ -240,7 +240,7 @@ export const LINES = {
   // The check door, and what stands beside a check.
   "door-check": [
     { en: "Two questions you haven’t seen. I’ll close my eyes until you finish, so what you show is all yours.", hi: "Do sawaal jo tumne nahi dekhe. Jab tak tum poora karo, meri aankhein band. Jo dikhaoge, poora tumhara." },
-    { en: "This part is only for you. I won’t say a word about the sums, but I won’t go away either.", hi: "Yeh hissa sirf tumhara hai. Sums par meri taraf se ek shabd nahi, par main yahin hoon." },
+    { en: "This part is only for you. I won’t say a word about the questions, but I won’t go away either.", hi: "Yeh hissa sirf tumhara hai. Sawaalon par meri taraf se ek shabd nahi, par main yahin hoon." },
     { en: "Ready? Read each one twice. You know more than you think.", hi: "Ready? Har sawaal do baar padho. Tumhe jitna lagta hai us se zyada aata hai." },
   ],
   "door-followup": [
@@ -284,7 +284,7 @@ export const LINES = {
   // The Buddy opened from its button: it knows where the child is.
   "hello-today": [
     { en: "Hi {name}. Want to know what today is about, or is something on your mind?", hi: "Hi {name}. Aaj ke baare mein jaanna hai, ya koi aur baat hai?" },
-    { en: "I’m listening, {name}. It can be about Maths or about your day.", hi: "Bolo {name}. Maths ki baat ho ya din ki." },
+    { en: "I’m listening, {name}. It can be about your work or about your day.", hi: "Bolo {name}. Padhai ki baat ho ya din ki." },
     { en: "Here I am. What shall we sort out first?", hi: "Main yahan hoon. Pehle kya dekhein?" },
   ],
   "hello-learn": [
@@ -303,14 +303,14 @@ export const LINES = {
     { en: "Stuck, or just want to talk it through? Both are fine.", hi: "Kuch atak raha hai, ya bas baat karni hai? Dono theek hai." },
   ],
   "hello-start": [
-    { en: "This part only shows me where to begin, so I stay quiet about the sums. A guess is fine.", hi: "Yeh hissa sirf batata hai kahan se shuru karna hai, isliye sums par main chup. Guess chalega." },
+    { en: "This part only shows me where to begin, so I stay quiet about the questions. A guess is fine.", hi: "Yeh hissa sirf batata hai kahan se shuru karna hai, isliye sawaalon par main chup. Guess chalega." },
     { en: "No marks here. If you don’t know it, pick what feels closest and move on.", hi: "Yahan marks nahi hain. Na aata ho toh jo sabse paas lage woh chuno aur aage badho." },
     { en: "I’ll help after these two. Right now I just want to see what you know.", hi: "In do ke baad help milegi. Abhi bas dekhna hai tumhe kya aata hai." },
   ],
   "hello-check": [
-    { en: "I can’t talk about the sums right now, but I’m here. How are you feeling?", hi: "Abhi sums par baat nahi ho sakti, par main yahin hoon. Kaisa lag raha hai?" },
-    { en: "Eyes closed for the Maths, ears open for you. Is everything all right?", hi: "Maths ke liye aankhein band, tumhare liye kaan khule. Sab theek hai?" },
-    { en: "The sums are yours today. If you’re worried, tell me.", hi: "Aaj sums tumhare hain. Chinta ho toh mujhe batao." },
+    { en: "I can’t talk about the questions right now, but I’m here. How are you feeling?", hi: "Abhi sawaalon par baat nahi ho sakti, par main yahin hoon. Kaisa lag raha hai?" },
+    { en: "Eyes closed for the questions, ears open for you. Is everything all right?", hi: "Sawaalon ke liye aankhein band, tumhare liye kaan khule. Sab theek hai?" },
+    { en: "The questions are yours today. If you’re worried, tell me.", hi: "Aaj sawaal tumhare hain. Chinta ho toh mujhe batao." },
   ],
   "hello-progress": [
     { en: "Want to know what you’re good at, or what to work on?", hi: "Jaanna hai tumhe kya achhe se aata hai, ya kis par kaam karna hai?" },

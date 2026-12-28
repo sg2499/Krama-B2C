@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
-import { Says } from "@/components/buddy/Says";
 import { TalkIcon } from "@/components/shell/TalkToSomeone";
 import { useLine } from "@/components/buddy/useLine";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +14,7 @@ import type { Skill } from "@/lib/types";
 import { AnswerInput, isAnswered, NotYetAnAnswer } from "./AnswerInput";
 import { Maths } from "./Maths";
 import { ReportQuestion } from "./ReportQuestion";
+import { ANSWER_BUTTON, Beside, Room, Said } from "./Room";
 
 type CheckStep = "check" | "followup";
 
@@ -23,23 +23,31 @@ export function CheckDoor({ skill, step }: { skill: Skill; step: CheckStep }) {
   const { openCheckFor, today, withBuddy } = useHome();
   const line = useLine(step === "check" ? "door-check" : "door-followup", `door:${skill.id}:${step}:${today}`, { title: skill.title });
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="font-display text-display-md font-semibold">{step === "check" ? "Show What You Can Do Alone" : "Is It Still There?"}</h1>
-      <Says className="mt-6">{line}</Says>
-      <ul className="mt-6 grid gap-3 leading-relaxed">
-        {["Hints and lessons stay closed until your last answer.", withBuddy ? "The Buddy stays with you, but can’t help with the Maths." : `${TALK_TO_SOMEONE.title} stays open. There is no Maths in it.`, "You get one try at each question, so read it twice.", "There is no timer."].map((line) => (
-          <li key={line} className="flex gap-3">
-            {line.startsWith(TALK_TO_SOMEONE.title) ? <TalkIcon className="mt-1 h-4 w-4 text-brand-500" /> : <Lock className="mt-1 h-4 w-4 shrink-0 text-brand-500" aria-hidden />}
-            {line}
-          </li>
-        ))}
-      </ul>
-      <Button variant="accent" size="lg" className="mt-8 w-full sm:w-auto" onClick={() => openCheckFor(skill.id, step)}>
-        I’m Ready
-      </Button>
-    </div>
+    <Room
+      beside={<Beside mood="ready"><Said buddy>{line}</Said></Beside>}
+      foot={
+        <>
+          <ul className="grid gap-3 leading-relaxed">
+            {["Hints and lessons stay closed until your last answer.", withBuddy ? "The Buddy stays with you, but can’t help with the questions." : `${TALK_TO_SOMEONE.title} stays open. It can’t help with the questions.`, "You get one try at each question, so read it twice.", "There is no timer."].map((line) => (
+              <li key={line} className="flex gap-3">
+                {line.startsWith(TALK_TO_SOMEONE.title) ? <TalkIcon className="mt-1 h-4 w-4 text-brand-500" /> : <Lock className="mt-1 h-4 w-4 shrink-0 text-brand-500" aria-hidden />}
+                {line}
+              </li>
+            ))}
+          </ul>
+          <Button size="xl" className="mt-8 w-full sm:w-auto sm:min-w-52" onClick={() => openCheckFor(skill.id, step)}>
+            I’m Ready
+          </Button>
+        </>
+      }
+    >
+      <h1 className="k-room-title">{step === "check" ? "Show What You Can Do Alone" : "Is It Still There?"}</h1>
+    </Room>
   );
 }
+
+/** Beside a question in a check: what is closed, and no picture. */
+const RULES = ["No hints until your last answer.", "One try at each question, so read it twice.", "There is no timer."];
 
 export function CheckRunner({ skill, step }: { skill: Skill; step: CheckStep }) {
   const { recordOf } = useHome();
@@ -60,13 +68,30 @@ function CheckQuestion({ skill, step, place, question }: { skill: Skill; step: C
     heading.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
+    <Room
+      as="form"
+      check
+      onSubmit={() => {
         if (!isAnswered(question, value)) return;
         if (isOverZero(question, value)) return setOverZero(true);
         saveAnswer(skill.id, step, { questionId: question.id, given: value, right: markSample(question, value).right, tries: 1, helped: false });
       }}
+      beside={
+        <Beside>
+          <ul className="k-rules">
+            {RULES.map((rule) => <li key={rule}>{rule}</li>)}
+          </ul>
+        </Beside>
+      }
+      foot={
+        <>
+          <Button type="submit" size="xl" disabled={!isAnswered(question, value)} className={ANSWER_BUTTON}>
+            Save My Answer
+          </Button>
+          <p className="mt-4 text-[0.9375rem] text-content-muted">You’ll see how you did after the last question.</p>
+          <ReportQuestion questionId={question.id} given={isAnswered(question, value) ? value : null} className="-ml-3 mt-1" />
+        </>
+      }
     >
       <div className="flex min-h-11 items-center justify-between gap-3">
         <p className="font-semibold text-content-muted">
@@ -74,10 +99,10 @@ function CheckQuestion({ skill, step, place, question }: { skill: Skill; step: C
         </p>
         <ReadAloud text={[question.prompt, ...(question.choices?.map((c) => c.text) ?? [])].join(". ")} />
       </div>
-      <h1 ref={heading} tabIndex={-1} className="mt-2 text-xl font-semibold leading-relaxed outline-hidden sm:text-2xl sm:leading-relaxed">
+      <h1 ref={heading} tabIndex={-1} className="k-asked">
         <Maths>{question.prompt}</Maths>
       </h1>
-      <div className="mt-6">
+      <div className="k-answer">
         <AnswerInput
           question={question}
           value={value}
@@ -88,11 +113,6 @@ function CheckQuestion({ skill, step, place, question }: { skill: Skill; step: C
         />
       </div>
       <NotYetAnAnswer show={overZero} message={OVER_ZERO_IN_CHECK} />
-      <Button type="submit" size="lg" disabled={!isAnswered(question, value)} className="mt-7 w-full sm:w-auto">
-        Save My Answer
-      </Button>
-      <p className="mt-4 text-sm text-content-muted">You’ll see how you did after the last question.</p>
-      <ReportQuestion questionId={question.id} given={isAnswered(question, value) ? value : null} className="-ml-3 mt-2" />
-    </form>
+    </Room>
   );
 }

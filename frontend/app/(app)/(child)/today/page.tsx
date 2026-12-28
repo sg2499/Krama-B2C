@@ -11,28 +11,19 @@ import { climbOf } from "@/lib/climb";
 import { formatDayLong } from "@/lib/dates";
 import { learnerFrom } from "@/lib/memory";
 import { emptyRecord, statusOf, stepStates } from "@/lib/path";
-import { COMING_SKILL_IDS, CURRENT_SKILL_ID, SUBJECT_NAME, TITLES, UP_NEXT_SKILL_ID, findSkill } from "@/lib/sample/course";
+import { SUBJECT_NAME, TITLES, findSkill } from "@/lib/sample/course";
 import { CHILD } from "@/lib/sample/family";
 import { TALK_TO_SOMEONE } from "@/lib/plain";
 import { useHome } from "@/lib/store";
-import { testLine, todayJob, todayMoment } from "@/lib/today";
+import { testLine, todayMoment } from "@/lib/today";
 import { headingParts, weekRows, whereNow } from "@/lib/todayView";
+import { useTodayJob } from "@/lib/useTodayJob";
 import { cn } from "@/lib/utils";
 import { planWeek } from "@/lib/week";
 
 export default function Today() {
-  const { today, nextOf, prefs, records, stoppedOn, withBuddy } = useHome();
-  const { skill } = findSkill(CURRENT_SKILL_ID)!;
-  const next = nextOf(skill.id);
-  const job = todayJob({
-    today,
-    prefs,
-    records,
-    stoppedOn,
-    titles: TITLES,
-    current: { id: skill.id, title: skill.title },
-    upNext: { id: UP_NEXT_SKILL_ID, title: TITLES[UP_NEXT_SKILL_ID]! },
-  });
+  const { today, prefs, records, stoppedOn, withBuddy } = useHome();
+  const { job, skill, next, coming } = useTodayJob();
   const jobSkill = findSkill(job.skill.id)!;
   const checkOpen = job.kind === "check-open";
   const learner = learnerFrom({ records, titles: TITLES, currentId: skill.id, today, prefs });
@@ -43,7 +34,7 @@ export default function Today() {
   const climb = climbOf(states);
   const [plain, gold] = headingParts(job);
   const week = weekRows(
-    planWeek({ today, prefs, current: { id: skill.id, title: skill.title }, upNext: COMING_SKILL_IDS.map((id) => ({ id, title: TITLES[id]! })), records, titles: TITLES, stopped: stoppedOn === today }),
+    planWeek({ today, prefs, current: { id: skill.id, title: skill.title }, upNext: coming, records, titles: TITLES, stopped: stoppedOn === today }),
     job.skill.title,
     today,
   );
@@ -70,7 +61,7 @@ export default function Today() {
             <h2 id="job" className="mt-0.5 font-display text-[1.875rem] font-semibold leading-[1.15] tracking-[-0.02em]">{job.skill.title}</h2>
             <p className="mt-1.5 leading-relaxed text-content-muted">{job.detail}</p>
             {line && withBuddy ? (
-              <div className="mt-4 flex items-center gap-4">
+              <div className="mt-3 flex items-center gap-4 md:mt-4">
                 <BuddyFace mood={next.kind === "mastered" || next.kind === "wait" ? "proud" : checkOpen ? "waiting" : "ready"} className="h-13 w-13" />
                 <p className="min-w-0 leading-normal"><span className="sr-only">Krama Buddy says: </span>{line}</p>
               </div>

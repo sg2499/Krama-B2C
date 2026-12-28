@@ -1,0 +1,8 @@
+/** Which of a child's pages fill the whole window. The others keep a column in
+ *  the middle. The bar at the top, the strip above it and the round button at
+ *  the side all ask here, so they can't disagree. */
+
+/** A step of a skill: the room a question is asked in. */
+export const isRoom = (path: string): boolean => path.startsWith("/step/");
+
+export const isWhole = (path: string): boolean => ["/today", "/welcome", "/learn"].includes(path) || path.startsWith("/learn/") || isRoom(path);

@@ -6,6 +6,7 @@ import { FastForward, RotateCcw, SlidersHorizontal, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatDayLong } from "@/lib/dates";
+import { isWhole } from "@/lib/places";
 import { SAMPLE_PARENT_CODE } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ export function SampleBar() {
   };
   return (
     <aside aria-label="About This Outline" className="on-ink no-print bg-brand-950 text-saffron-200">
-      <div className={cn("flex min-h-10 items-center justify-between gap-3 py-1.5 text-[0.8125rem]", path === "/today" ? "k-edge" : "mx-auto max-w-5xl px-4 sm:px-6")}>
+      <div className={cn("flex min-h-10 items-center justify-between gap-3 py-1.5 text-[0.8125rem]", isWhole(path) ? "k-edge" : "mx-auto max-w-5xl px-4 sm:px-6")}>
         <p>
           <span className="font-semibold">Outline with sample data.</span>{" "}
           <span className="hidden sm:inline">Nothing is saved outside this browser. Questions and replies are drafts.</span>

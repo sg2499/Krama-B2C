@@ -166,8 +166,6 @@
   --animate-scale-in: scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-sweep: sweep 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   --animate-pulse-ring: pulse-ring 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  --animate-step-up: step-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-hop-in: hop-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s both;
   --animate-dialog-in: dialog-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
   @keyframes fade-up {
     from {
@@ -217,30 +215,6 @@
     100% {
       transform: scale(1.5);
       opacity: 0;
-    }
-  }
-  @keyframes step-up {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @keyframes hop-in {
-    0% {
-      opacity: 0;
-      transform: translateY(-26px);
-    }
-    60% {
-      opacity: 1;
-      transform: translateY(5px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
     }
   }
   @keyframes dialog-in {

@@ -1,3 +1,4 @@
+import { goldEnd } from "./gold";
 import { weekdayName, type Day } from "./dates";
 import type { TodayJob } from "./today";
 import type { PlanItem } from "./week";
@@ -8,8 +9,7 @@ import type { PlanItem } from "./week";
 /** The heading in two parts: the last word is the gold one. */
 export function headingParts(job: Pick<TodayJob, "kind" | "heading">): [plain: string, gold: string] {
   if (job.kind === "work") return [job.heading, "Today"];
-  const cut = job.heading.lastIndexOf(" ");
-  return [job.heading.slice(0, Math.max(0, cut)), job.heading.slice(cut + 1)];
+  return goldEnd(job.heading);
 }
 
 /** What the step with the light on it is called. On a day that asks for

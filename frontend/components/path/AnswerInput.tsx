@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { MEASURE_UNITS, OVER_ZERO, isMeasured } from "@/lib/sampleMarking";
 import { Maths } from "./Maths";
 import type { Question } from "@/lib/types";
@@ -13,6 +14,7 @@ export function AnswerInput({
   onChange,
   disabled = false,
   crossed = [],
+  right = false,
 }: {
   question: Question;
   value: string;
@@ -20,10 +22,12 @@ export function AnswerInput({
   disabled?: boolean;
   /** Choices already tried and found wrong. */
   crossed?: string[];
+  /** The answer on the screen has been marked right. */
+  right?: boolean;
 }) {
   if (question.kind === "choice")
     return (
-      <fieldset disabled={disabled} className="grid gap-3">
+      <fieldset disabled={disabled} className="k-choices grid gap-3">
         <legend className="sr-only">Choose one answer</legend>
         {question.choices!.map((choice) => {
           const on = value === choice.id;
@@ -34,8 +38,8 @@ export function AnswerInput({
               className={cn(
                 "flex min-h-14 items-center gap-3.5 rounded-2xl border bg-surface px-4 py-3 text-base leading-snug transition-colors sm:text-lg",
                 "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500",
-                on ? "border-brand-600 bg-surface-brand ring-1 ring-brand-600" : "border-line-field",
-                out ? "border-line bg-surface-sunken text-content-subtle line-through" : !disabled && "cursor-pointer hover:border-brand-500",
+                on && right ? "border-jade-600 bg-jade-50 font-semibold ring-1 ring-jade-600" : on ? "border-brand-600 bg-surface-brand ring-1 ring-brand-600" : "border-line-field",
+                out ? "border-line bg-surface-brand text-content-subtle line-through" : !disabled && "cursor-pointer hover:border-brand-500",
               )}
             >
               <input
@@ -49,9 +53,9 @@ export function AnswerInput({
               />
               <span
                 aria-hidden
-                className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2", on ? "border-brand-700" : "border-line-field")}
+                className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2", on && right ? "border-jade-600 bg-jade-600 text-white" : out ? "border-content-subtle bg-content-subtle text-white" : on ? "border-brand-700" : "border-line-field")}
               >
-                {on ? <span className="h-3 w-3 rounded-full bg-brand-700" /> : null}
+                {on && right ? <Check className="h-4 w-4" /> : out ? <X className="h-4 w-4" /> : on ? <span className="h-3 w-3 rounded-full bg-brand-700" /> : null}
               </span>
               <span>
                 <Maths>{choice.text}</Maths>
