@@ -74,6 +74,8 @@ export type Skill = {
     earlierSkill: string;
     questions: Question[];
     askYourChild: string;
+    /** What a child may want to ask the Buddy about this skill, ready to tap. */
+    canAsk?: Record<Language, string>;
   };
 };
 

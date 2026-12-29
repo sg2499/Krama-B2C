@@ -3,7 +3,7 @@ import type { StepKey } from "./types";
 /** What each step is for, in words a child reads. */
 export const STEP_LINE: Record<StepKey, string> = {
   start: "Two questions to see where to begin. No marks.",
-  learn: "One idea, one picture, one worked example.",
+  learn: "One idea, one picture, one example.",
   practise: "Three questions. Help is open.",
   apply: "One question from daily life.",
   fix: "One question on the idea underneath.",

@@ -1,10 +1,10 @@
 import { Fragment } from "react";
 
-const FRACTION = /(\b\d{1,4}\/\d{1,4}\b)/g;
+const FRACTION = /((?:\b\d{1,4}|\([^()/]*\d[^()/]*\))\/(?:\d{1,4}\b|\([^()/]*\d[^()/]*\)))/g;
 /** An equation of fractions, or a number and its unit: never split over two lines. */
-const KEEP = /(\d{1,4}\/\d{1,4}(?:\s*=\s*\d{1,4}\/\d{1,4})+[.,?]?|\b\d+ (?:cm²|cm|m²|m)(?![a-z]))/g;
+const KEEP = /((?:\d{1,4}|\([^()/]*\d[^()/]*\))\/(?:\d{1,4}|\([^()/]*\d[^()/]*\))(?:\s*=\s*\d{1,4}\/\d{1,4})+[.,?]?|\b\d+ (?:cm²|cm|m²|m)(?![a-z]))/g;
 
-/** Writes 3/4 in a sentence as a stacked fraction, the way a textbook does.
+/** Writes 3/4, or (3 × 3)/(5 × 3), as a stacked fraction, the way a textbook does.
  *  Everything else is left exactly as written. */
 export function Maths({ children }: { children: string }) {
   return (
@@ -26,7 +26,7 @@ function Fractions({ children }: { children: string }) {
   return (
     <>
       {children.split(FRACTION).map((part, index) => {
-        const match = /^(\d+)\/(\d+)$/.exec(part);
+        const match = /^\(?([^()/]+)\)?\/\(?([^()/]+)\)?$/.exec(index % 2 ? part : "");
         if (!match) return <Fragment key={index}>{part}</Fragment>;
         return (
           <span key={index} className="mx-0.5 inline-block text-center align-middle text-[0.86em] font-semibold leading-[1.15] tabular-nums">

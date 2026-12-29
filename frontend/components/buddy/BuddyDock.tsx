@@ -11,7 +11,8 @@ import { Modal } from "@/components/ui/Modal";
 import { BUDDY_BESIDE_CHECKS } from "@/lib/buddy";
 import type { Place } from "@/lib/chips";
 import type { Moment } from "@/lib/lines";
-import { isRoom, isWhole } from "@/lib/places";
+import { isRoom, isWhole, skillIn } from "@/lib/places";
+import { findSkill } from "@/lib/sample/course";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import type { StepKey } from "@/lib/types";
@@ -130,7 +131,7 @@ function Panel({ place, from, visit, onLeave }: { place: Place; from: number; vi
   const hello = useLine(HELLO[place], `panel:${path}:${visit}`, { name: CHILD.firstName });
   return (
     <>
-      <BuddyTalk place={place} hello={hello} from={from} sticky="-bottom-6 -mx-2 bg-surface px-2 pb-5 sm:-bottom-7" />
+      <BuddyTalk place={place} hello={hello} from={from} canAsk={findSkill(skillIn(path) ?? "")?.skill.content?.canAsk} sticky="-bottom-6 -mx-2 bg-surface px-2 pb-5 sm:-bottom-7" />
       {mode !== "check" && chat.length > 0 ? (
         <p className="text-center text-sm">
           <Link href="/buddy" onClick={onLeave} className="inline-flex min-h-11 items-center font-semibold text-content-brand underline-offset-4 hover:underline">

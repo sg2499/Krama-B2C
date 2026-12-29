@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Page, Part, Points, Undecided } from "@/components/public/Prose";
 import { StartButtons } from "@/components/public/StartButtons";
+import { openNow } from "@/lib/openNow";
 
 export const metadata: Metadata = { title: "What You Get" };
 
@@ -8,11 +9,11 @@ export default function WhatYouGet() {
   return (
     <Page title="What You Get" lead="One plan covers one child, one class and everything on this page.">
       <Part title="What Opens First">
-        <p><strong className="font-semibold">CBSE Class 5 Mathematics.</strong> All 15 chapters of the school book, opened chapter by chapter as our academic expert signs each one off.</p>
+        <p><strong className="font-semibold">{openNow()}.</strong> Every chapter of the school book, opened one by one as our academic expert signs each of them off.</p>
       </Part>
       <Part title="What Your Child Has">
         <Points>
-          <li>A short lesson for each skill, with a picture to move.</li>
+          <li>A short lesson for each skill: one idea, one picture, one example.</li>
           <li>Practice with hints, and one question from daily life.</li>
           <li>Krama Buddy, in English or Hinglish, on every screen.</li>
           <li>A plan for the week that bends around days off and school tests.</li>
@@ -29,9 +30,7 @@ export default function WhatYouGet() {
       </Part>
       <Part title="What Isn’t Open Yet">
         <Points>
-          <li>Classes 6 to 10.</li>
-          <li>ICSE.</li>
-          <li>Science, and every other subject.</li>
+          <li>Any board, class or subject not named above.</li>
           <li>Notices on WhatsApp.</li>
         </Points>
         <p>We will not take money for any of these before they are open.</p>

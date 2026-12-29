@@ -18,6 +18,7 @@ export const EQUIVALENT_FRACTIONS: NonNullable<Skill["content"]> = {
   "startHint": "Compare the size of the shaded share, or look for the same multiplication above and below the fraction bar.",
   "earlierSkill": "Equal Parts and the Same Whole",
   "askYourChild": "I cut a pizza into 4 equal slices and eat 2. You cut the same size pizza into 8 and eat 4. Who ate more?",
+  "canAsk": { "english": "Why do both numbers change?", "hinglish": "Dono number kyun badalte hain?" },
   "questions": [
     {
       "id": "P5-FRAC-01",
@@ -373,6 +374,7 @@ export const PERIMETER_AND_AREA: NonNullable<Skill["content"]> = {
   "startHint": "Imagine what the question needs. A border goes around the edge. Tiles cover the inside.",
   "earlierSkill": "Counting Unit Squares",
   "askYourChild": "We want to put a border of tape around this table. Do we need to know its perimeter or its area?",
+  "canAsk": { "english": "What is the difference between area and perimeter?", "hinglish": "Area aur perimeter mein kya farak hai?" },
   "questions": [
     {
       "id": "P5-AREA-01",

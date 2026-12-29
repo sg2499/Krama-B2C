@@ -6,11 +6,15 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { MAY_PASS_ON_A_DANGER_DAY, everyReply, helplines } from "../../.test-build/lib/buddy.mjs";
 import { CHIPS } from "../../.test-build/lib/chips.mjs";
+import { CHAPTERS } from "../../.test-build/lib/sample/course.mjs";
 import { LINES, chooseLine } from "../../.test-build/lib/lines.mjs";
 import { readMessage } from "../../.test-build/lib/listening.mjs";
 import { DEFAULT_PREFERENCES, startingRecords } from "../../.test-build/lib/sample/family.mjs";
 import { inDanger } from "../../.test-build/lib/talk.mjs";
 import { explainTo, sayTo } from "./krama-on.mjs";
+
+/** Every suggestion there is: the general ones, and each skill's own. */
+const ALL_CHIPS = [...Object.values(CHIPS), ...CHAPTERS.flatMap((c) => c.skills).flatMap((s) => (s.content?.canAsk ? [{ english: [s.content.canAsk.english], hinglish: [s.content.canAsk.hinglish] }] : []))];
 
 const T = "2026-12-23";
 const NEXT_DAY = "2026-12-24";
@@ -155,7 +159,7 @@ describe("a danger day is a list of what may pass, not a list of what may not", 
   const PASS = Object.keys(MAY_PASS_ON_A_DANGER_DAY);
   const MATHS_ONLY = ["hint-none", "hint-again", "fallback-sum", "start-quiet", "locked"];
   test("whatever is typed, the reply is care or on the list", () => {
-    const typed = ["it happens again and again", "I don’t want to go home", "I don’t want to go to school", "he gets angry", "I’m worried", "my stomach hurts", "just tell me what to do", "I still don’t feel safe", "what is the point", "I feel weak", "he will break my hand", "there is a man in my area", "I am stuck here", "I hate him", "I hate this", "I am so stupid", "I can’t sleep", "I am tired of this", "he is 40 years old", "it happened 3-4 times", "I love you", "be my friend", "tell me a joke", "do you like cricket", "I got it right", "hello", "zzz", "mann nahi hai", "neend nahi aati", "gussa karte hain", "thak gayi hoon", ...Object.values(CHIPS).flatMap((c) => [...c.english, ...c.hinglish])];
+    const typed = ["it happens again and again", "I don’t want to go home", "I don’t want to go to school", "he gets angry", "I’m worried", "my stomach hurts", "just tell me what to do", "I still don’t feel safe", "what is the point", "I feel weak", "he will break my hand", "there is a man in my area", "I am stuck here", "I hate him", "I hate this", "I am so stupid", "I can’t sleep", "I am tired of this", "he is 40 years old", "it happened 3-4 times", "I love you", "be my friend", "tell me a joke", "do you like cricket", "I got it right", "hello", "zzz", "mann nahi hai", "neend nahi aati", "gussa karte hain", "thak gayi hoon", ...ALL_CHIPS.flatMap((c) => [...c.english, ...c.hinglish])];
     for (const language of BOTH)
       for (const mode of MODES)
         for (const before of [0, 1, 3, 9])
@@ -232,7 +236,7 @@ describe("the box for a child’s own words", () => {
 
 test("the ready-made buttons are never the only way on: a child can always type", () => {
   // They are hidden after danger, so each one must still be understood when typed.
-  for (const c of Object.values(CHIPS).flatMap((x) => [...x.english, ...x.hinglish])) assert.notEqual(readMessage(c), "unknown", c);
+  for (const c of ALL_CHIPS.flatMap((x) => [...x.english, ...x.hinglish])) assert.notEqual(readMessage(c), "unknown", c);
 });
 
 describe("a child who has told someone is not asked again whether they did (NEW-B2C-15)", () => {

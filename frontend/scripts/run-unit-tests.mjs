@@ -29,6 +29,7 @@ const UNITS = [
   "lib/listening.ts",
   "lib/memory.ts",
   "lib/chips.ts",
+  "lib/openNow.ts",
   "lib/buddy.ts",
   "lib/copy.ts",
   "lib/today.ts",

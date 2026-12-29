@@ -4,6 +4,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
 import { Field, useProblems } from "@/components/ui/Field";
 import { BOARDS, CLASSES, isOpen, nameProblem, saveChild, setChild, stepHref } from "@/lib/join";
+import { isOrAre, openNow } from "@/lib/openNow";
 import { CHILD } from "@/lib/sample/family";
 import { useJoin } from "./JoinProvider";
 import { OutlineNote, Step, useMove } from "./Step";
@@ -45,7 +46,7 @@ export function YourChild() {
           {closed ? (
             <div className="rounded-3xl border border-dashed border-line-field bg-surface p-5 leading-relaxed">
               <p className="font-semibold">{board} Class {classNumber} Isn’t Open Yet</p>
-              <p className="mt-1.5 text-content-muted">Only CBSE Class 5 Maths is open now. You can stop here, and nothing you typed is kept.</p>
+              <p className="mt-1.5 text-content-muted">Only {openNow()} {isOrAre()} open now. You can stop here, and nothing you typed is kept.</p>
               <ButtonLink href="/what-you-get" variant="secondary" className="mt-4">See What Is Open</ButtonLink>
             </div>
           ) : null}

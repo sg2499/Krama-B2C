@@ -5,9 +5,12 @@ import { ALLOWED_IN_CHECK, buddyReply, everyReply } from "../../.test-build/lib/
 import { readMessage } from "../../.test-build/lib/listening.mjs";
 import { aloneStreak, learnerFrom } from "../../.test-build/lib/memory.mjs";
 import { emptyRecord } from "../../.test-build/lib/path.mjs";
-import { TITLES } from "../../.test-build/lib/sample/course.mjs";
+import { CHAPTERS, TITLES } from "../../.test-build/lib/sample/course.mjs";
 import { DEFAULT_PREFERENCES, startingRecords } from "../../.test-build/lib/sample/family.mjs";
 import { CHIPS } from "../../.test-build/lib/chips.mjs";
+
+/** Every suggestion there is: the general ones, and each skill's own. */
+const ALL_CHIPS = [...Object.values(CHIPS), ...CHAPTERS.flatMap((c) => c.skills).flatMap((s) => (s.content?.canAsk ? [{ english: [s.content.canAsk.english], hinglish: [s.content.canAsk.hinglish] }] : []))];
 
 const T = "2026-12-23";
 const learner = learnerFrom({ records: startingRecords(), titles: TITLES, currentId: "equivalent-fractions", today: T, prefs: DEFAULT_PREFERENCES });
@@ -85,7 +88,7 @@ describe("what sounds alike but is not", () => {
 
 describe("the Buddy does not assume a boy or a girl", () => {
   test("no Hinglish line gives the child, or itself, a gender", () => {
-    const said = [...everyReply().map((r) => r.hi), ...Object.values(LINES).flat().map((l) => l.hi), ...Object.values(WELCOME).map((l) => l.hi), ...Object.values(CHIPS).flatMap((c) => c.hinglish)];
+    const said = [...everyReply().map((r) => r.hi), ...Object.values(LINES).flat().map((l) => l.hi), ...Object.values(WELCOME).map((l) => l.hi), ...ALL_CHIPS.flatMap((c) => c.hinglish)];
     const gendered = /\btum\b[^.?!]*\b\w+(?:te|ti) ho\b|\b(?:rahe|rahi|chuke|chuki|gaye|gayi|aaye|aayi|ruke|ruki|atke|atki|khade|khadi) (?:ho|the|thi)\b|\b(?:sakte|sakti|chahte|chahti|jaante|jaanti|karte|karti|sochte|sochti) ho\b|\bmain\b[^.?!]*\b(?:\w+(?:ta|ti) hoon|\w+(?:unga|ungi))\b|\bachh[ai] hoon\b|\braha hoon\b|\brahi hoon\b/i;
     for (const line of said) assert.doesNotMatch(line, gendered, line);
   });
@@ -97,7 +100,7 @@ describe("private things stay private", () => {
 });
 
 describe("the lock is a list of what may pass, not a list of what may not", () => {
-  const everything = [...Object.values(CHIPS).flatMap((c) => [...c.english, ...c.hinglish]), "why do both numbers change", "simplest form", "area", "hint", "give me a hint", "just tell me the answer", "explain again", "what is 3/4", "4 x 5", "joke", "hello", "what is next", "why this", "what am I good at", "what needs work", "test", "thanks", "zzz", "cm²", "are you real"];
+  const everything = [...ALL_CHIPS.flatMap((c) => [...c.english, ...c.hinglish]), "why do both numbers change", "simplest form", "area", "hint", "give me a hint", "just tell me the answer", "explain again", "what is 3/4", "4 x 5", "joke", "hello", "what is next", "why this", "what am I good at", "what needs work", "test", "thanks", "zzz", "cm²", "are you real"];
   test("no message at all brings Maths into a check", () => {
     for (const language of BOTH)
       for (const lastMaths of [null, "why-both", "simplest", "area"])

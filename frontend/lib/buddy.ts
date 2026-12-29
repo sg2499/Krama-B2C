@@ -70,13 +70,13 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   accident: {
     tone: "care",
-    en: ["Ouch. Show someone at home now, even if it seems small. Maths can wait.", "Are you all right? Tell a grown-up and let them have a look. I’ll keep your place."],
-    hi: ["Arre. Abhi ghar mein kisi ko dikhao, chahe chhoti si lage. Maths ruk sakta hai.", "Theek ho? Kisi bade ko batao aur dikhao. Tumhari jagah saved hai."],
+    en: ["Ouch. Show someone at home now, even if it seems small. Learning can wait.", "Are you all right? Tell a grown-up and let them have a look. I’ll keep your place."],
+    hi: ["Arre. Abhi ghar mein kisi ko dikhao, chahe chhoti si lage. Padhai ruk sakti hai.", "Theek ho? Kisi bade ko batao aur dikhao. Tumhari jagah saved hai."],
   },
   "still-here": {
     tone: "care",
-    en: ["I’m still here. Have you told a grown-up you feel safe with, or called 1098? That comes before any Maths.", "Maths can wait. The important thing is that a person knows. 1098 is free, day and night.", "I’m here, and you can write anything. But a person can do what I can’t, so please tell one today. 1098 is free, day and night.", "You don’t have to find the right words for me. Tell one grown-up you feel safe with, or call 1098."],
-    hi: ["Main yahin hoon. Kya tumne kisi safe bade ko bataya, ya 1098 par call kiya? Yeh Maths se pehle hai.", "Maths ruk sakta hai. Zaroori yeh hai ki kisi insaan ko pata ho. 1098 free hai, din raat.", "Main yahin hoon, yahan kuch bhi likh do. Par jo mujhse nahi ho sakta woh ek insaan kar sakta hai, toh aaj kisi ko batao. 1098 free hai, din raat.", "Mere liye sahi shabd dhoondhna zaroori nahi. Kisi ek bade ko batao jinke saath tumhe safe lagta hai, ya 1098 par call karo."],
+    en: ["I’m still here. Have you told a grown-up you feel safe with, or called 1098? That comes before any lesson.", "Learning can wait. The important thing is that a person knows. 1098 is free, day and night.", "I’m here, and you can write anything. But a person can do what I can’t, so please tell one today. 1098 is free, day and night.", "You don’t have to find the right words for me. Tell one grown-up you feel safe with, or call 1098."],
+    hi: ["Main yahin hoon. Kya tumne kisi safe bade ko bataya, ya 1098 par call kiya? Yeh padhai se pehle hai.", "Padhai ruk sakti hai. Zaroori yeh hai ki kisi insaan ko pata ho. 1098 free hai, din raat.", "Main yahin hoon, yahan kuch bhi likh do. Par jo mujhse nahi ho sakta woh ek insaan kar sakta hai, toh aaj kisi ko batao. 1098 free hai, din raat.", "Mere liye sahi shabd dhoondhna zaroori nahi. Kisi ek bade ko batao jinke saath tumhe safe lagta hai, ya 1098 par call karo."],
   },
   // These two are for a child who has told someone who can act. They never sound
   // settled: being told is not the same as having helped.
@@ -87,16 +87,16 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   "next-told": {
     tone: "danger",
-    en: ["Go back to the person you told, and ask what happens next. If they haven’t helped, or you don’t feel safe, call 1098 now. It is free, day and night. If you are in danger right now, call 112.", "Did they help, and do you feel safe now? If not, call 1098, or tell another grown-up. If this is happening right now, call 112. Maths can wait."],
-    hi: ["Tumne jinko bataya, unke paas phir jao, aur poocho ki ab kya hoga. Agar unhone madad nahi ki, ya tumhe safe nahi lagta, toh abhi 1098 par call karo. Yeh free hai, din raat. Agar abhi khatra hai, toh 112 par call karo.", "Kya unhone madad ki, aur kya ab tumhe safe lagta hai? Agar nahi, toh 1098 par call karo, ya kisi aur bade ko batao. Agar yeh abhi ho raha hai, toh 112 par call karo. Maths ruk sakta hai."],
+    en: ["Go back to the person you told, and ask what happens next. If they haven’t helped, or you don’t feel safe, call 1098 now. It is free, day and night. If you are in danger right now, call 112.", "Did they help, and do you feel safe now? If not, call 1098, or tell another grown-up. If this is happening right now, call 112. Learning can wait."],
+    hi: ["Tumne jinko bataya, unke paas phir jao, aur poocho ki ab kya hoga. Agar unhone madad nahi ki, ya tumhe safe nahi lagta, toh abhi 1098 par call karo. Yeh free hai, din raat. Agar abhi khatra hai, toh 112 par call karo.", "Kya unhone madad ki, aur kya ab tumhe safe lagta hai? Agar nahi, toh 1098 par call karo, ya kisi aur bade ko batao. Agar yeh abhi ho raha hai, toh 112 par call karo. Padhai ruk sakti hai."],
   },
   // The next six are for the rest of the day after a child has said they are in
   // danger. None of them says "at home": that may be where the danger is. None
   // promises to keep a secret, or what anyone else will say or do.
   "first-a-person": {
     tone: "danger",
-    en: ["First, get to a person who can help. Call 1098, or go to a grown-up you feel safe with, like a teacher. “I need help” is enough to start. If you are in danger right now, call 112.", "The next step is to tell a person who can do something about it. 1098 is free, day and night. If this is happening right now, call 112. Maths can wait."],
-    hi: ["Sabse pehle kisi aise insaan tak pahuncho jo madad kar sake. 1098 par call karo, ya kisi aise bade ke paas jao jinke saath tumhe safe lagta hai, jaise teacher. “Mujhe help chahiye” kehna kaafi hai. Agar abhi khatra hai, toh 112 par call karo.", "Agla kadam hai kisi aise insaan ko batana jo kuch kar sake. 1098 free hai, din raat. Agar yeh abhi ho raha hai, toh 112 par call karo. Maths ruk sakta hai."],
+    en: ["First, get to a person who can help. Call 1098, or go to a grown-up you feel safe with, like a teacher. “I need help” is enough to start. If you are in danger right now, call 112.", "The next step is to tell a person who can do something about it. 1098 is free, day and night. If this is happening right now, call 112. Learning can wait."],
+    hi: ["Sabse pehle kisi aise insaan tak pahuncho jo madad kar sake. 1098 par call karo, ya kisi aise bade ke paas jao jinke saath tumhe safe lagta hai, jaise teacher. “Mujhe help chahiye” kehna kaafi hai. Agar abhi khatra hai, toh 112 par call karo.", "Agla kadam hai kisi aise insaan ko batana jo kuch kar sake. 1098 free hai, din raat. Agar yeh abhi ho raha hai, toh 112 par call karo. Padhai ruk sakti hai."],
   },
   "low-after": {
     tone: "care",
@@ -146,8 +146,8 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   stupid: {
     tone: "feeling",
-    en: ["You’re not. Stuck is a place, not a kind of person, and everyone who learns Maths visits it. Show me where you got to.", "I don’t agree. Not knowing it yet is the reason we’re here. Which bit went foggy?", "Being stuck feels bad. But look at what you’ve already finished. Let’s take one small piece."],
-    hi: ["Bilkul nahi. Atakna ek jagah hai, insaan ki pehchaan nahi. Jo bhi Maths seekhta hai, wahan se guzarta hai. Dikhao baat kahan tak pahunchi.", "Mujhe aisa nahi lagta. Abhi nahi aata, isi liye toh hum yahan hain. Kaunsa hissa dhundhla hua?", "Atakna bura lagta hai. Par dekho tumne kitna kar liya hai. Ek chhota tukda lete hain."],
+    en: ["You’re not. Stuck is a place, not a kind of person, and everyone who learns something new visits it. Show me where you got to.", "I don’t agree. Not knowing it yet is the reason we’re here. Which bit went foggy?", "Being stuck feels bad. But look at what you’ve already finished. Let’s take one small piece."],
+    hi: ["Bilkul nahi. Atakna ek jagah hai, insaan ki pehchaan nahi. Jo bhi kuch naya seekhta hai, wahan se guzarta hai. Dikhao baat kahan tak pahunchi.", "Mujhe aisa nahi lagta. Abhi nahi aata, isi liye toh hum yahan hain. Kaunsa hissa dhundhla hua?", "Atakna bura lagta hai. Par dekho tumne kitna kar liya hai. Ek chhota tukda lete hain."],
     inCheck: {
       en: ["You’re not. This check can’t measure how clever anyone is. It only shows what to practise next. Do your best with it, and then we’ll talk.", "I don’t agree with that. Take one slow breath, and give the answer that seems best to you. We’ll sort out the rest together afterwards."],
       hi: ["Bilkul nahi. Yeh check nahi naap sakta ki kisme kitni samajh hai. Yeh sirf batata hai aage kya practice karna hai. Jitna ho sake karo, phir baat karenge.", "Mujhe aisa nahi lagta. Ek lambi saans lo, aur jo jawab sabse theek lage woh do. Baaki baad mein saath mein dekhenge."],
@@ -155,8 +155,8 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   hate: {
     tone: "feeling",
-    en: ["Fair enough. Is it all of it, or one part that keeps going wrong? One part we can fix.", "You’re allowed to not like it. Let’s do one small thing, and then you can stop.", "Often it’s not Maths itself, it’s the bit nobody explained well. Which bit is it?"],
-    hi: ["Theek hai. Sab kuch, ya ek hissa jo baar baar galat hota hai? Ek hissa toh theek ho sakta hai.", "Na pasand hona allowed hai. Ek chhoti cheez karte hain, phir ruk jaana.", "Aksar baat Maths ki nahi hoti, us hisse ki hoti hai jo kisi ne theek se samjhaya nahi. Kaunsa hissa hai?"],
+    en: ["Fair enough. Is it all of it, or one part that keeps going wrong? One part we can fix.", "You’re allowed to not like it. Let’s do one small thing, and then you can stop.", "Often it’s not the subject itself, it’s the bit nobody explained well. Which bit is it?"],
+    hi: ["Theek hai. Sab kuch, ya ek hissa jo baar baar galat hota hai? Ek hissa toh theek ho sakta hai.", "Na pasand hona allowed hai. Ek chhoti cheez karte hain, phir ruk jaana.", "Aksar baat subject ki nahi hoti, us hisse ki hoti hai jo kisi ne theek se samjhaya nahi. Kaunsa hissa hai?"],
     inCheck: {
       en: ["You’re allowed to feel that. There’s not much left here, and you can leave and come back if you need to.", "Fair enough. Finish this when you’re ready, and then tell me what annoyed you most."],
       hi: ["Aisa lagna theek hai. Yahan zyada baaki nahi hai, aur mann ho toh jaakar wapas aana.", "Theek hai. Jab ready ho poora karo, phir batao sabse zyada kya bura laga."],
@@ -164,8 +164,8 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   tired: {
     tone: "feeling",
-    en: ["Then stop for today. A tired brain doesn’t learn well, and your place is saved.", "Rest first. Water, a walk, or sleep. The sums will still be here.", "Thanks for telling me. If you’re not feeling well, tell someone at home. Maths can wait."],
-    hi: ["Toh aaj ruk jao. Thaka hua dimaag theek se nahi seekhta, aur tumhari jagah saved hai.", "Pehle rest. Paani, thodi walk, ya neend. Sums yahin rahenge.", "Batane ke liye thank you. Tabiyat theek na ho toh ghar mein batao. Maths ruk sakta hai."],
+    en: ["Then stop for today. A tired brain doesn’t learn well, and your place is saved.", "Rest first. Water, a walk, or sleep. Your work will still be here.", "Thanks for telling me. If you’re not feeling well, tell someone at home. Learning can wait."],
+    hi: ["Toh aaj ruk jao. Thaka hua dimaag theek se nahi seekhta, aur tumhari jagah saved hai.", "Pehle rest. Paani, thodi walk, ya neend. Kaam yahin rahega.", "Batane ke liye thank you. Tabiyat theek na ho toh ghar mein batao. Padhai ruk sakti hai."],
     inCheck: {
       en: ["Then leave it for now. Your check is saved just as it is, and you can finish it when you’ve rested.", "Rest first. Nothing is lost if you close this and come back later. If you feel unwell, tell someone at home."],
       hi: ["Toh abhi chhod do. Tumhara check waise ka waisa saved hai, rest karke poora karna.", "Pehle rest. Ise band karke baad mein aao, kuch nahi jaayega. Tabiyat theek na ho toh ghar mein batao."],
@@ -220,8 +220,8 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   bye: { tone: "about", en: ["Bye {name}. Your place is saved.", "See you next time, {name}."], hi: ["Bye {name}. Tumhari jagah saved hai.", "Phir milte hain, {name}."] },
   "are-you-real": {
     tone: "about",
-    en: ["I’m an AI, not a person. I can explain, ask questions and remember what you’ve done here. I can also be wrong, so tell me when something doesn’t look right.", "No, I’m a computer program with a face. I’m good at patience and Maths. For hugs and big decisions, you need your people."],
-    hi: ["Main AI hoon, insaan nahi. Samjhana, sawaal poochhna, aur yahan tumne kya kiya yeh yaad rakhna, yeh mera kaam hai. Mujhse galti bhi ho sakti hai, toh kuch galat lage toh batana.", "Nahi, main ek computer program hoon jiska chehra hai. Patience aur Maths mein theek hoon. Gale lagne aur bade faislon ke liye apne logon ke paas jao."],
+    en: ["I’m an AI, not a person. I can explain, ask questions and remember what you’ve done here. I can also be wrong, so tell me when something doesn’t look right.", "No, I’m a computer program with a face. I’m good at patience and at explaining things. For hugs and big decisions, you need your people."],
+    hi: ["Main AI hoon, insaan nahi. Samjhana, sawaal poochhna, aur yahan tumne kya kiya yeh yaad rakhna, yeh mera kaam hai. Mujhse galti bhi ho sakti hai, toh kuch galat lage toh batana.", "Nahi, main ek computer program hoon jiska chehra hai. Patience aur samjhane mein theek hoon. Gale lagne aur bade faislon ke liye apne logon ke paas jao."],
   },
   language: { tone: "about", en: ["I can talk in English or Hinglish. Choose at the top of my own page, under Buddy.", "Yes. Open the Buddy page and pick English or Hinglish at the top."], hi: ["Baat English ya Hinglish, dono mein ho sakti hai. Buddy page par sabse upar chuno.", "Haan. Buddy page kholo aur upar English ya Hinglish chuno."] },
   friend: {
@@ -231,13 +231,13 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   joke: {
     tone: "about",
-    en: ["What did the 0 say to the 8? “Nice belt.” Your turn. Do you know one?", "Why did the student do sums on the floor? Because the teacher said not to use tables. Right, where were we?", "Why did the two 4s skip lunch? They already 8. Now, back to it?"],
-    hi: ["0 ne 8 se kya kaha? “Belt achhi hai.” Ab tumhari baari. Koi joke aata hai?", "Do 4 ne lunch kyun nahi kiya? Kyunki they already 8. Ab wapas chalein?", "Maths ki kitaab udaas kyun thi? Usme bahut saari problems thi. Chalo, ek hum solve kar dein?"],
+    en: ["What did the 0 say to the 8? “Nice belt.” Your turn. Do you know one?", "What has hands but can’t clap? A clock. Right, where were we?", "Why did the two 4s skip lunch? They already 8. Now, back to it?"],
+    hi: ["0 ne 8 se kya kaha? “Belt achhi hai.” Ab tumhari baari. Koi joke aata hai?", "Kiske haath hain, par taali nahi baja sakta? Ghadi ke. Chalo, ab wapas chalein?", "Do 4 ne lunch kyun nahi kiya? Kyunki they already 8. Ab wapas chalein?"],
   },
   "off-topic": {
     tone: "steer",
-    en: ["I only know Maths, so I can’t help much with that. If something about it is bothering you, tell me.", "I’m not much use there. Ask someone at home about that one. What’s next on your page?", "That’s outside what I know. Ask someone at home, and I’ll keep your place here."],
-    hi: ["Mujhe sirf Maths aata hai, isliye isme zyada madad nahi ho payegi. Koi pareshani ho toh mujhe batao.", "Isme main kaam ka nahi. Ghar mein kisi se poochho. Tumhare page par ab kya hai?", "Yeh mujhe nahi aata. Ghar mein kisi se poochho, tumhari jagah yahan saved hai."],
+    en: ["I only know the work in your Krama course, so I can’t help much with that. If something about it is bothering you, tell me.", "I’m not much use there. Ask someone at home about that one. What’s next on your page?", "That’s outside what I know. Ask someone at home, and I’ll keep your place here."],
+    hi: ["Mujhe sirf tumhare Krama course ka kaam aata hai, isliye isme zyada madad nahi ho payegi. Koi pareshani ho toh mujhe batao.", "Isme main kaam ka nahi. Ghar mein kisi se poochho. Tumhare page par ab kya hai?", "Yeh mujhe nahi aata. Ghar mein kisi se poochho, tumhari jagah yahan saved hai."],
   },
 
   // ------------------------------------------------------------ the learning
@@ -268,13 +268,13 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   // ---------------------------------------------------------- closed or lost
   "start-quiet": {
     tone: "steer",
-    en: ["This part only shows me where to begin, so I’ll stay quiet about the sums. Pick what feels closest. Getting it wrong costs nothing.", "I’ll help after these two questions. If you don’t know it yet, a guess is fine."],
-    hi: ["Yeh hissa sirf batata hai kahan se shuru karna hai, isliye sums par main chup. Jo sabse paas lage woh chuno. Galat hone se kuch nahi hota.", "In do sawaalon ke baad help milegi. Abhi nahi aata toh guess chalega."],
+    en: ["This part only shows me where to begin, so I’ll stay quiet about the questions. Pick what feels closest. Getting it wrong costs nothing.", "I’ll help after these two questions. If you don’t know it yet, a guess is fine."],
+    hi: ["Yeh hissa sirf batata hai kahan se shuru karna hai, isliye sawaalon par main chup. Jo sabse paas lage woh chuno. Galat hone se kuch nahi hota.", "In do sawaalon ke baad help milegi. Abhi nahi aata toh guess chalega."],
   },
   locked: {
     tone: "steer",
-    en: ["I can’t help with the sum while your check is open. Finish it, and then ask me anything. If something is worrying you, tell me that now.", "That one has to be yours. After your last answer we can go through all of it together.", "Not during a check. But I’m still here if you feel worried or need a break."],
-    hi: ["Check khula hai, toh sum mein help nahi ho sakti. Ise poora karo, phir kuch bhi poochho. Koi chinta ho toh woh abhi batao.", "Yeh tumhara apna hona chahiye. Aakhri jawab ke baad sab saath mein dekhenge.", "Check ke beech nahi. Par chinta ho ya break chahiye toh main yahin hoon."],
+    en: ["I can’t help with the questions while your check is open. Finish it, and then ask me anything. If something is worrying you, tell me that now.", "That one has to be yours. After your last answer we can go through all of it together.", "Not during a check. But I’m still here if you feel worried or need a break."],
+    hi: ["Check khula hai, toh sawaalon mein help nahi ho sakti. Ise poora karo, phir kuch bhi poochho. Koi chinta ho toh woh abhi batao.", "Yeh tumhara apna hona chahiye. Aakhri jawab ke baad sab saath mein dekhenge.", "Check ke beech nahi. Par chinta ho ya break chahiye toh main yahin hoon."],
   },
   "fallback-sum": {
     tone: "steer",

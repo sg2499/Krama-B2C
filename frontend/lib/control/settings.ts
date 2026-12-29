@@ -103,7 +103,7 @@ export const practiceNow = (c: Control): number => Number.parseInt(forEveryone(c
 const WORDS = ["none", "one", "two", "three", "four", "five", "six"];
 const word = (n: number) => WORDS[n] ?? String(n);
 export const FIXED_RULES: readonly { name: string; line: string }[] = [
-  { name: "What Mastered Means", line: `${capital(word(STEP_SIZE.check))} of ${word(STEP_SIZE.check)} right, alone, with all Maths help closed. Then ${word(STEP_SIZE.followup)} different ones right, ${FOLLOW_UP_DAYS} days later.` },
+  { name: "What Mastered Means", line: `${capital(word(STEP_SIZE.check))} of ${word(STEP_SIZE.check)} right, alone, with no help on the questions. Then ${word(STEP_SIZE.followup)} different ones right, ${FOLLOW_UP_DAYS} days later.` },
   { name: "No Question Twice", line: "A child never gets a question in a check that they have seen before." },
   { name: "Who Marks", line: "The answer is compared with an answer a person approved. No AI marks anything." },
   { name: "What a Child Sees", line: "Only questions that a person has approved." },

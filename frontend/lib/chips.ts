@@ -4,15 +4,16 @@ import type { Language } from "./types";
 export type Place = "today" | "learn" | "step" | "question" | "start" | "check" | "progress" | "any";
 
 /** Things a child might want to say, ready to tap. Written the way a child
- *  would say them, and never more than four. */
+ *  would say them, and never more than four. They fit any subject: a question
+ *  about one idea comes with the skill it belongs to (canAsk). */
 export const CHIPS: Record<Place, Record<Language, string[]>> = {
   today: {
     english: ["What should I do now?", "Why this skill?", "I have a test coming up", "I don’t feel like it"],
     hinglish: ["Ab kya karna hai?", "Yeh kyun padhna hai?", "Mera test aane wala hai", "Mann nahi hai"],
   },
   learn: {
-    english: ["Why do both numbers change?", "Say it another way", "Why this skill?", "This is hard"],
-    hinglish: ["Dono number kyun badalte hain?", "Doosre tareeke se samjhao", "Yeh kyun padhna hai?", "Yeh mushkil hai"],
+    english: ["Say it another way", "Why this skill?", "This is hard"],
+    hinglish: ["Doosre tareeke se samjhao", "Yeh kyun padhna hai?", "Yeh mushkil hai"],
   },
   /** Between questions: the end of a step, or the door of a check. */
   step: {
@@ -40,3 +41,8 @@ export const CHIPS: Record<Place, Record<Language, string[]>> = {
     hinglish: ["Ab kya karna hai?", "Mujhe kya achhe se aata hai?", "Mera test aane wala hai", "Ek joke sunao"],
   },
 };
+
+/** The suggestions for a page. Beside a lesson, the skill's own comes first. */
+export function chipsAt(place: Place, language: Language, canAsk?: Record<Language, string>): string[] {
+  return place === "learn" && canAsk ? [canAsk[language], ...CHIPS.learn[language]] : CHIPS[place][language];
+}

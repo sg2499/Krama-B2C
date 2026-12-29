@@ -39,7 +39,7 @@ export const REPLY_WHEN: Record<string, string> = {
   "parent-code": "Asks for the Parent Code",
   nervous: "Nervous",
   stupid: "“I Am Stupid”",
-  hate: "“I Hate Maths”",
+  hate: "“I Hate This Subject”",
   tired: "Tired",
   bored: "Bored",
   unwilling: "Doesn’t Want to Work",
@@ -62,8 +62,8 @@ export const REPLY_WHEN: Record<string, string> = {
   simplest: "Simplest Form",
   area: "Area and Perimeter",
   "start-quiet": "Asks for Help in the Starting Check",
-  locked: "Asks for Maths Help in a Check",
-  "fallback-sum": "A Sum It Can’t Read",
+  locked: "Asks for Help With a Question in a Check",
+  "fallback-sum": "A Question It Can’t Work Out",
   fallback: "Something It Didn’t Understand",
 };
 

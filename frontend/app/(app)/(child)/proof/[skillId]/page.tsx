@@ -111,7 +111,7 @@ function Moment({ title, date, note, locked = false, skill, answers }: { title: 
       {locked ? (
         <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-content-brand">
           <Lock className="h-4 w-4" aria-hidden />
-          All Maths help closed. One try each.
+          No help on the questions. One try each.
         </p>
       ) : null}
       {skill && answers ? (

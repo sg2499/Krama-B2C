@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field, useProblems } from "@/components/ui/Field";
 import { anotherChild, emailProblem, mobileProblem, nameProblem, sendCode, setParent, stepHref, type Parent } from "@/lib/join";
+import { isOrAre, openNow } from "@/lib/openNow";
 import { CHILD } from "@/lib/sample/family";
 import { useKept } from "../useKept";
 import { useJoin } from "./JoinProvider";
@@ -35,7 +36,7 @@ export function You() {
     <Step
       step="you"
       title={j.another ? "Set Up Another Child" : "Set Up Your Child’s Account"}
-      lead="A parent or guardian fills this in, once, in five short steps. Then your child takes over. CBSE Class 5 Maths is open now."
+      lead={`A parent or guardian fills this in, once, in five short steps. Then your child takes over. ${openNow()} ${isOrAre()} open now.`}
     >
       {begunAgain ? (
         <p role="status" className="mt-6 rounded-2xl border border-line-strong bg-surface px-4 py-3 leading-relaxed">
