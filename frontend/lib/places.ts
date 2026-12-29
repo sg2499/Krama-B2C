@@ -5,7 +5,7 @@
 /** A step of a skill: the room a question is asked in. */
 export const isRoom = (path: string): boolean => path.startsWith("/step/");
 
-export const isWhole = (path: string): boolean => ["/today", "/welcome", "/learn"].includes(path) || path.startsWith("/learn/") || isRoom(path);
+export const isWhole = (path: string): boolean => ["/today", "/welcome", "/learn"].includes(path) || ["/learn/", "/skill/", "/lesson/"].some((p) => path.startsWith(p)) || isRoom(path);
 
 /** The skill a page is about, from its address. */
 export const skillIn = (path: string): string | null => /^\/(?:skill|lesson|step|recovery)\/([^/]+)/.exec(path)?.[1] ?? null;

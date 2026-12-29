@@ -3,11 +3,13 @@
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { HelpClosed } from "@/components/HelpClosed";
-import { Missing } from "@/components/Missing";
-import { LessonView } from "@/components/path/LessonView";
+import { ChapterBand } from "@/components/learn/ChapterBand";
+import { LessonAloud, LessonBody } from "@/components/path/LessonView";
+import { Back } from "@/components/ui/Back";
 import { ButtonLink } from "@/components/ui/Button";
 import { findSkill } from "@/lib/sample/course";
 import { useHome } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export default function LessonPage() {
   const { skillId } = useParams<{ skillId: string }>();
@@ -19,18 +21,33 @@ export default function LessonPage() {
   }, [lock, q, skillId, noteHelp]);
   if (!skill?.content)
     return (
-      <Missing title="No Lesson Here Yet" href="/learn" action="See All Chapters">
-        This outline has lessons for Equivalent Fractions and for Perimeter and Area.
-      </Missing>
+      <ChapterBand title="No Lesson Here Yet">
+        <p className="leading-relaxed">This outline has lessons for Equivalent Fractions and for Perimeter and Area.</p>
+        <ButtonLink href="/learn" size="xl" fullWidth className="mt-5">See All Chapters</ButtonLink>
+      </ChapterBand>
     );
   return (
     <HelpClosed>
-      <div className="mx-auto max-w-3xl">
-        <LessonView skill={skill} />
-        <ButtonLink href={`/skill/${skill.id}`} variant="secondary" size="lg" className="mt-10">
-          Back to the Skill
-        </ButtonLink>
-      </div>
+      <section className="k-night k-under-top k-band">
+        <div className="k-row">
+          <div className="on-ink k-lesson-top">
+            <div className="min-w-0">
+              <Back onNight href={`/skill/${skill.id}`}>Back to the Skill</Back>
+              <h1 className={cn("k-skill-title", skill.title.length > 24 && "k-skill-title-long")}>{skill.title}</h1>
+              <p className="k-lead k-night-soft k-skill-goal">{skill.content.lesson.goal}</p>
+            </div>
+            <LessonAloud skill={skill} onNight />
+          </div>
+        </div>
+      </section>
+      <section className="k-paper">
+        <div className="k-edge">
+          <LessonBody skill={skill} />
+          <ButtonLink href={`/skill/${skill.id}`} variant="secondary" size="xl" className="mt-7">
+            Back to the Skill
+          </ButtonLink>
+        </div>
+      </section>
     </HelpClosed>
   );
 }

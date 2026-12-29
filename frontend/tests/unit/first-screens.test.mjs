@@ -104,9 +104,9 @@ describe("the gold end of a heading", () => {
 });
 
 describe("which pages fill the window", () => {
-  test("Today, Learn, a chapter, Welcome and a step", () => {
-    for (const p of ["/today", "/learn", "/learn/ch2", "/welcome", "/step/x"]) assert.ok(isWhole(p), p);
-    for (const p of ["/", "/skill/x", "/lesson/x", "/learning", "/todays", "/plan", "/proof/x", "/buddy", "/account"]) assert.ok(!isWhole(p), p);
+  test("Today, Learn, a chapter, a skill, its lesson, Welcome and a step", () => {
+    for (const p of ["/today", "/learn", "/learn/ch2", "/skill/x", "/lesson/x", "/welcome", "/step/x"]) assert.ok(isWhole(p), p);
+    for (const p of ["/", "/skill", "/lesson", "/learning", "/todays", "/plan", "/proof/x", "/buddy", "/account"]) assert.ok(!isWhole(p), p);
     assert.ok(isRoom("/step/x") && !isRoom("/learn/ch2") && !isRoom("/stepping"));
   });
   test("no file keeps its own list of them", () => {

@@ -35,7 +35,7 @@ export const LINES = {
     { en: "{title} will help at school too. Two questions to start.", hi: "{title} school mein bhi kaam aayega. Do sawaal se shuru." },
   ],
   "today-learn": [
-    { en: "Now I know where to begin. One short lesson, and there is a picture you can move.", hi: "Ab pata hai kahan se shuru karna hai. Ek chhota lesson, aur ek picture jo tumhare haath se hilti hai." },
+    { en: "Now I know where to begin. One short lesson, and there is a picture you can change.", hi: "Ab pata hai kahan se shuru karna hai. Ek chhota lesson, aur ek picture jo tumhare haath se badalti hai." },
     { en: "Next is the idea behind {title}. Read it slowly. I’m right here if a line doesn’t make sense.", hi: "Ab {title} ke peeche ka idea. Aaram se padho. Koi line samajh na aaye toh main yahin hoon." },
     { en: "One idea today, not ten. Play with the picture before you read the example.", hi: "Aaj ek hi idea, das nahi. Example padhne se pehle picture ke saath khelo." },
   ],

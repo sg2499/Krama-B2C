@@ -10,6 +10,13 @@ const TONES: Record<SkillStatus, string> = {
   mastered: "bg-jade-600 text-white",
 };
 
-export function StatusTag({ status, className }: { status: SkillStatus; className?: string }) {
-  return <span className={cn("inline-flex h-7 shrink-0 items-center rounded-full px-3 text-xs font-semibold", TONES[status], className)}>{STATUS_NAME[status]}</span>;
+/** On a night page. The others are light enough as they are. */
+const NIGHT: Partial<Record<SkillStatus, string>> = {
+  "not-started": "bg-white/15 text-white",
+  learning: "bg-white/15 text-white",
+  mastered: "bg-jade-200 text-jade-900",
+};
+
+export function StatusTag({ status, onNight = false, className }: { status: SkillStatus; onNight?: boolean; className?: string }) {
+  return <span className={cn("inline-flex h-7 shrink-0 items-center rounded-full px-3 text-xs font-semibold", (onNight && NIGHT[status]) || TONES[status], className)}>{STATUS_NAME[status]}</span>;
 }
