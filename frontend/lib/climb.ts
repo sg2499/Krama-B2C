@@ -12,7 +12,9 @@ export type Climb = {
   at: number;
   /** That step is waiting for the child. Without this it is one already done. */
   now: boolean;
-  steps: { step: StepKey; lit: boolean }[];
+  /** `done`: finished, so not one that was never needed. `tick`: done, and the
+   *  light has moved on from it. */
+  steps: { step: StepKey; lit: boolean; done: boolean; tick: boolean }[];
   /** The picture in words, for a child who hears the page. */
   said: string;
 };
@@ -23,7 +25,7 @@ export function climbOf(states: Record<StepKey, StepState>): Climb {
   const said = [`${STEPS.filter((step) => states[step] === "done").length} of ${STEPS.length} steps done.`];
   for (const step of STEPS) if (states[step] === "skipped") said.push(`${STEP_NAME[step]} was not needed.`);
   if (here >= 0) said.push(`You are on ${STEP_NAME[STEPS[here]!]}.`);
-  return { at, now: here >= 0, steps: STEPS.map((step, i) => ({ step, lit: i <= at })), said: said.join(" ") };
+  return { at, now: here >= 0, steps: STEPS.map((step, i) => ({ step, lit: i <= at, done: states[step] === "done", tick: states[step] === "done" && i !== at })), said: said.join(" ") };
 }
 
 /** Where things sit in the pictures, in hundredths of their width and height.

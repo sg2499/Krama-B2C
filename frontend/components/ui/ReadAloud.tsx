@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { Square, Volume2 } from "lucide-react";
 import type { Language } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 /** Reads a passage aloud in the device's own voice. No sound is downloaded and
  *  no words are sent anywhere. Hidden on a device that has no voice. */
-export function ReadAloud({ text, language = "english", label = "Read Aloud" }: { text: string; language?: Language; label?: string }) {
+export function ReadAloud({ text, language = "english", label = "Read Aloud", onNight = false }: { text: string; language?: Language; label?: string; onNight?: boolean }) {
   const [ready, setReady] = useState(false);
   const [speaking, setSpeaking] = useState(false);
 
@@ -43,7 +44,10 @@ export function ReadAloud({ text, language = "english", label = "Read Aloud" }: 
     <button
       type="button"
       onClick={toggle}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-content-brand hover:bg-surface-brand"
+      className={cn(
+        "inline-flex items-center gap-2 font-semibold",
+        onNight ? "h-12 shrink-0 rounded-[0.875rem] border border-white/30 bg-white/10 px-5 text-white hover:bg-white/20" : "min-h-11 rounded-full px-3 text-sm text-content-brand hover:bg-surface-brand",
+      )}
     >
       <Icon className="h-4 w-4" aria-hidden />
       {speaking ? "Stop Reading" : label}

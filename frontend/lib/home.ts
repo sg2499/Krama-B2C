@@ -1,8 +1,8 @@
 import { DEFAULT_PREFERENCES, startingRecords } from "./sample/family";
 import type { Day } from "./dates";
-import { openCheck } from "./path";
+import { emptyRecord, openCheck } from "./path";
 import { buddyNow, type State } from "./talk";
-import type { BuddyChoice, Preferences } from "./types";
+import type { BuddyChoice, Preferences, SkillRecord } from "./types";
 
 /** How the outline's one record begins, is read back, and changes when a parent
  *  says yes or no to the Buddy. Kept apart from the screens so it can be tested. */
@@ -47,6 +47,17 @@ export const meet = (s: State, prefs: Preferences, heard: boolean): State => ({ 
 export const meetBuddy = (s: State, heard: boolean): State => ({ ...s, metBuddy: metNow(s, heard) });
 /** It never arrives in the middle of a check. */
 const metNow = (s: State, heard: boolean): boolean => s.metBuddy || (heard === true && s.buddy === "on" && !openCheck(s.records));
+
+/**
+ * One skill's record is changed, and the day is a working day again. When there
+ * is nothing to change, it is the very same state, so a page that notes
+ * something as it is drawn comes to rest.
+ */
+export function editRecord(s: State, id: string, how: (r: SkillRecord) => SkillRecord): State {
+  const was = s.records[id] ?? emptyRecord();
+  const now = how(was);
+  return now === was && s.stoppedOn === null ? s : { ...s, stoppedOn: null, records: { ...s.records, [id]: now } };
+}
 
 /** A child says a question looks wrong. Once for each question. */
 export const report = (s: State, questionId: string, reason: string, given: string | null, on: Day): State => (s.reports.some((r) => r.questionId === questionId) ? s : { ...s, reports: [...s.reports, { questionId, reason, given, on }] });

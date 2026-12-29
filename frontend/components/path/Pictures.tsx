@@ -3,47 +3,69 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
+/** The place for a picture a child can change: the picture, what it shows now,
+ *  and the ways to change it in one bar. Every lesson's picture stands in it. */
+function PictureFrame<T extends string | number>({
+  children,
+  shows,
+  note,
+  label,
+  ways,
+  chosen,
+  onChoose,
+}: {
+  children: React.ReactNode;
+  shows: string;
+  note: string;
+  /** What the bar is for, for a child who hears the page. */
+  label: string;
+  ways: { value: T; name: string }[];
+  chosen: T;
+  onChoose: (value: T) => void;
+}) {
+  return (
+    <figure className="k-picture">
+      {children}
+      <figcaption aria-live="polite">
+        <strong>{shows}</strong>
+        <span>{note}</span>
+      </figcaption>
+      <div className="k-ways" role="group" aria-label={label}>
+        {ways.map(({ value, name }) => (
+          <button key={value} type="button" aria-pressed={chosen === value} onClick={() => onChoose(value)}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
+const CUTS = [1, 2, 3];
+
 /** Split a strip into smaller equal pieces and watch the share stay the same. */
 export function FractionPicture() {
   const [split, setSplit] = useState(1);
   const [parts, shaded] = [3 * split, 2 * split];
   return (
-    <figure className="paper-grid rounded-3xl border border-line bg-surface p-4 sm:p-6">
-      <div className="flex h-20 overflow-hidden rounded-xl border-2 border-brand-700 sm:h-24" role="img" aria-label={`A strip cut into ${parts} equal pieces, with ${shaded} shaded.`}>
-        {Array.from({ length: parts }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              "flex-1 transition-colors duration-300",
-              i < shaded ? "bg-saffron-300" : "bg-surface",
-              i > 0 && (i % split === 0 ? "border-l-2 border-brand-700" : "border-l-2 border-dashed border-brand-400"),
-            )}
-          />
+    <PictureFrame
+      shows={`${shaded} of ${parts} pieces`}
+      note={split === 1 ? "Now split every piece." : "More pieces, and the same amount shaded."}
+      label="Split each piece"
+      ways={[1, 2, 3, 4].map((n) => ({ value: n, name: n === 1 ? "As It Was" : `Split in ${n}` }))}
+      chosen={split}
+      onChoose={setSplit}
+    >
+      <div className="k-strip" role="img" aria-label={`A strip cut into ${parts} equal pieces, with ${shaded} shaded.`}>
+        {[true, true, false].map((full, i) => (
+          <span key={i} className={cn(full && "k-strip-full")}>
+            {CUTS.map((cut) => (
+              <i key={cut} style={{ left: `${cut < split ? (100 * cut) / split : 100}%`, transform: `scaleY(${cut < split ? 1 : 0})` }} />
+            ))}
+          </span>
         ))}
       </div>
-      <figcaption className="mt-4 text-center" aria-live="polite">
-        <span className="font-display text-2xl font-semibold tabular-nums">
-          {shaded} of {parts} pieces
-        </span>
-        <span className="mt-1 block text-content-muted">{split === 1 ? "Now split every piece." : "More pieces, and the same amount shaded."}</span>
-      </figcaption>
-      <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Split each piece">
-        {[1, 2, 3, 4].map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-pressed={split === n}
-            onClick={() => setSplit(n)}
-            className={cn(
-              "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors",
-              split === n ? "border-brand-700 bg-brand-700 text-white" : "border-line-strong bg-surface text-content hover:border-brand-400",
-            )}
-          >
-            {n === 1 ? "As It Was" : `Split in ${n}`}
-          </button>
-        ))}
-      </div>
-    </figure>
+    </PictureFrame>
   );
 }
 
@@ -52,42 +74,29 @@ export function AreaPicture() {
   const [view, setView] = useState<"edge" | "inside">("edge");
   const [cols, rows, size] = [5, 2, 44];
   return (
-    <figure className="paper-grid rounded-3xl border border-line bg-surface p-4 sm:p-6">
-      <svg viewBox={`-12 -12 ${cols * size + 24} ${rows * size + 24}`} role="img" aria-label="A rectangle 5 cm long and 2 cm wide, made of ten unit squares." className="mx-auto w-full max-w-sm">
-        {Array.from({ length: cols * rows }, (_, i) => (
-          <rect
-            key={i}
-            x={(i % cols) * size}
-            y={Math.floor(i / cols) * size}
-            width={size}
-            height={size}
-            fill={view === "inside" ? "#FBC559" : "#FFFFFF"}
-            stroke={view === "inside" ? "#3C3489" : "#CFCBF0"}
-            strokeWidth="1.5"
-          />
-        ))}
-        <rect width={cols * size} height={rows * size} fill="none" stroke={view === "edge" ? "#D06B06" : "#3C3489"} strokeWidth={view === "edge" ? 7 : 2} strokeLinejoin="round" />
+    <PictureFrame
+      shows={view === "edge" ? "Perimeter: 14 cm" : "Area: 10 cm²"}
+      note={view === "edge" ? "5 + 2 + 5 + 2, all the way round." : "Two rows of five squares."}
+      label="What to look at"
+      ways={[
+        { value: "edge", name: "Around the Edge" },
+        { value: "inside", name: "The Space Inside" },
+      ]}
+      chosen={view}
+      onChoose={setView}
+    >
+      <svg viewBox={`-6 -6 ${cols * size + 12} ${rows * size + 12}`} role="img" aria-label="A rectangle 5 cm long and 2 cm wide, made of ten unit squares." className="k-shape">
+        <defs>
+          <linearGradient id="k-shape-gold" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stopColor="#FFDC8C" />
+            <stop offset="1" stopColor="#F7AE35" />
+          </linearGradient>
+        </defs>
+        <rect width={cols * size} height={rows * size} rx="6" fill={view === "inside" ? "url(#k-shape-gold)" : "#FFFFFF"} />
+        {Array.from({ length: cols - 1 }, (_, i) => <path key={`c${i}`} d={`M${(i + 1) * size} 0V${rows * size}`} stroke={view === "inside" ? "#3C3489" : "#CFCBF0"} strokeWidth="1.5" />)}
+        {Array.from({ length: rows - 1 }, (_, i) => <path key={`r${i}`} d={`M0 ${(i + 1) * size}H${cols * size}`} stroke={view === "inside" ? "#3C3489" : "#CFCBF0"} strokeWidth="1.5" />)}
+        <rect width={cols * size} height={rows * size} rx="6" fill="none" stroke={view === "edge" ? "#D06B06" : "#3C3489"} strokeWidth={view === "edge" ? 7 : 2} strokeLinejoin="round" />
       </svg>
-      <figcaption className="mt-4 text-center" aria-live="polite">
-        <span className="font-display text-2xl font-semibold">{view === "edge" ? "Perimeter: 14 cm" : "Area: 10 cm²"}</span>
-        <span className="mt-1 block text-content-muted">{view === "edge" ? "5 + 2 + 5 + 2, all the way round." : "Two rows of five squares."}</span>
-      </figcaption>
-      <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="What to look at">
-        {(["edge", "inside"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={view === v}
-            onClick={() => setView(v)}
-            className={cn(
-              "min-h-11 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors",
-              view === v ? "border-brand-700 bg-brand-700 text-white" : "border-line-strong bg-surface hover:border-brand-400",
-            )}
-          >
-            {v === "edge" ? "Around the Edge" : "The Space Inside"}
-          </button>
-        ))}
-      </div>
-    </figure>
+    </PictureFrame>
   );
 }

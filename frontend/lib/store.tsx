@@ -6,7 +6,7 @@ import type { Mode } from "./buddy";
 import { CONTROL_KEY, buddyForEveryone } from "./forEveryone";
 import { KEPT_KEY } from "./kept";
 import { handed, received } from "./handOver";
-import { beginAgain, helloFirst, helloWaits, meet, meetBuddy, named, openState, report, setBuddy } from "./home";
+import { beginAgain, editRecord, helloFirst, helloWaits, meet, meetBuddy, named, openState, report, setBuddy } from "./home";
 import { emptyRecord, nextFor, openCheck, STEP_SIZE, type Next } from "./path";
 import { CURRENT_SKILL_ID } from "./sample/course";
 import { SAMPLE_START } from "./sample/family";
@@ -148,8 +148,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!state) return null;
     const today = addDays(SAMPLE_START, state.daysAhead);
     const recordOf = (id: string) => state.records[id] ?? emptyRecord();
-    const editRecord = (id: string, edit: (r: SkillRecord) => SkillRecord) =>
-      change((s) => ({ ...s, stoppedOn: null, records: { ...s.records, [id]: edit(s.records[id] ?? emptyRecord()) } }));
+    const edit = (id: string, how: (r: SkillRecord) => SkillRecord) => change((s) => editRecord(s, id, how));
     return {
       ...state,
       today,
@@ -171,7 +170,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setLanguage: (language) => change((s) => ({ ...s, language })),
       saveAnswer: (id, step, given) => {
         change((s) => (s.openQuestion?.questionId === given.questionId ? { ...s, openQuestion: null } : s));
-        editRecord(id, (r) => {
+        edit(id, (r) => {
           const answer: Answer = { ...given, helped: given.helped || Boolean(r.helpedOn?.includes(given.questionId)), on: today };
           if (step === "check" || step === "followup") {
             const check = r[step] ?? { openedOn: today, answers: [] };
@@ -184,10 +183,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         });
       },
       noteHelp: (id, questionId) =>
-        editRecord(id, (r) => (r.helpedOn?.includes(questionId) ? r : { ...r, helpedOn: [...(r.helpedOn ?? []), questionId] })),
-      finishLesson: (id) => editRecord(id, (r) => (r.learnedOn ? r : { ...r, learnedOn: today })),
-      openCheckFor: (id, step) => editRecord(id, (r) => (r[step] ? r : { ...r, [step]: { openedOn: today, answers: [] } })),
-      finishRecovery: (id) => editRecord(id, (r) => ({ ...r, recoveredOn: today })),
+        edit(id, (r) => (r.helpedOn?.includes(questionId) ? r : { ...r, helpedOn: [...(r.helpedOn ?? []), questionId] })),
+      finishLesson: (id) => edit(id, (r) => (r.learnedOn ? r : { ...r, learnedOn: today })),
+      openCheckFor: (id, step) => edit(id, (r) => (r[step] ? r : { ...r, [step]: { openedOn: today, answers: [] } })),
+      finishRecovery: (id) => edit(id, (r) => ({ ...r, recoveredOn: today })),
       stopForToday: () => change((s) => ({ ...s, stoppedOn: today })),
       say: (text) => {
         // Krama is asked again as it is sent: the screen may be a moment behind.

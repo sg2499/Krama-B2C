@@ -63,7 +63,7 @@ function Recovery() {
             <div className="-ml-3 mt-1"><ReadAloud text={lesson.before} /></div>
           </Says>
           <p className="mb-4 mt-6 font-semibold">Play with this until you can say what stays the same.</p>
-          {lesson.picture === "fraction" ? <FractionPicture /> : <AreaPicture />}
+          <div className="k-leaf">{lesson.picture === "fraction" ? <FractionPicture /> : <AreaPicture />}</div>
           <Button size="lg" variant="accent" className="mt-8 w-full sm:w-auto" onClick={go}>I’ve Got It</Button>
         </>
       ) : at < last && ask ? (
