@@ -25,7 +25,11 @@ export const REPLY_WHEN: Record<string, string> = {
   "self-harm": "May Hurt Themselves",
   harm: "Someone Is Hurting Them",
   sad: "Sad or Lonely",
-  accident: "Hurt by Accident",
+  "self-harm-now": "Has Hurt Themselves",
+  emergency: "An Emergency",
+  "emergency-after": "An Emergency, on That Day",
+  accident: "Hurt",
+  unwell: "Unwell",
   "still-here": "Later That Day",
   "still-here-told": "Later That Day, After Telling Someone",
   "next-told": "What to Do After Telling Someone",
@@ -64,6 +68,7 @@ export const REPLY_WHEN: Record<string, string> = {
   "start-quiet": "Asks for Help in the Starting Check",
   locked: "Asks for Help With a Question in a Check",
   "fallback-sum": "A Question It Can’t Work Out",
+  unsure: "It Didn’t Understand, and It May Be Serious",
   fallback: "Something It Didn’t Understand",
 };
 

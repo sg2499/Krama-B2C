@@ -1,7 +1,7 @@
 import { buddyReply, type BuddyReply, type Mode, type Tone } from "./buddy";
 import type { Day } from "./dates";
 import { chooseLine, lineText } from "./lines";
-import { didNotHelp, goesOn, helperTold, namesHelper, type Meaning } from "./listening";
+import { DANGER, didNotHelp, goesOn, helperTold, namesHelper, type Meaning } from "./listening";
 import { learnerFrom } from "./memory";
 import { emptyRecord, openCheck } from "./path";
 import { CURRENT_SKILL_ID, TITLES, findSkill } from "./sample/course";
@@ -101,7 +101,7 @@ export const hasBuddy = (s: Pick<State, "buddy" | "metBuddy">, krama: BuddyChoic
 export const buddyTab = (s: Pick<State, "buddy" | "metBuddy">): boolean => s.buddy === "on" && s.metBuddy === true;
 
 /** What the child said, never the Buddy's own next words, is what counts. */
-const saidDanger = (key: string | undefined) => key === "harm" || key === "self-harm";
+const saidDanger = (key: string | undefined) => (DANGER as readonly (string | undefined)[]).includes(key);
 
 /** Whether a child has said today that they are in danger. */
 export function inDanger(s: Pick<State, "dangerOn">, today: Day): boolean {

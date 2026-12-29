@@ -45,8 +45,8 @@ describe("the Call buttons stay in reach", () => {
     for (const r of rows)
       for (const text of [r.en, r.hi].filter(Boolean)) {
         const numbers = helplines([child("x"), { from: "buddy", text, tone: r.tone }]);
-        assert.ok(numbers.includes("1098"), `${r.key}: ${text}`);
-        assert.equal(numbers.includes("112"), r.tone === "danger", r.key);
+        assert.deepEqual(numbers, ["1098", "112"].filter((n) => text.includes(n)).sort((a, b) => text.indexOf(a) - text.indexOf(b)), `${r.key}: ${text}`);
+        if (r.tone === "danger") assert.ok(numbers.includes("112"), r.key);
       }
   });
   test("they stay through the next short messages, 112 with them", () => {

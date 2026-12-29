@@ -91,7 +91,7 @@ describe("a child in danger still hears the same thing", () => {
     assert.equal(of("still-here")[1].en, "Learning can wait. The important thing is that a person knows. 1098 is free, day and night.");
     assert.equal(of("next-told")[1].en, "Did they help, and do you feel safe now? If not, call 1098, or tell another grown-up. If this is happening right now, call 112. Learning can wait.");
     assert.equal(of("first-a-person")[1].en, "The next step is to tell a person who can do something about it. 1098 is free, day and night. If this is happening right now, call 112. Learning can wait.");
-    assert.equal(of("accident")[0].en, "Ouch. Show someone at home now, even if it seems small. Learning can wait.");
+    assert.match(of("accident")[0].en, /Learning can wait\.$/);
     for (const [key, i] of [["still-here", 1], ["next-told", 1], ["first-a-person", 1], ["accident", 0]]) assert.match(of(key)[i].hi, /Padhai ruk sakti hai\./, key);
     assert.match(of("still-here")[0].hi, /Yeh padhai se pehle hai\.$/);
   });

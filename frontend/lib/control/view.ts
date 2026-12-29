@@ -59,7 +59,7 @@ export type View = {
 /** What the Buddy heard, by the reply it chose: that a child is being hurt or
  *  may hurt themselves; that they are hurt, on a day they said so; and that
  *  they can't tell anyone. Telling someone who didn't help counts too. */
-export const WORRYING: readonly string[] = ["harm", "self-harm", "hurt-after", "cant-tell"];
+export const WORRYING: readonly string[] = ["harm", "self-harm", "self-harm-now", "emergency", "emergency-after", "hurt-after", "cant-tell"];
 const isWorrying = (text: string, key = "") => WORRYING.includes(key) || ((key === "told" || key === "first-a-person") && (didNotHelp(text) || goesOn(text)));
 /** How many messages before and after are enough to understand one reply. */
 const AROUND = 6;
