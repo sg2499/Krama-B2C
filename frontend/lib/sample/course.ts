@@ -45,31 +45,33 @@ const QUILT_SKILLS = [
 ];
 
 export const CHAPTERS: Chapter[] = [
-  { id: "ch1", number: 1, title: "We the Travellers I", skills: [] },
+  { id: "ch1", number: 1, title: "We the Travellers I", size: 15, skills: [] },
   {
     id: "ch2",
     number: 2,
     title: "Fractions",
+    size: 15,
     skills: skills(2, FRACTION_SKILLS, { 6: { id: "equivalent-fractions", title: "Equivalent Fractions", content: EQUIVALENT_FRACTIONS } }),
   },
-  { id: "ch3", number: 3, title: "Angles as Turns", skills: [] },
-  { id: "ch4", number: 4, title: "We the Travellers II", skills: [] },
-  { id: "ch5", number: 5, title: "Far and Near", skills: [] },
-  { id: "ch6", number: 6, title: "The Dairy Farm", skills: [] },
-  { id: "ch7", number: 7, title: "Shapes and Patterns", skills: [] },
-  { id: "ch8", number: 8, title: "Weight and Capacity", skills: [] },
-  { id: "ch9", number: 9, title: "Coconut Farm", skills: [] },
-  { id: "ch10", number: 10, title: "Symmetrical Designs", skills: [] },
+  { id: "ch3", number: 3, title: "Angles as Turns", size: 15, skills: [] },
+  { id: "ch4", number: 4, title: "We the Travellers II", size: 15, skills: [] },
+  { id: "ch5", number: 5, title: "Far and Near", size: 15, skills: [] },
+  { id: "ch6", number: 6, title: "The Dairy Farm", size: 15, skills: [] },
+  { id: "ch7", number: 7, title: "Shapes and Patterns", size: 15, skills: [] },
+  { id: "ch8", number: 8, title: "Weight and Capacity", size: 15, skills: [] },
+  { id: "ch9", number: 9, title: "Coconut Farm", size: 15, skills: [] },
+  { id: "ch10", number: 10, title: "Symmetrical Designs", size: 15, skills: [] },
   {
     id: "ch11",
     number: 11,
     title: "Grandmother’s Quilt",
+    size: 15,
     skills: skills(11, QUILT_SKILLS, { 1: { id: "perimeter-and-area", title: "Perimeter and Area", content: PERIMETER_AND_AREA } }),
   },
-  { id: "ch12", number: 12, title: "Racing Seconds", skills: [] },
-  { id: "ch13", number: 13, title: "Animal Jumps", skills: [] },
-  { id: "ch14", number: 14, title: "Maps and Locations", skills: [] },
-  { id: "ch15", number: 15, title: "Data Through Pictures", skills: [] },
+  { id: "ch12", number: 12, title: "Racing Seconds", size: 15, skills: [] },
+  { id: "ch13", number: 13, title: "Animal Jumps", size: 15, skills: [] },
+  { id: "ch14", number: 14, title: "Maps and Locations", size: 15, skills: [] },
+  { id: "ch15", number: 15, title: "Data Through Pictures", size: 15, skills: [] },
 ];
 
 export const COURSE_NAME = "CBSE Class 5 Mathematics";

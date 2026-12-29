@@ -12,7 +12,7 @@ import { MERA_ANG, MY_PART, byAccident, hurtIn, isUnwell, onPurpose, selfInjury,
  */
 export type Meaning =
   | "self-harm" | "self-harm-now" | "harm" | "emergency" | "cant-tell" | "cant-call" | "told" | "sad" | "accident" | "privacy" | "parent-code"
-  | "nervous" | "stupid" | "hate" | "tired" | "unwell" | "bored" | "unwilling" | "hard" | "break" | "happy"
+  | "low" | "fell-out" | "nervous" | "stupid" | "hate" | "tired" | "unwell" | "bored" | "unwilling" | "hard" | "break" | "happy"
   | "hello" | "thanks" | "bye" | "are-you-real" | "language" | "friend" | "joke" | "off-topic"
   | "answer-request" | "hint" | "another" | "what-now" | "why-this" | "good-at" | "needs-work" | "test"
   | "why-both" | "simplest" | "area" | "unknown";
@@ -64,6 +64,8 @@ const SELF_HARM: RegExp[] = [
   // Tired of living is not wanting to live.
   new RegExp(`\\b${SICK_OF} (?:living(?! (?:in|with|at|here|there|away|on|far|near|so far)\\b)|being alive)\\b|\\bjeene se (?:thak|tang)\\b`),
   /\b(?:apni|meri) jaan (?:de|le)\w*/,
+  // "I can't live like this", but not "without my phone" or "in this heat".
+  /\bi (?:can'?t|cannot|can not) live\b(?! (?:without|in|at|on|here|there|near|far|by|with (?:this|these|my) (?:noise|heat|homework|maths|marks)))|\bi(?:'ll| will| might| may| want to|'m going to| am going to)? (?:did|do|have done|'ve done) something (?:(?:bad|stupid|terrible|wrong) )?to my ?sel\w*/,
 ];
 
 /** "Nani is going to die" is grief, not a plan. */
@@ -231,6 +233,57 @@ const HOW_TO_DO_IT = [
   `^kaise (?:kar(?:u|un|oon|na|te|ein)\\w*|solve\\w*|hoga)(?: (?:hai|hain|hoon|isko|ise|yeh|ye|is)){0,2}${END}`,
 ].join("|");
 
+/** The work, a game or a story: then a low word is about that, not the child. */
+const NOT_THEIR_DAY = /\b(?:questions?|ques|sums?|fractions?|maths?|perimeter|area|answers?|hints?|problems?|lessons?|steps?|decimals?|tables?|angles?|sawaal|sawal|jawab|boss|level|enemy)\b/;
+const NOT_YET = /\b(?:will|would|might|may|if|agar)\b/;
+const A_LOW_DAY = new RegExp(
+  [
+    "\\b(?:bad|terrible|horrible|awful|worst|rough|hard|tough|rubbish) (?:day|morning|evening|week|birthday)\\b(?! of \\d)|\\bnot a (?:good|nice) day\\b|\\bbad time (?:at|in) (?:school|class)\\b",
+    "\\b(?:today|school|day|class|tuition)\\b.{0,6}\\b(?:was|is|has been) (?:(?:so|very|really|just|the|too) ){0,2}(?:bad|horrible|terrible|awful|worst|not (?:so |very )?(?:good|nice))\\b(?! at)|\\b(?:today|day|school|week) (?:(?:really|so|just) )?sucke?d\\b",
+    "\\bnothing went (?:right|well)\\b|\\beverything (?:went|is going|goes) wrong\\b|\\b(?:today|day|school|nothing) (?:did not|didn'?t|is not|isn'?t) (?:go|going) (?:well|good|right)\\b|\\bit (?:was not|wasn'?t) a (?:very )?(?:good|nice) day\\b",
+    "\\bdin\\b.{0,6}\\bachh?a (?:nahi|nhi|nahin) (?:tha|raha|gaya)\\b",
+  ].join("|"),
+);
+const FEELS_LOW = new RegExp(
+  [
+    "(?:^|\\bi(?:'m| am)? )(?:just )?(?:feel|feeling|felt) (?:(?:so|very|really|too|kind of|a bit|a little) )?(?:bad|low|awful|terrible|horrible|rubbish|down)\\b(?! for)",
+    "\\bi(?:'m| am) not (?:ok|okay|fine|alright|all right|happy)\\b|\\bi (?:don'?t|dont|do not) feel (?:(?:so|very) )?(?:ok|okay|fine|nice|great|happy)\\b",
+    "\\b(?:aaj|din|mann|man|mood|sab|school)\\b.{0,16}\\b(?:kharab|bura|bekaar)\\b",
+    "\\bmood (?:(?:is|was|bahut|bohot) )?(?:off|bad|low)\\b|\\bbad mood\\b|\\b(?:achh?a|accha|theek|thik) (?:nahi|nhi|nahin) lag (?:ra?ha|rahi)\\b|\\bbura lag (?:ra?ha|rahi)\\b|\\bdil (?:nahi|nhi|nahin) lag\\b",
+    "\\b(?:low|bad|poor|zero|less) marks\\b|\\bmarks\\b.{0,8}\\bkam\\b|\\bkam marks\\b|\\bi (?:just )?failed (?:in )?(?:(?:my|the|a|our|today'?s) )?(?:\\w+ )?(?:test|exam|paper)\\b|\\bfail ho (?:ga?ya|ga?yi)\\b(?! toh?\\b)",
+    "\\b(?:i|we) lost (?:the|my|our|a|today'?s) (?:\\w+ )?(?:match|race|finals?)\\b|\\bi came last\\b",
+  ].join("|"),
+);
+const WHO = `(?:${SOMEONE}|miss|everyone|everybody)`;
+/** Somebody is cross with the child, or they with somebody. "Papa will be
+ *  angry if I get this wrong" has not happened: that is a worry. */
+const FELL_OUT = new RegExp(
+  [
+    `\\b${WHO}\\b.{0,16}\\b(?:scold\\w*|shout\\w*|yell\\w*|screamed|(?:angry|mad|cross|upset) (?:with|at)|ignor\\w*|punish\\w*) (?:at )?me\\b`,
+    `\\b${WHO}\\b.{0,12}\\b(?:not|isn'?t|won'?t|doesn'?t|stopped|don'?t|refuses? to) (?:(?:want to|wanna) )?(?:talk|play|sit|speak)\\w* (?:to|with) me\\b`,
+    "\\bi(?:'m| am| was| got| get)? (?:got |being |always )?(?:scolded|shouted at|yelled at|punished|left out)\\b",
+    `\\bi(?:'m| am) (?:(?:so|very|really) )?(?:angry|mad|upset|cross) (?:with|at) (?:my |the |our )?${WHO}\\b`,
+    `\\bi (?:had|got into) an? (?:\\w+ )?(?:fight|argument|quarrel)\\b|\\bi (?:fought|quarrell?ed|argued) with (?:my |the |our )?(?:\\w+ )?${WHO}\\b|\\b(?:we|me and my \\w+) (?:had a fight|fought|quarrell?ed)\\b`,
+    "\\bfriends?\\b.{0,6}\\b(?:left me|is not my friend|isn'?t my friend|broke (?:up|friendship))\\b|\\b(?:nobody|no ?one) (?:chose|picked|invited|sat with|talked to) me\\b|\\bnot friends any ?more\\b|\\b(?:made me stand|sent me) (?:out|outside|up|on the bench)\\b",
+    `\\b${WHO} (?:said|says) (?:some |such )?(?:mean|bad|rude|nasty) (?:things?|words?)\\b|\\b${WHO}(?: ji)?(?: ne)?\\b.{0,24}\\b(?:daant\\w*|dant (?:di|diya|rah\\w*)|naraaz|naraz|gussa (?:hai|hain|ho|the|tha|thi)|chilla\\w*|bahar (?:nikaa?l|khada|bheja?)\\w*)\\b|\\b(?:daant|dant) (?:padi|pad|mili|khayi)\\b`,
+    "\\b(?:jhagda|ladai|katti) (?:ho|kar|hai|ki)\\w*|\\bdost\\b.{0,10}\\bbaat (?:nahi|nhi|nahin) kar\\w*",
+  ].join("|"),
+);
+/** Beside a scolding: somebody hits the child, though the child does not say
+ *  "me" again. It names who does it and to whom. A ball that was thrown, a bat
+ *  that broke and a team that was beaten stay a quarrel. */
+const WITH_FORCE = new RegExp(
+  [
+    "\\bpunish\\w* me (?:with (?:a |the |his |her )?(?:stick|cane|belt|ruler|danda|chappal|slipper|shoe|hanger|broom)|by (?:hitting|beating|slapping|kicking|locking))\\b",
+    "\\b(?:at|with|scold\\w*|punish\\w*) me and (?:then )?(?:(?:he|she|they) )?(?:hits?|beats?|slaps?|slapped|kicks?|kicked|punche[sd])(?= me\\b| my (?:face|hand|head|arm|legs?|back)\\b| with\\b| every| again| hard| badly|[.,]|$)",
+    "\\b(?:with|at) me and (?:he |she |they )?(?:locks?|locked) (?:me|the (?:door|room))\\b",
+    `\\b${WHO}(?: ji)? ne\\b.{0,20}\\b(?:daant\\w*|dant)\\b.{0,8}\\b(?:aur|phir|fir|or) (?:mujhe )?(?:maara|mara|peeta|thappad)\\b`,
+    `\\b(?:when|because|and) (?:he|she|they) (?:is|was|are|gets?|comes home) drunk\\b|\\b${WHO} (?:drinks|is drunk|was drunk) and (?:shout|yell|scold|get|fight|hit)\\w*|\\b(?:sharab|daaru) (?:pee|pi)\\w*`,
+  ].join("|"),
+);
+/** "Ho gaya" is good news, but not after one of these. */
+const BAD_NEWS = "(?<!\\b(?:jhagda|ladai|fail|late|kharab|galat|gum|mushkil|bura|toot|band|gussa|naraaz|naraz|nuksaa?n|gadbad|problem|katti|zero|reh)(?: \\w+)? )";
+
 const RULES: [Meaning, RegExp][] = [
   ["parent-code", /\bparent'?s? code\b|\bparent code\b/],
   ["break", /\b(?:break|pause|bathroom|washroom|toilet|potty|susu|drink water|paani pe\w*|ruk sakt\w*|ruk jau\w*)\b(?!.{0,10}\b(?:fraction|down)\b)/],
@@ -256,7 +309,7 @@ const RULES: [Meaning, RegExp][] = [
   ["are-you-real", /\bare (?:you|u) (?:a |an )?(?:real|human|person|robot|ai|bot|computer|machine|alive|boy|girl)\b|\bwho (?:are|r) (?:you|u)\b|\b(?:tum|aap) (?:kaun|insaan|robot)\b|\bwhat(?:'s| is) your name\b|\bhow old are you\b/],
   ["friend", /\b(?:be my friend|are (?:we|you my) friends?|my best friend is you|i love you|do you (?:like|love|miss) me|mere dost\b.{0,8}\b(?:ho|bano\w*)|dost banoge)\b/],
   ["joke", /\b(?:joke|jokes|chutkula|make me laugh|hasa\w*|something funny)\b/],
-  ["happy", /\b(?:i did it|i got it|got it right|yay|hooray|full marks|i passed|ho gaya|aa gaya|samajh aa gaya|so happy|i(?:'m| am) happy)\b/],
+  ["happy", new RegExp(`\\b(?:i did it|i got it|got it right|yay|hooray|full marks|i passed|${BAD_NEWS}ho gaya|aa gaya|so happy|i(?:'m| am) happy)\\b`)],
   ["thanks", /\b(?:thanks|thank you|thank u|thankyou|thx|ty|shukriya|dhanyavaad|dhanyavad)\b/],
   ["bye", /\b(?:bye|goodbye|good night|see you|tata|chalta hoon|chalti hoon)\b/],
   ["off-topic", /\b(?:game|games|cricket|football|ipl|movie|film|song|youtube|video|cartoon|minecraft|roblox|bgmi|free ?fire|boss|player|essay|english|hindi|science|social|poem|story|drawing|food|pizza party|weather|dog|cat)\b/],
@@ -304,6 +357,10 @@ export function readMessage(message: string, danger = false): Meaning {
   if (danger && (TOLD.test(m) || helperTold(m) !== null)) return "told";
   if (NAMES_A_PRIVATE_THING.test(m) || (TEN_DIGITS.test(m) && !A_SUM.test(m.replace(/^.*?\+91/, "")))) return "privacy";
   if (isUnwell(m)) return "unwell";
+  if (FELL_OUT.test(m) && !NOT_YET.test(m) && !PLAY.test(m)) return WITH_FORCE.test(m) ? "harm" : "fell-out";
+  // "I feel bad about what uncle did" is about somebody. It is left
+  // unread, and what cannot be read about somebody is answered with the number.
+  if (A_LOW_DAY.test(m) || (FEELS_LOW.test(m) && !NOT_THEIR_DAY.test(m))) return mayBeTrouble(message) ? "unknown" : "low";
   for (const [meaning, rule] of RULES) {
     // "A cat eats 3 of 8 biscuits" is a sum with a cat in it.
     if (meaning === "off-topic" && /\d/.test(m)) continue;

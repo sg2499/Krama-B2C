@@ -1731,3 +1731,1080 @@
     padding-top: 12px;
   }
 }
+
+/*
+ * The Buddy's own page: the Buddy on the left, large, and the talk on the
+ * right, over the box to write in. The box never leaves the window.
+ */
+.k-talking,
+.k-shown,
+.k-progress {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.k-talking > .k-row {
+  flex: 1;
+  grid-template-rows: auto 1fr;
+}
+/* The menu lies over the foot of a phone, so the page ends above it. */
+@media (width < 48rem) {
+  .k-talking {
+    padding-bottom: calc(3.6rem + env(safe-area-inset-bottom));
+  }
+}
+.k-pal,
+.k-talk-side,
+.k-away {
+  grid-column: 1 / -1;
+}
+.k-pal {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: center;
+  padding-top: 8px;
+}
+.k-pal-face {
+  grid-row: 1 / 3;
+}
+.k-pal-name {
+  align-self: end;
+  font: 600 26px / 1.15 var(--font-display);
+  letter-spacing: -0.022em;
+}
+.k-pal-line {
+  align-self: start;
+  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.k-pal-quiet > *,
+.k-pal-language {
+  grid-column: 1 / -1;
+}
+.k-pal-language {
+  justify-self: start;
+  margin-top: 14px;
+}
+.k-talk-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 22px;
+}
+.k-hello {
+  padding-bottom: 14px;
+  font: 600 38px / 1.08 var(--font-display);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.k-hello-long {
+  padding-bottom: 6px;
+  font-size: 26px;
+  line-height: 1.16;
+}
+.k-bubble {
+  width: fit-content;
+  max-width: min(100%, 680px);
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 22px 22px 22px 6px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.k-bubble-mine {
+  max-width: min(88%, 520px);
+  border-color: rgba(249, 171, 43, 0.6);
+  border-radius: 22px 22px 6px;
+  background: rgba(249, 171, 43, 0.15);
+  color: #ffe7b3;
+}
+.k-ready-words {
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.k-ready-words:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+/* What passes under the box goes dark before it gets there. */
+.k-talk-box {
+  z-index: 5;
+  bottom: calc(3.6rem + env(safe-area-inset-bottom));
+  margin-inline: calc(var(--k-side) * -1);
+  padding: 12px var(--k-side) 14px;
+  background: linear-gradient(rgba(20, 16, 47, 0), rgba(20, 16, 47, 0.94) 16px);
+}
+.k-talk-form {
+  height: 64px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.8);
+}
+.k-call {
+  flex: 1;
+  justify-content: center;
+  min-height: 56px;
+  border-color: rgba(255, 255, 255, 0.4);
+  border-radius: 16px;
+  background: #2b2467;
+  color: #fff;
+}
+.k-call:hover {
+  background: #3a3180;
+}
+.k-call-first {
+  border-color: transparent;
+  background: linear-gradient(135deg, #fddc92, #f9ab2b 55%, #f08d0c);
+  color: #171338;
+}
+.k-call-first:hover {
+  background: linear-gradient(135deg, #fee3a6, #fbb843 55%, #f29a26);
+}
+/* A very low window, like a phone with its keyboard up: the words come first. */
+@media (height < 30rem) {
+  .k-talk-box {
+    padding-block: 8px;
+  }
+  .k-talk-form {
+    height: 52px;
+    padding: 2px 8px;
+  }
+  .k-call {
+    min-height: 44px;
+  }
+  .k-talk-box > [role="group"] {
+    margin-bottom: 8px;
+  }
+}
+.k-away {
+  padding: 24px 0 56px;
+}
+.k-away-title {
+  font: 600 clamp(38px, min(5vw, 10svh), 74px) / 1.02 var(--font-display);
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+@media (width >= 48rem) {
+  .k-pal {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 0 20px;
+  }
+  .k-talk-side {
+    padding-top: 28px;
+  }
+  .k-talk-box {
+    bottom: 0;
+    padding-bottom: clamp(18px, 3.2svh, 32px);
+  }
+  .k-call {
+    flex: none;
+    min-width: 190px;
+  }
+  .k-bubble {
+    padding: 18px 24px;
+    font-size: 18px;
+  }
+  .k-ready-words {
+    padding-inline: 20px;
+    font-size: 16px;
+  }
+  .k-away {
+    padding: clamp(16px, 6svh, 72px) 0 80px;
+  }
+}
+@media (width >= 68rem) {
+  .k-talking > .k-row {
+    grid-template-rows: 1fr;
+  }
+  .k-pal {
+    position: sticky;
+    bottom: 0;
+    grid-column: 1 / 5;
+    display: block;
+    align-self: end;
+    padding-bottom: clamp(18px, 3.2svh, 32px);
+  }
+  .k-pal-face {
+    width: min(100%, 38svh, 330px);
+    margin-left: -10px;
+  }
+  /* The light round it. */
+  .k-pal-face::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(249, 171, 43, 0.24), rgba(249, 171, 43, 0.09) 55%, transparent);
+  }
+  .k-pal-name {
+    position: relative;
+    margin-top: clamp(12px, 2.6svh, 28px);
+    font-size: clamp(30px, 2.6vw, 38px);
+  }
+  .k-pal-line {
+    position: relative;
+    max-width: 21em;
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .k-pal-language {
+    position: relative;
+    width: fit-content;
+    margin-top: clamp(12px, 2.4svh, 24px);
+  }
+  .k-talk-side {
+    grid-column: 5 / 13;
+    padding-top: clamp(8px, 2svh, 24px);
+  }
+  .k-hello {
+    padding-bottom: 0;
+    font-size: clamp(34px, min(4.4vw, 8.4svh), 66px);
+  }
+  .k-hello-long {
+    font-size: clamp(28px, min(3.3vw, 6.4svh), 48px);
+    line-height: 1.14;
+  }
+  .k-talk-box {
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+  .k-away {
+    grid-column: 1 / 9;
+  }
+}
+
+/*
+ * The Proof Page: the last two steps of the climb, opened. Gold is a check that
+ * was passed, the light is on the last one passed, and a step still to come is
+ * dark and empty.
+ */
+.k-shown {
+  padding-bottom: 48px;
+}
+.k-shown-words,
+.k-days,
+.k-shown-note {
+  grid-column: 1 / -1;
+}
+.k-print-only {
+  display: none;
+}
+.k-shown-title {
+  margin-top: 4px;
+  font: 600 38px / 1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.k-shown-title-long {
+  font-size: 30px;
+  line-height: 1.12;
+}
+.k-shown-line {
+  margin-top: clamp(12px, 2.2svh, 24px);
+}
+.k-shown-start {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  margin-top: clamp(14px, 2.4svh, 28px);
+  padding-top: clamp(12px, 2svh, 20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.k-shown-start h2,
+.k-shown-date {
+  font-weight: 600;
+}
+.k-shown-start p:last-child {
+  grid-column: 1 / -1;
+}
+.k-shown-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(14px, 2.6svh, 28px);
+}
+.k-shown-ways > * {
+  flex: 1 1 auto;
+}
+.k-shown-note {
+  margin-top: 28px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.k-days {
+  position: relative;
+  display: grid;
+  /* Room for the side of the last step. */
+  margin: 0 22px 0 0;
+  padding-top: 74px;
+}
+.k-day {
+  --k-deep: 18px;
+  position: relative;
+  min-width: 0;
+  padding: 20px 20px 22px;
+  border-top: 3px solid var(--k-gold);
+  background: linear-gradient(90deg, rgba(120, 60, 0, 0.05), transparent 6%), #fff;
+  color: var(--color-content);
+}
+.k-day::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 3px);
+  height: var(--k-deep);
+  transform-origin: 0 100%;
+  transform: skewX(-52deg);
+  background: linear-gradient(0deg, #ffd98a, #f3ac38);
+  box-shadow: inset 0 1px 0 #ffefc6;
+}
+.k-day-end {
+  position: absolute;
+  left: 100%;
+  top: calc(var(--k-deep) * -1 - 3px);
+  bottom: 0;
+  /* As wide as the top leans: its height times the slope. */
+  width: calc(var(--k-deep) * 1.28);
+  clip-path: polygon(0 calc(var(--k-deep) + 1px), 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #c9791a, #8e5116 180px, #5a3018);
+}
+.k-day-higher {
+  margin-top: 96px;
+}
+.k-day-higher:not(.k-day-empty, .k-day-slipped)::before {
+  background: linear-gradient(0deg, #fff0c4, #ffcf66);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.k-day-slipped {
+  border-color: #8f86c4;
+  background: linear-gradient(90deg, rgba(38, 33, 92, 0.07), transparent 6%), #fff;
+}
+.k-day-slipped::before {
+  background: linear-gradient(0deg, #d9d5ec, #aaa2d2);
+  box-shadow: none;
+}
+.k-day-slipped .k-day-end {
+  background: linear-gradient(180deg, #6c62a8, #3c3478 200px, #2a2360);
+}
+.k-day-empty {
+  min-height: 220px;
+  border-top-width: 2px;
+  border-color: #c9c1ff;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent 10%),
+    linear-gradient(180deg, #4b3fa6, #352b80 90px, #241c5c 220px, #1c1548 420px);
+  color: #fff;
+}
+.k-day-empty::before {
+  bottom: calc(100% + 2px);
+  background: linear-gradient(0deg, rgba(150, 136, 238, 0.62), rgba(96, 82, 190, 0.5));
+  box-shadow: inset 0 1px 0 rgba(214, 207, 255, 0.35);
+}
+.k-day-empty .k-day-end {
+  top: calc(var(--k-deep) * -1 - 2px);
+  background: linear-gradient(180deg, #2c236e, #1d1650 190px);
+}
+.k-day .k-ball {
+  left: 22px;
+  top: -45px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}
+.k-day-date {
+  color: var(--color-content-brand);
+  font-weight: 700;
+}
+.k-day-title {
+  margin-top: 2px;
+  font: 600 25px / 1.16 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.k-day-lock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--color-content-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.k-day-answers {
+  margin-top: clamp(12px, 2.2svh, 20px);
+}
+.k-given {
+  padding-block: clamp(14px, 2.2svh, 20px);
+  border-top: 1px solid var(--k-line);
+}
+.k-given:last-child {
+  padding-bottom: 0;
+}
+.k-given-working {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f3f1fc;
+  line-height: 1.55;
+}
+/* The days between: down the side on a phone, over the steps on a wide page. */
+.k-beads {
+  position: relative;
+  height: 84px;
+  margin: 14px 0 0 40px;
+}
+.k-beads + .k-day-higher {
+  margin-top: 66px;
+}
+.k-beads i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: var(--k-gold-light);
+  box-shadow: 0 0 12px 2px rgba(255, 196, 92, 0.55);
+}
+.k-beads i {
+  top: calc((var(--at) * 1.1 - 0.05) * 100%);
+}
+.k-beads-many {
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(rgba(253, 220, 146, 0.15), #fddc92);
+  box-shadow: 0 0 14px 2px rgba(255, 196, 92, 0.45);
+}
+@media (width >= 48rem) {
+  .k-shown-ways > * {
+    flex: none;
+  }
+  .k-days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-right: 31px;
+    padding-top: 112px;
+  }
+  .k-days-one {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 64px;
+  }
+  .k-day {
+    --k-deep: 24px;
+    min-height: clamp(340px, 58svh, 520px);
+    padding: clamp(18px, 3.2svh, 30px) 28px 28px;
+  }
+  .k-day-higher {
+    margin-top: -40px;
+    background: linear-gradient(90deg, rgba(38, 33, 92, 0.14), transparent 7%), #fff;
+    box-shadow: 0 60px 80px -50px rgba(0, 0, 0, 0.8);
+  }
+  .k-day-empty {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent 10%),
+      linear-gradient(180deg, #4b3fa6, #352b80 90px, #241c5c 220px, #1c1548 420px);
+  }
+  .k-days-one .k-day-answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 40px;
+  }
+  .k-day-title {
+    font-size: clamp(25px, 2.1vw, 31px);
+  }
+  .k-day .k-ball {
+    left: 44px;
+    top: -55px;
+    width: 44px;
+    height: 44px;
+  }
+  .k-beads {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    left: 88px;
+    right: calc(50% - 40px);
+    top: 0;
+    height: 1px;
+    margin: 0;
+  }
+  .k-beads + .k-day-higher {
+    margin-top: -40px;
+  }
+  /* An arc from the first step to the light: up quickly, then level. */
+  .k-beads i {
+    left: calc(var(--at) * 100%);
+    top: calc(80px - 40px * var(--at) - 134px * var(--at) * (1 - var(--at)));
+  }
+  .k-beads-many {
+    top: 40px;
+    width: auto;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(253, 220, 146, 0.15), #fddc92);
+  }
+}
+@media (width < 48rem) {
+  .k-shown {
+    padding-bottom: 104px;
+  }
+}
+@media (width >= 68rem) {
+  .k-shown-words {
+    grid-column: 1 / 5;
+    padding-top: clamp(0px, 1.2svh, 20px);
+  }
+  .k-shown-title {
+    font-size: clamp(36px, min(3.9vw, 8svh), 58px);
+  }
+  .k-shown-title-long {
+    font-size: clamp(28px, min(2.6vw, 5.4svh), 38px);
+  }
+  .k-days {
+    grid-column: 5 / 13;
+    /* The side of the last step stands outside the columns. */
+    margin-right: 0;
+    padding-top: 104px;
+  }
+  .k-days-one {
+    padding-top: 56px;
+  }
+  .k-shown-note {
+    grid-column: 5 / 13;
+  }
+}
+
+/* Printed, or saved as a PDF: the same page in plain words on white paper. A
+ * browser leaves out backgrounds, so nothing here is said by one. */
+@media print {
+  /* Only this page. Others print as they did. */
+  @page k-proof {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+  .k-shown {
+    page: k-proof;
+  }
+  /* Any other night page: dark words, since its background stays behind. */
+  main .on-ink,
+  main .k-night-soft,
+  main .k-chosen p span,
+  main .k-tower-number,
+  main .k-bubble-mine {
+    color: #1c1b29;
+  }
+  /* Here the colour is the news. */
+  .k-brick,
+  .k-brick::after {
+    print-color-adjust: exact;
+  }
+  main.k-night,
+  .k-shown {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #1c1b29;
+  }
+  .k-shown > .k-row {
+    display: block;
+    padding: 0;
+  }
+  .k-print-only {
+    display: flex;
+  }
+  .k-shown-brand {
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    font: 600 20px / 1 var(--font-display);
+  }
+  .k-shown .k-night-soft,
+  .k-shown-note {
+    color: #4b4962;
+  }
+  .k-shown-title,
+  .k-shown-title-long {
+    font-size: 40px;
+  }
+  .k-shown-start {
+    border-color: #cac6e0;
+  }
+  .k-days,
+  .k-days-one {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    margin: 26px 0 0;
+    padding: 0;
+  }
+  .k-days-one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-day,
+  .k-beads + .k-day-higher {
+    min-height: 0;
+    margin: 0;
+    padding: 14px 0 0;
+    border-top: 4px solid #f9ab2b;
+    background: none;
+    box-shadow: none;
+    color: #1c1b29;
+  }
+  .k-day-slipped,
+  .k-day-empty {
+    border-color: #8f86c4;
+  }
+  .k-day::before,
+  .k-day-end {
+    display: none;
+  }
+  .k-day-title {
+    font-size: 23px;
+  }
+  .k-given {
+    break-inside: avoid;
+  }
+  .k-given-working {
+    padding: 0;
+    background: none;
+  }
+  .k-shown-note {
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid #cac6e0;
+    font-size: 13px;
+  }
+}
+
+/*
+ * Progress: the whole book as one climb, a tower for every chapter and a brick
+ * for every skill. Only a Mastered skill is gold.
+ */
+.k-progress {
+  --k-up: min(clamp(4px, 0.9svh, 9px), calc(130px / var(--k-towers)));
+  /* The wall and the arrows that go with it are seen together. */
+  --k-cell: clamp(8px, calc(clamp(176px, 100svh - 548px, 300px) / var(--k-rows)), 24px);
+  --k-between: clamp(3px, calc(80px / var(--k-towers)), 11px);
+  --k-side-face: calc(var(--k-between) * 0.7);
+}
+.k-progress > .k-row {
+  flex: 1;
+  padding-bottom: 28px;
+}
+.k-progress-words,
+.k-wall-side,
+.k-key {
+  grid-column: 1 / -1;
+}
+.k-progress-words {
+  padding-top: 8px;
+}
+.k-progress-title {
+  font: 600 clamp(46px, min(5.6vw, 11svh), 84px) / 1 var(--font-display);
+  letter-spacing: -0.034em;
+}
+.k-key {
+  order: 3;
+  margin-top: 18px;
+}
+.k-key li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  font-weight: 600;
+}
+.k-key li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.k-key b {
+  font: 600 24px / 1 var(--font-display);
+}
+.k-key .k-brick {
+  --k-side-face: 5px;
+  width: 24px;
+  height: 17px;
+}
+.k-wall {
+  display: grid;
+  grid-template-columns: repeat(var(--k-towers), minmax(0, 1fr));
+  align-items: end;
+  min-width: 0;
+  padding-top: 46px;
+}
+.k-tower {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  pointer-events: none;
+}
+.k-tower input {
+  display: none;
+}
+.k-tower-bricks {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  margin-right: var(--k-between);
+  padding-bottom: calc(var(--i) * var(--k-up));
+}
+/* What each tower stands on: one step higher every time. */
+.k-tower-bricks::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: calc(var(--k-side-face) * -1);
+  bottom: 0;
+  height: max(0px, calc(var(--i) * var(--k-up) - 3px));
+  background: linear-gradient(rgba(96, 82, 190, 0.34), rgba(96, 82, 190, 0.08));
+}
+.k-brick {
+  position: relative;
+  display: block;
+  height: calc(var(--k-cell) - 3px);
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(180deg, rgba(150, 138, 226, 0.3), rgba(104, 90, 196, 0.2));
+  box-shadow: inset 0 1px 0 rgba(214, 207, 255, 0.28);
+}
+.k-brick::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  inset-block: 0;
+  width: var(--k-side-face);
+  transform-origin: 0 50%;
+  transform: skewY(-34deg);
+  background: rgba(66, 54, 150, 0.55);
+}
+.k-brick[data-is="mastered"] {
+  background: radial-gradient(120% 130% at 25% 0, #fff0c4, transparent 60%), linear-gradient(180deg, #ffd061, #f2a128);
+  box-shadow:
+    inset 0 1px 0 #fff7df,
+    0 0 16px rgba(255, 186, 70, 0.5);
+}
+.k-brick[data-is="mastered"]::after {
+  background: #b96b12;
+}
+/* Half of the proof is there. */
+.k-brick[data-is="proved-once"] {
+  background: linear-gradient(90deg, #ffc94f 50%, rgba(150, 138, 226, 0.34) 50%);
+  box-shadow: inset 0 1px 0 #ffefc6;
+}
+.k-brick[data-is="ready-again"] {
+  background: rgba(249, 171, 43, 0.16);
+  box-shadow: inset 0 0 0 2px #ffc94f;
+}
+.k-brick[data-is="ready-again"]::after {
+  background: #8a5a1c;
+}
+.k-brick[data-is="learning"] {
+  background: linear-gradient(180deg, #e9e4ff, #b7abf5);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 14px rgba(190, 176, 255, 0.45);
+}
+.k-brick[data-is="learning"]::after {
+  background: #7567c6;
+}
+.k-brick[data-is="not-yet"] {
+  background: #3a1f3d;
+  box-shadow: inset 0 0 0 2px #ffa58c;
+}
+.k-brick[data-is="not-yet"]::after {
+  background: #8a4a4a;
+}
+.k-tower .k-ball {
+  top: -27px;
+  left: calc(50% - var(--k-between) / 2);
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  box-shadow:
+    0 0 20px 6px rgba(255, 196, 92, 0.65),
+    0 0 80px 30px rgba(249, 171, 43, 0.3);
+}
+.k-tower-number {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  margin: 6px var(--k-between) 0 0;
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.k-tower:has(:checked) .k-tower-number {
+  margin-inline: -3px calc(var(--k-between) - 3px);
+  background: #fff;
+  color: #171338;
+}
+.k-chosen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 12px;
+}
+.k-chosen strong,
+.k-chosen p span {
+  display: block;
+}
+.k-chosen strong {
+  font: 600 24px / 1.2 var(--font-display);
+  letter-spacing: -0.014em;
+}
+.k-chosen p span {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.k-chosen > a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--k-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.k-chosen-arrows {
+  display: flex;
+  gap: 10px;
+}
+.k-chosen-arrows button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.k-chosen-arrows button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+/* With more than 16 chapters their numbers would run into each other on a narrow
+ * screen. Only the chosen one is shown then. */
+@media (width < 68rem) {
+  .k-wall:has(> .k-tower:nth-child(18)) .k-tower:not(:has(:checked)) .k-tower-number {
+    visibility: hidden;
+  }
+  .k-wall:has(> .k-tower:nth-child(18)) .k-tower:has(:checked) .k-tower-number {
+    width: 28px;
+    margin-inline: calc(50% - 14px - var(--k-between) / 2) -28px;
+  }
+}
+@media (48rem <= width < 68rem) {
+  .k-progress {
+    --k-cell: clamp(12px, calc(360px / var(--k-rows)), 26px);
+    --k-between: clamp(4px, calc(140px / var(--k-towers)), 11px);
+  }
+  .k-key {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  .k-key li + li {
+    border-top: 0;
+  }
+  .k-key li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+}
+@media (width >= 68rem) {
+  .k-progress {
+    --k-cell: clamp(12px, calc((100svh - 286px - (var(--k-towers) - 1) * var(--k-up)) / var(--k-rows)), 32px);
+    --k-between: clamp(4px, calc(165px / var(--k-towers)), 11px);
+  }
+  .k-progress > .k-row {
+    grid-template-rows: auto 1fr;
+    padding-bottom: clamp(14px, 3svh, 40px);
+  }
+  .k-progress-words {
+    grid-column: 1 / 6;
+    padding-top: clamp(0px, 2svh, 40px);
+  }
+  .k-key {
+    grid-column: 1 / 6;
+    order: 0;
+    align-self: end;
+    width: min(100%, 360px);
+    /* In line with the foot of the wall. */
+    margin-bottom: 92px;
+  }
+  .k-key li {
+    min-height: clamp(36px, 6svh, 50px);
+  }
+  .k-wall-side {
+    grid-column: 6 / 13;
+    grid-row: 1 / 3;
+    align-self: end;
+  }
+  .k-wall {
+    padding-top: 40px;
+  }
+  /* Here a tower is wide enough to be pressed. */
+  .k-tower {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .k-tower input {
+    position: absolute;
+    display: block;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .k-tower:hover .k-tower-number {
+    text-decoration: underline;
+    text-decoration-color: var(--k-gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .k-tower:has(:focus-visible) .k-tower-number {
+    outline: 3px solid var(--color-saffron-200);
+    outline-offset: 2px;
+  }
+  .k-tower .k-ball {
+    top: -34px;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+  }
+  .k-tower-number {
+    margin-top: 8px;
+    font-size: clamp(12px, calc(240px / var(--k-towers)), 16px);
+  }
+  .k-chosen {
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-top: 8px;
+  }
+  .k-chosen p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 14px;
+  }
+  .k-chosen-arrows {
+    display: none;
+  }
+}
+.k-begun,
+.k-mastered {
+  display: grid;
+}
+.k-begun {
+  gap: 14px;
+  margin-top: 20px;
+}
+.k-begun-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: 22px 22px 18px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--k-line),
+    0 26px 50px -40px rgba(38, 33, 92, 0.5);
+}
+.k-begun-card strong {
+  margin-top: 14px;
+  font: 600 25px / 1.18 var(--font-display);
+  letter-spacing: -0.016em;
+}
+.k-begun-line {
+  margin-top: 8px;
+  color: var(--color-content-muted);
+}
+.k-begun-way {
+  margin-top: auto;
+  padding: 16px 0 6px;
+  color: var(--color-content-brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--k-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.k-begun-card:hover {
+  box-shadow:
+    0 0 0 2px var(--color-brand-300),
+    0 26px 50px -36px rgba(38, 33, 92, 0.6);
+}
+.k-mastered {
+  margin-top: 12px;
+}
+.k-mastered a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding-block: 8px;
+  border-top: 1px solid #d6d2ea;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.k-mastered a:hover {
+  color: var(--color-content-brand);
+}
+.k-mastered-day {
+  color: var(--color-content-muted);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (width >= 48rem) {
+  .k-begun,
+  .k-mastered {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--k-gap);
+  }
+  .k-begun {
+    row-gap: var(--k-gap);
+  }
+}
+@media (width >= 68rem) {
+  .k-begun,
+  .k-mastered {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .k-begun-card {
+    padding: 26px 28px 20px;
+  }
+}
+@media (forced-colors: active) {
+  .k-brick {
+    border: 1px solid;
+  }
+  .k-brick[data-is="mastered"] {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .k-tower:has(:checked) .k-tower-number {
+    outline: 2px solid;
+  }
+}

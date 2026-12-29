@@ -25,6 +25,8 @@ const UNITS = [
   "lib/path.ts",
   "lib/sampleMarking.ts",
   "lib/week.ts",
+  "lib/book.ts",
+  "lib/proofView.ts",
   "lib/lines.ts",
   "lib/hurt.ts",
   "lib/listening.ts",

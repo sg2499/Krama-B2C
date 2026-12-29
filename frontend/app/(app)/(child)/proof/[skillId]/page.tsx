@@ -3,17 +3,20 @@
 import { useParams } from "next/navigation";
 import { Lock, Printer } from "lucide-react";
 import { HelpClosed } from "@/components/HelpClosed";
-import { Missing } from "@/components/Missing";
 import { LogoMark } from "@/components/brand/Logo";
+import { ChapterBand } from "@/components/learn/ChapterBand";
 import { CheckedAnswer } from "@/components/path/StepDone";
 import { StatusTag } from "@/components/StatusTag";
+import { Back } from "@/components/ui/Back";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { daysBetween, formatDay } from "@/lib/dates";
-import { countRight, followUpOpensOn, nextFor, passedCheck, passedFollowUp, statusOf } from "@/lib/path";
+import { formatDay } from "@/lib/dates";
+import { countRight, nextFor } from "@/lib/path";
+import { MOST_BEADS, proofOf } from "@/lib/proofView";
 import { COURSE_NAME, findSkill } from "@/lib/sample/course";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import type { Answer, Skill } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export default function ProofPage() {
   return (
@@ -23,104 +26,118 @@ export default function ProofPage() {
   );
 }
 
-/** The child's own answers, given alone, twice. It shows what happened, also
- *  when what happened is "not yet". */
+/** The last two steps of the climb, opened: on each one the child's own answers,
+ *  given alone. It shows what happened, also when what happened is "not yet".
+ *  The printed page is this same page in plain black on white (look.css), so the
+ *  two can never say different things. */
 function Proof() {
   const { skillId } = useParams<{ skillId: string }>();
   const { recordOf, today } = useHome();
   const found = findSkill(skillId);
   const record = recordOf(skillId);
-  if (!found || !record.check?.finishedOn)
+  const name = CHILD.firstName;
+  const view = found ? proofOf(record, today, name) : null;
+  if (!found || !view)
     return (
-      <Missing title="No Proof Here Yet" href={found ? `/skill/${skillId}` : "/progress"} action={found ? "Open the Skill" : "See My Progress"}>
-        A Proof Page begins with the first Check Alone. {found ? `${found.skill.title} hasn’t had one yet.` : ""}
-      </Missing>
+      <ChapterBand title="No Proof Here Yet">
+        <p className="leading-relaxed">A Proof Page begins with the first Check Alone. {found ? `${found.skill.title} hasn’t had one yet.` : ""}</p>
+        <ButtonLink href={found ? `/skill/${skillId}` : "/progress"} size="xl" fullWidth className="mt-5">
+          {found ? "Open the Skill" : "See My Progress"}
+        </ButtonLink>
+      </ChapterBand>
     );
 
   const { skill, chapter } = found;
-  const next = nextFor(record, today);
-  const first = record.check;
-  const second = record.followup?.finishedOn ? record.followup : undefined;
-  const mastered = passedCheck(record) && passedFollowUp(record);
-  const gap = second ? daysBetween(first.finishedOn!, second.finishedOn!) : 0;
-  const name = CHILD.firstName;
-
+  const { second } = view;
   return (
-    <div className="mx-auto max-w-3xl">
-      <article className="overflow-hidden rounded-4xl border border-line bg-surface shadow-card print:border-0 print:shadow-none">
-        <header className="border-b border-line p-6 sm:p-10">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="font-display text-display-md font-semibold sm:text-display-lg">{skill.title}</h1>
-              <p className="mt-1.5 text-content-muted">
-                {COURSE_NAME}, Chapter {chapter.number}
-              </p>
-            </div>
-            <LogoMark className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" />
-          </div>
-          <p className="mt-6 max-w-prose text-lg leading-relaxed">
-            {mastered
-              ? `${name} can do this alone: proved on ${formatDay(first.finishedOn!)}, and again ${gap} days later, on different questions.`
-              : next.kind === "wait"
-                ? `${name} did this alone once, on ${formatDay(first.finishedOn!)}. It counts as Mastered only after a second check, which opens on ${formatDay(next.opensOn)}.`
-                : next.kind === "step"
-                  ? `${name} did this alone once. The second check is open now.`
-                  : second && passedCheck(record)
-                    ? `${name} did this alone on ${formatDay(first.finishedOn!)}, but it had faded by ${formatDay(second.finishedOn!)}. It isn’t Mastered, and the plan brings it back.`
-                    : `${name} can’t do this alone yet. The answers below show where it slipped, and the plan goes back to it.`}
+    <section className="k-night k-under-top k-shown">
+      <div className="k-row">
+        <div className="on-ink k-shown-words">
+          <p className="k-print-only k-shown-brand">
+            <LogoMark className="h-9 w-9" />
+            Krama Home
           </p>
-          <StatusTag status={statusOf(record, today)} className="mt-4" />
-        </header>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="no-print">
+              <Back onNight href="/progress">Back to Progress</Back>
+            </span>
+            <StatusTag onNight status={view.status} className="print:bg-transparent print:px-0 print:text-base" />
+          </div>
+          <h1 className={cn("k-shown-title", skill.title.length > 24 && "k-shown-title-long")}>{skill.title}</h1>
+          <p className="k-night-soft mt-2">
+            {COURSE_NAME}, Chapter {chapter.number}
+          </p>
+          <p className="k-lead k-shown-line">{view.line}</p>
+          <div className="k-shown-start">
+            <h2>Where {name} Started</h2>
+            {record.start[0] ? <p className="k-shown-date">{formatDay(record.start[0].on)}</p> : null}
+            <p className="k-night-soft">
+              Starting Check, before any lesson: {countRight(record.start)} of {record.start.length} right.
+            </p>
+          </div>
+          <div className="no-print k-shown-ways">
+            {nextFor(record, today).kind === "recover" ? (
+              <ButtonLink href={`/recovery/${skill.id}`} variant="gold" size="xl">Start the Recovery Session</ButtonLink>
+            ) : null}
+            <Button variant="quiet" size="xl" leadingIcon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
+              Print or Save as PDF
+            </Button>
+          </div>
+        </div>
 
-        <ol className="grid">
-          <Moment title={`Where ${name} Started`} date={record.start[0]?.on} note={`Starting Check, before any lesson: ${countRight(record.start)} of ${record.start.length} right.`} />
-          <Moment title="Alone, the First Time" date={first.finishedOn} locked skill={skill} answers={first.answers} />
-          {second ? (
-            <Moment title={`Alone Again, ${gap} Days Later`} date={second.finishedOn} locked skill={skill} answers={second.answers} />
-          ) : passedCheck(record) ? (
-            <Moment title="Alone Again" note={`Two new questions open on ${formatDay(followUpOpensOn(record)!)}. This part stays empty until then.`} />
+        <div className={cn("k-days", !second && "k-days-one")}>
+          <Checked title="Alone, the First Time" date={record.check!.finishedOn!} skill={skill} answers={record.check!.answers} passed={view.firstPassed} light={view.light === "first"} last={!second} />
+          {view.beads === null ? null : <Beads days={view.beads} />}
+          {second?.kind === "done" ? (
+            <Checked title={second.title} date={record.followup!.finishedOn!} skill={skill} answers={record.followup!.answers} passed={second.passed} light={view.light === "second"} last higher />
+          ) : second ? (
+            <section className="k-day k-day-empty k-day-higher">
+              <h2 className="k-day-title">Alone Again</h2>
+              <p className="mt-3 leading-relaxed">{second.line}</p>
+              <span aria-hidden className="k-day-end" />
+            </section>
           ) : null}
-        </ol>
+        </div>
 
-        <footer className="border-t border-line bg-surface-muted px-6 py-6 text-sm leading-relaxed text-content-muted sm:px-10">
+        <footer className="k-shown-note">
           <p>Marked by Krama’s fixed rules, not by AI. The help lock is set by Krama, not by the child.</p>
-          <p className="mt-1">Questions approved by: the expert’s name appears here after the course is signed off.</p>
+          <p>Questions approved by: the expert’s name appears here after the course is signed off.</p>
         </footer>
-      </article>
-      <div className="no-print mt-6 flex flex-wrap gap-3">
-        {next.kind === "recover" ? (
-          <ButtonLink href={`/recovery/${skill.id}`} variant="accent">Start the Recovery Session</ButtonLink>
-        ) : null}
-        <Button variant="secondary" leadingIcon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
-          Print or Save as PDF
-        </Button>
-        <ButtonLink href="/progress" variant="ghost">Back to Progress</ButtonLink>
       </div>
+    </section>
+  );
+}
+
+/** The days between the two checks, one bead for each. The words beside them say
+ *  how many, so they are only a picture. */
+function Beads({ days }: { days: number }) {
+  if (days < 1) return null;
+  if (days > MOST_BEADS) return <div aria-hidden className="no-print k-beads k-beads-many" />;
+  return (
+    <div aria-hidden className="no-print k-beads">
+      {Array.from({ length: days }, (_, i) => (
+        <i key={i} style={{ "--at": (i + 1) / (days + 1) } as React.CSSProperties} />
+      ))}
     </div>
   );
 }
 
-function Moment({ title, date, note, locked = false, skill, answers }: { title: string; date?: string; note?: string; locked?: boolean; skill?: Skill; answers?: Answer[] }) {
+function Checked({ title, date, skill, answers, passed, light, last = false, higher = false }: { title: string; date: string; skill: Skill; answers: Answer[]; passed: boolean; light: boolean; last?: boolean; higher?: boolean }) {
   return (
-    <li className="border-b border-line p-6 last:border-b-0 sm:p-10 sm:py-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="font-display text-xl font-semibold sm:text-2xl">{title}</h2>
-        {date ? <p className="font-semibold tabular-nums text-content-muted">{formatDay(date)}</p> : null}
-      </div>
-      {note ? <p className="mt-2 leading-relaxed text-content-muted">{note}</p> : null}
-      {locked ? (
-        <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-content-brand">
-          <Lock className="h-4 w-4" aria-hidden />
-          No help on the questions. One try each.
-        </p>
-      ) : null}
-      {skill && answers ? (
-        <ol className="mt-4 grid gap-3">
-          {answers.map((a) => (
-            <CheckedAnswer key={a.questionId} skill={skill} answer={a} working={!a.right} />
-          ))}
-        </ol>
-      ) : null}
-    </li>
+    <section className={cn("k-day", !passed && "k-day-slipped", higher && "k-day-higher")}>
+      {light ? <span aria-hidden className="no-print k-ball" /> : null}
+      <p className="k-day-date">{formatDay(date)}</p>
+      <h2 className="k-day-title">{title}</h2>
+      <p className="k-day-lock">
+        <Lock className="h-4 w-4 shrink-0" aria-hidden />
+        No help on the questions. One&nbsp;try&nbsp;each.
+      </p>
+      <ol className="k-day-answers">
+        {answers.map((a) => (
+          <CheckedAnswer key={a.questionId} plain skill={skill} answer={a} working={!a.right} />
+        ))}
+      </ol>
+      {last ? <span aria-hidden className="k-day-end" /> : null}
+    </section>
   );
 }

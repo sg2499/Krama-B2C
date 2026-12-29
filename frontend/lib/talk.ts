@@ -121,6 +121,7 @@ function replyTo(text: string, s: State, today: Day, explaining = false): BuddyR
     recent: s.recent,
     afterDanger: buddy.slice(-2).some((line) => saidDanger(line.key)),
     dangerToday: inDanger(s, today),
+    afterLow: ["low", "low-heard", "fell-out"].includes(buddy.at(-1)?.key ?? ""),
     told: s.told && s.told.on === s.dangerOn ? (s.told.noHelp ? "no-help" : "yes") : undefined,
     explaining,
     question: question && content && q ? { hint: question.hint ?? content.startHint, hinted: Boolean(s.records[q.skillId]?.helpedOn?.includes(q.questionId)) } : null,

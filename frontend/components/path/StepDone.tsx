@@ -12,6 +12,7 @@ import { questionById } from "@/lib/sample/course";
 import { answerText } from "@/lib/sampleMarking";
 import { useHome } from "@/lib/store";
 import type { Answer, Skill, SkillRecord, StepKey } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { MasteredMoment } from "./MasteredMoment";
 import { Maths } from "./Maths";
 import { Beside, Room, Said } from "./Room";
@@ -111,19 +112,21 @@ export function StepDone({ skill, step, onNext }: { skill: Skill; step: StepKey;
   );
 }
 
-export function CheckedAnswer({ skill, answer, working = true }: { skill: Skill; answer: Answer; working?: boolean }) {
+/** One question of a check, and what the child gave. `plain`: on a sheet that
+ *  is white already, with only a line between them. */
+export function CheckedAnswer({ skill, answer, working = true, plain = false }: { skill: Skill; answer: Answer; working?: boolean; plain?: boolean }) {
   const question = questionById(skill, answer.questionId);
   if (!question) return null;
   return (
-    <li className="rounded-3xl border border-line bg-surface p-4 sm:p-5">
+    <li className={plain ? "k-given" : "rounded-3xl border border-line bg-surface p-4 sm:p-5"}>
       <p className="leading-relaxed"><Maths>{question.prompt}</Maths></p>
       <p className="mt-3 flex items-start gap-2.5">
-        <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${answer.right ? "bg-jade-600 text-white" : "bg-coral-100 text-coral-700"}`}>
+        <span className={cn("k-given-mark mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full print:border print:border-current print:bg-transparent", answer.right ? "bg-jade-600 text-white print:text-jade-700" : "bg-coral-100 text-coral-700")}>
           {answer.right ? <Check className="h-4 w-4" aria-label="Right" /> : <X className="h-4 w-4" aria-label="Not right" />}
         </span>
-        <strong className="font-semibold"><Maths>{answerText(question, answer.given)}</Maths></strong>
+        <strong className={cn("font-semibold", plain && "text-[1.1875rem] leading-snug")}><Maths>{answerText(question, answer.given)}</Maths></strong>
       </p>
-      {working ? <p className="mt-2 text-sm leading-relaxed text-content-muted"><Maths>{question.working}</Maths></p> : null}
+      {working ? <p className={cn("text-content-muted", plain ? "k-given-working" : "mt-2 text-sm leading-relaxed")}><Maths>{question.working}</Maths></p> : null}
     </li>
   );
 }

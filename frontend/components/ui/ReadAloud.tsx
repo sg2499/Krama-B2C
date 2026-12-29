@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 /** Reads a passage aloud in the device's own voice. No sound is downloaded and
  *  no words are sent anywhere. Hidden on a device that has no voice. */
-export function ReadAloud({ text, language = "english", label = "Read Aloud", onNight = false }: { text: string; language?: Language; label?: string; onNight?: boolean }) {
+export function ReadAloud({ text, language = "english", label = "Read Aloud", onNight = false }: { text: string; language?: Language; label?: string; /** `words`: quiet, under a reply. */ onNight?: boolean | "words" }) {
   const [ready, setReady] = useState(false);
   const [speaking, setSpeaking] = useState(false);
 
@@ -46,7 +46,7 @@ export function ReadAloud({ text, language = "english", label = "Read Aloud", on
       onClick={toggle}
       className={cn(
         "inline-flex items-center gap-2 font-semibold",
-        onNight ? "h-12 shrink-0 rounded-[0.875rem] border border-white/30 bg-white/10 px-5 text-white hover:bg-white/20" : "min-h-11 rounded-full px-3 text-sm text-content-brand hover:bg-surface-brand",
+        onNight === "words" ? "min-h-11 text-[0.9375rem] text-white/85 hover:text-white" : onNight ? "h-12 shrink-0 rounded-[0.875rem] border border-white/30 bg-white/10 px-5 text-white hover:bg-white/20" : "min-h-11 rounded-full px-3 text-sm text-content-brand hover:bg-surface-brand",
       )}
     >
       <Icon className="h-4 w-4" aria-hidden />

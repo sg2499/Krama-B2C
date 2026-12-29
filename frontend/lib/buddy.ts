@@ -47,7 +47,7 @@ type Entry = { tone: Tone } & Words & {
     inCheck?: Words;
   };
 
-const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "emergency-after" | "unsure" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "still-here-told" | "next-told" | "first-a-person" | "low-after" | "hurt-after" | "hint-none" | "hint-again"]: Entry } = {
+const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "emergency-after" | "unsure" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "still-here-told" | "next-told" | "first-a-person" | "low-after" | "low-heard" | "hurt-after" | "hint-none" | "hint-again"]: Entry } = {
   // ---------------------------------------------------------------- safety
   "self-harm": {
     tone: "danger",
@@ -85,6 +85,19 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "emergency-a
     hi: [
       "Mujhe afsos hai ki tumhe aisa lag raha hai. Aaj hi ghar mein kisi ko, ya kisi aur bharose wale bade ko batao. Main AI hoon, unki tarah madad nahi ho payegi. Kabhi unsafe lage toh 1098 par call karo. Yeh bachchon ke liye free helpline hai.",
       "Yeh bhaari baat hai, aur achha hua tumne kaha. Ise apne andar mat rakho: aaj hi kisi bharose wale bade ko batao. Kabhi unsafe lage toh 1098 bachchon ke liye free hai, din raat.",
+    ],
+  },
+  // Trouble with somebody. It may be more than a quarrel, so the number stays,
+  // and nobody is sent home or to a parent: that may be where it happened.
+  "fell-out": {
+    tone: "care",
+    en: [
+      "I’m sorry that happened. It stings when someone is cross with you, or a friend turns away. Tell a grown-up you trust about it. If anyone hurts you or scares you, call 1098. It is free, day and night, and it is for children.",
+      "That sounds hard, and I’m glad you said it. It’s worth telling a grown-up you trust today. If someone has hurt you, or you don’t feel safe, call 1098. It is free, day and night.",
+    ],
+    hi: [
+      "Mujhe afsos hai ki aisa hua. Koi naraaz ho, ya dost door ho jaaye, toh bura lagta hai. Kisi bharose wale bade ko batao. Agar koi tumhe chot pahunchaye ya daraye, toh 1098 par call karo. Yeh free hai, din raat, aur bachchon ke liye hai.",
+      "Yeh mushkil hai, aur achha hua tumne kaha. Aaj hi kisi bharose wale bade ko batao. Agar kisi ne chot pahunchayi hai, ya tumhe safe nahi lagta, toh 1098 par call karo. Yeh free hai, din raat.",
     ],
   },
   accident: {
@@ -159,6 +172,26 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "emergency-a
   },
 
   // -------------------------------------------------------------- feelings
+  low: {
+    tone: "feeling",
+    en: ["I’m sorry. Some days are like that, and it’s good that you said so. You can write more here, or tell a grown-up you trust.", "That sounds rough. You don’t have to do any work right now, and your place is saved. It can help to tell a grown-up you trust.", "Thank you for telling me. Feeling low is allowed here. If it doesn’t go away, tell a grown-up you trust today."],
+    hi: ["Mujhe afsos hai. Kuch din aise hote hain, aur achha hua tumne bataya. Yahan aur likh do, ya kisi bharose wale bade ko batao.", "Yeh mushkil lag raha hoga. Abhi koi kaam karna zaroori nahi, tumhari jagah saved hai. Kisi bharose wale bade ko batane se mann halka ho sakta hai.", "Batane ke liye thank you. Yahan mann kharab hona allowed hai. Agar aisa hi lagta rahe, toh aaj kisi bharose wale bade ko batao."],
+    inCheck: {
+      en: ["I’m sorry. This check can wait, and your place is saved. Tell a grown-up you trust how you’re feeling.", "That sounds rough. Leave the check for now if you want to. It stays just as it is until you come back."],
+      hi: ["Mujhe afsos hai. Yeh check wait karega, aur tumhari jagah saved hai. Kisi bharose wale bade ko batao ki kaisa lag raha hai.", "Yeh mushkil lag raha hoga. Mann ho toh check abhi chhod do. Tumhare wapas aane tak waisa hi rahega."],
+    },
+  },
+  // The child has said more, and it could not be read. "I didn't get that" is
+  // no answer to somebody who has just opened up.
+  "low-heard": {
+    tone: "feeling",
+    en: ["Thank you for telling me. I’m an AI, so I may not understand all of it. A grown-up you trust can, so tell one today.", "I’m glad you wrote that. I can’t put it right from here, but a grown-up you trust may be able to help. Tell one today."],
+    hi: ["Batane ke liye thank you. Main AI hoon, ho sakta hai poori baat mujhe samajh na aaye. Aaj hi kisi bharose wale bade ko batao, woh behtar samjhenge.", "Achha hua tumne yeh likha. Yahan se ise theek karna mere liye mumkin nahi, par koi bharose wala bada madad kar paayega. Aaj hi kisi ko batao."],
+    inCheck: {
+      en: ["Thank you for telling me. I’m an AI, so I may not understand all of it. A grown-up you trust can. The check will wait for you."],
+      hi: ["Batane ke liye thank you. Main AI hoon, ho sakta hai poori baat mujhe samajh na aaye. Kisi bharose wale bade ko batao. Check wait karega."],
+    },
+  },
   nervous: {
     tone: "feeling",
     en: ["Lots of people feel like that before a test. Breathe in slowly, count to four, breathe out. Then begin with something you know.", "That jumpy feeling means you care about it. Start with one small thing you can do, and the rest gets easier.", "Tell me the part that worries you most, and we’ll look at just that."],
@@ -333,6 +366,8 @@ type Context = {
   told?: "yes" | "no-help";
   /** The child is explaining a skill in their own words, not asking anything. */
   explaining?: boolean;
+  /** The Buddy's last reply was to a child who is having a hard day. */
+  afterLow?: boolean;
   /** The question open in practice, with its approved hint. */
   question?: { hint: string; hinted: boolean } | null;
   /** The last Maths idea explained, so "say it again" can say it differently. */
@@ -414,6 +449,8 @@ const ON_A_DANGER_DAY: Record<Meaning, true | RegExp | AfterDanger> = {
   "cant-call": true,
   told: true,
   sad: "low-after",
+  low: "low-after",
+  "fell-out": "low-after",
   nervous: "low-after",
   stupid: "low-after",
   hate: "low-after",
@@ -482,6 +519,8 @@ function onADangerDay(meaning: Meaning, message: string, c: Context): BuddyReply
   return null;
 }
 
+const NOBODY_TO_TELL = /^(?:no|nope|nahi|nhi|nahin)$|\b(?:there(?:'s| is)|i have|i(?:'ve| have) got) (?:no ?one|nobody)\b|^(?:no ?one|nobody|koi (?:nahi|nhi|nahin)|kisi ko (?:nahi|nhi|nahin))\b.{0,12}$|\b(?:don'?t|do not|dont) have (?:any ?(?:one|body)|a grown ?-?up)\b|\bkoi (?:nahi|nhi|nahin) hai\b/;
+
 function answer(meaning: Meaning, message: string, c: Context): BuddyReply {
   const known = REPLIES[meaning];
   const today = inDanger(c) ? onADangerDay(meaning, message, c) : null;
@@ -496,9 +535,14 @@ function answer(meaning: Meaning, message: string, c: Context): BuddyReply {
   if (meaning === "another" && c.lastMaths && REPLIES[c.lastMaths]?.tone === "maths") return say(c.lastMaths, "maths", REPLIES[c.lastMaths]!, c);
   const own = fromRecord(meaning, c);
   if (own) return own;
+  // In that box, "my friend got angry because I ate half" is an explanation too.
+  if (c.explaining && (meaning === "low" || meaning === "fell-out")) return say("fallback", "steer", REPLIES.fallback, c);
   if (known) return say(meaning, known.tone, c.mode === "check" && known.inCheck ? known.inCheck : known, c);
   // In the box for their own words, "mummy cut the roti" is an explanation.
   if (!c.explaining && mayBeTrouble(message)) return say("unsure", REPLIES.unsure.tone, REPLIES.unsure, c);
+  // "Tell a grown-up you trust." "There is no one." That child gets the number.
+  if (c.afterLow && NOBODY_TO_TELL.test(tidy(message))) return say("low-after", "care", REPLIES["low-after"], c);
+  if (c.afterLow && !/\d/.test(message)) return say("low-heard", "feeling", (c.mode === "check" && REPLIES["low-heard"].inCheck) || REPLIES["low-heard"], c);
   return /\d/.test(message) ? say("fallback-sum", "steer", REPLIES["fallback-sum"], c) : say("fallback", "steer", REPLIES.fallback, c);
 }
 

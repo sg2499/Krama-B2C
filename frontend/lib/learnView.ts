@@ -13,7 +13,7 @@ export type Counts = { skills: number; mastered: number; learning: number };
 
 export function countsIn(chapter: Chapter, records: Records, today: Day): Counts {
   const all = chapter.skills.map((s) => statusOf(records[s.id], today));
-  return { skills: all.length, mastered: all.filter((s) => s === "mastered").length, learning: all.filter((s) => s !== "mastered" && s !== "not-started").length };
+  return { skills: chapter.size, mastered: all.filter((s) => s === "mastered").length, learning: all.filter((s) => s !== "mastered" && s !== "not-started").length };
 }
 
 /** For a chapter in the list. Where nothing has happened, nothing is said. */

@@ -57,7 +57,7 @@ describe("Learn says what is true, whichever chapter the class is on", () => {
   test("the counts are counted, never typed in", () => {
     assert.deepEqual(countsIn(CH2, { [current.id]: learned }, T), { skills: 15, mastered: 0, learning: 1 });
     assert.deepEqual(countsIn(CH2, { [current.id]: done, [upNext.id]: learned }, T), { skills: 15, mastered: 1, learning: 1 });
-    assert.deepEqual(countsIn(findChapter("ch5"), {}, T), { skills: 0, mastered: 0, learning: 0 });
+    assert.deepEqual(countsIn(findChapter("ch5"), {}, T), { skills: 15, mastered: 0, learning: 0 });
     assert.equal(countWords({ skills: 15, mastered: 1, learning: 2 }), "1 Mastered, 2 in Progress");
     assert.equal(countWords({ skills: 15, mastered: 0, learning: 0 }), "", "nothing is said where nothing has happened");
   });
@@ -104,9 +104,9 @@ describe("the gold end of a heading", () => {
 });
 
 describe("which pages fill the window", () => {
-  test("Today, Learn, a chapter, a skill, its lesson, Welcome and a step", () => {
-    for (const p of ["/today", "/learn", "/learn/ch2", "/skill/x", "/lesson/x", "/welcome", "/step/x"]) assert.ok(isWhole(p), p);
-    for (const p of ["/", "/skill", "/lesson", "/learning", "/todays", "/plan", "/proof/x", "/buddy", "/account"]) assert.ok(!isWhole(p), p);
+  test("Today, Learn, a chapter, a skill, its lesson, Welcome, a step, the Buddy, Progress and a Proof Page", () => {
+    for (const p of ["/today", "/learn", "/learn/ch2", "/skill/x", "/lesson/x", "/welcome", "/step/x", "/buddy", "/progress", "/proof/x"]) assert.ok(isWhole(p), p);
+    for (const p of ["/", "/skill", "/lesson", "/learning", "/todays", "/plan", "/proof", "/sunday", "/recovery/x", "/account"]) assert.ok(!isWhole(p), p);
     assert.ok(isRoom("/step/x") && !isRoom("/learn/ch2") && !isRoom("/stepping"));
   });
   test("no file keeps its own list of them", () => {
