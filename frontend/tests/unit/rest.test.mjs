@@ -106,7 +106,7 @@ describe("the Sunday Page", () => {
   test("counts only that week, from the child's own answers", () => {
     const page = sundayPage(startingRecords(), T);
     assert.deepEqual([page.from, page.sunday, page.daysPractised, page.answered, page.alone, page.withHelp], ["2026-12-14", "2026-12-20", 1, 2, 2, 0]);
-    assert.deepEqual(page.proved, [{ skillId: "perimeter-and-area", again: true, on: "2026-12-15" }]);
+    assert.deepEqual(page.proved, [{ skillId: "perimeter-and-area", again: true, on: "2026-12-15", apart: 7 }]);
   });
   test("an empty week is empty, not invented", () => {
     const page = sundayPage({ a: emptyRecord() }, T);

@@ -87,7 +87,7 @@ export const MOMENT_WHEN: Record<Moment, string> = {
   "today-wait": "Today: Waiting for the Second Check",
   "today-next": "Today: the Next Skill",
   "today-mastered": "Today: Mastered",
-  "today-recover": "Today: a Recovery Session",
+  "today-recover": "Today, and as It Begins: a Recovery Session",
   "today-fresh": "Today: Waiting for a Fresh Check",
   "today-back": "Today: Back After Some Days",
   "today-rest": "Today: a Rest Day",

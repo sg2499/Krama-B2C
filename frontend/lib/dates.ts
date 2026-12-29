@@ -48,6 +48,13 @@ export function formatDayFull(day: Day): string {
   return `${weekdayName(day)}, ${d} ${MONTHS_FULL[m! - 1]} ${y}`;
 }
 
+/** "14 to 20 Dec 2026", and as much more as a month or a year between them needs. */
+export function formatDays(from: Day, to: Day): string {
+  const [y, m, d] = from.split("-").map(Number);
+  const start = !to.startsWith(String(y)) ? formatDay(from) : from.slice(0, 7) === to.slice(0, 7) ? String(d) : `${d} ${MONTHS[m! - 1]}`;
+  return `${start} to ${formatDay(to)}`;
+}
+
 /** The Sunday a Sunday Page belongs to: today if it is Sunday, or the last one. */
 export function latestSunday(today: Day): Day {
   return addDays(today, -weekdayIndex(today));

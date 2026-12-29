@@ -26,7 +26,7 @@ export function ChoiceChips<T extends string | number>({
   return (
     <fieldset>
       <legend className={cn("mb-3 font-semibold", hideLegend && "sr-only")}>{legend}</legend>
-      <div className={look === "chips" ? "flex flex-wrap gap-2" : look === "days" ? "grid grid-cols-7 gap-1.5 sm:gap-2" : cn("grid auto-cols-fr grid-flow-col gap-1 rounded-2xl p-1", look === "one-of" ? "bg-surface-brand" : "border border-white/25")}>
+      <div className={look === "chips" ? "flex flex-wrap gap-2" : look === "days" ? "grid grid-cols-7 gap-1.5 sm:gap-2" : cn("grid auto-cols-fr grid-flow-col gap-1 rounded-2xl p-1", look === "one-of" ? "bg-(--k-bar,var(--color-surface-brand))" : "border border-white/25")}>
         {options.map((option) => {
           const on = selected.includes(option.value);
           return (

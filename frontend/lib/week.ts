@@ -11,10 +11,17 @@ export type SkillLite = { id: string; title: string };
 export type PlanItem = {
   day: Day;
   skillId: string | null;
+  /** The name and the part in one line. */
   title: string;
+  /** The skill's own name, or what the day is. Null on a day with nothing. */
+  name: string | null;
+  /** What is done that day. */
+  part: string;
   why: string;
   kind: "work" | "check" | "test" | "rest";
 };
+
+export const CHECK_AGAIN = "Check Again";
 
 /** What the plan calls each sitting (SITTINGS, lib/path.ts). A child who is
  *  part of the way in joins at the sitting that holds the next step. */
@@ -56,29 +63,31 @@ export function planWeek(input: {
 
   // Every sitting still to come, in order: the rest of this skill, then the next ones.
   const queue: Omit<PlanItem, "day">[] = [];
+  const work = (skill: SkillLite, part: string, why: string) => queue.push({ skillId: skill.id, title: `${skill.title}: ${part}`, name: skill.title, part, why, kind: "work" });
   const next = nextFor(records[current.id] ?? emptyRecord(), today);
-  if (next.kind === "recover")
-    queue.push({ skillId: current.id, title: `${current.title}: Recovery Session`, why: "One idea to fix, then a fresh check.", kind: "work" });
+  if (next.kind === "recover") work(current, "Recovery Session", "One idea to fix, then a fresh check.");
   if (next.kind === "step" && next.step !== "followup") {
     const at = SITTINGS.findIndex((steps) => steps.includes(next.step));
     SITTING_WORDS.slice(at).forEach((s, i) =>
-      queue.push({ skillId: current.id, title: `${current.title}: ${i === 0 ? restOfSitting(next.step, at) : s.title}`, why: i === 0 ? "This is where you are now." : s.why, kind: "work" }),
+      work(current, i === 0 ? restOfSitting(next.step, at) : s.title, i === 0 ? "This is where you are now." : s.why),
     );
   }
-  for (const skill of upNext) for (const s of SITTING_WORDS) queue.push({ skillId: skill.id, title: `${skill.title}: ${s.title}`, why: s.why, kind: "work" });
+  for (const skill of upNext) for (const s of SITTING_WORDS) work(skill, s.title, s.why);
 
   return Array.from({ length: 7 }, (_, offset): PlanItem => {
     const day = addDays(today, offset);
+    const rest = (part: string, why: string): PlanItem => ({ day, skillId: null, title: part, name: null, part, why, kind: "rest" });
     if (prefs.testOn === day)
-      return { day, skillId: null, title: "School Test", why: "Read through your Proof Pages in the morning. No new work today.", kind: "test" };
+      return { day, skillId: null, title: "School Test", name: "School Test", part: "No New Work", why: "Read through your Proof Pages in the morning.", kind: "test" };
     const due = dueOn.get(day);
+    const dueName = due ? (titles[due] ?? "This Skill") : "";
     if (due)
-      return { day, skillId: due, title: `${titles[due] ?? "This Skill"}: Check Again`, why: "Two new questions, about a week after the first check.", kind: "check" };
+      return { day, skillId: due, title: `${dueName}: ${CHECK_AGAIN}`, name: dueName, part: CHECK_AGAIN, why: "Two new questions, about a week after the first check.", kind: "check" };
     if (offset === 0 && (stopped || finishedToday(records[current.id] ?? emptyRecord(), today)))
-      return { day, skillId: null, title: "Done for Today", why: stopped ? "You stopped here. The rest is waiting for you." : "You finished today’s part.", kind: "rest" };
-    if (!prefs.days.includes(weekdayIndex(day))) return { day, skillId: null, title: "Rest Day", why: "You chose this day off.", kind: "rest" };
-    const work = queue.shift();
-    return work ? { day, ...work } : { day, skillId: null, title: "Rest Day", why: "Your plan for this chapter is done.", kind: "rest" };
+      return rest("Done for Today", stopped ? "You stopped here. The rest is waiting for you." : "You finished today’s part.");
+    if (!prefs.days.includes(weekdayIndex(day))) return rest("Rest Day", "You chose this day off.");
+    const job = queue.shift();
+    return job ? { day, ...job } : rest("Rest Day", "Your plan for this chapter is done.");
   });
 }
 
@@ -97,12 +106,16 @@ export type SundayPage = {
   sunday: Day;
   from: Day;
   daysPractised: number;
+  /** Which days those were, with Monday as 0. */
+  practisedOn: number[];
   /** Questions after the Starting Check, and how they went. */
   answered: number;
   alone: number;
   withHelp: number;
-  proved: { skillId: string; again: boolean; on: Day }[];
+  /** `apart`: the days between the two checks, or 0 after the first one. */
+  proved: { skillId: string; again: boolean; on: Day; apart: number }[];
   notYet: string[];
+  /** Second checks not done yet, by the day they open. */
   comingUp: { skillId: string; on: Day }[];
 };
 
@@ -118,6 +131,7 @@ export function sundayPage(records: Record<string, SkillRecord>, today: Day): Su
     sunday,
     from,
     daysPractised: days.size,
+    practisedOn: [...days].map((day) => daysBetween(from, day)).sort((a, b) => a - b),
     answered: answers.length,
     alone: countAlone(answers),
     withHelp: countRight(answers) - countAlone(answers),
@@ -127,14 +141,17 @@ export function sundayPage(records: Record<string, SkillRecord>, today: Day): Su
   };
   for (const [skillId, record] of Object.entries(records)) {
     if (inWeek(record.followup?.finishedOn)) {
-      if (passedFollowUp(record)) page.proved.push({ skillId, again: true, on: record.followup!.finishedOn! });
+      if (passedFollowUp(record)) page.proved.push({ skillId, again: true, on: record.followup!.finishedOn!, apart: daysBetween(record.check!.finishedOn!, record.followup!.finishedOn!) });
       else page.notYet.push(skillId);
     } else if (inWeek(record.check?.finishedOn)) {
-      if (passedCheck(record)) page.proved.push({ skillId, again: false, on: record.check!.finishedOn! });
+      if (passedCheck(record)) page.proved.push({ skillId, again: false, on: record.check!.finishedOn!, apart: 0 });
       else page.notYet.push(skillId);
     }
     const opens = followUpOpensOn(record);
-    if (opens && !record.followup?.finishedOn && daysBetween(sunday, opens) > 0) page.comingUp.push({ skillId, on: opens });
+    if (opens && !record.followup?.finishedOn) page.comingUp.push({ skillId, on: opens });
   }
+  // What was done twice comes first, whatever order the record is in.
+  page.proved.sort((a, b) => Number(b.again) - Number(a.again));
+  page.comingUp.sort((a, b) => a.on.localeCompare(b.on));
   return page;
 }
