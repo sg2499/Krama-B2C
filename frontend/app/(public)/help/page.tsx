@@ -20,8 +20,8 @@ const QUESTIONS: { about: string; items: { q: string; a: React.ReactNode }[] }[]
     about: "Learning",
     items: [
       { q: "My child is stuck. What happens?", a: "“I’m Stuck” brings a hint. After that comes one short question, and then your child can ask to be shown how." },
-      { q: "Why is help closed in a check?", a: "Because the check answers one question: can your child do this alone? A worry can still be told: to the Buddy, or through Talk to Someone. Neither gives any Maths." },
-      { q: "What does Mastered mean?", a: "Two new questions right with help closed, and two more right a week later. Nothing else earns that word." },
+      { q: "Why is there no help with the questions in a check?", a: "Because the check answers one question: can your child do this alone? A worry can still be told: to the Buddy, or through Talk to Someone. Neither helps with the questions." },
+      { q: "What does Mastered mean?", a: "Two new questions right, with no help on them, and two more right a week later. Nothing else earns that word." },
       { q: "A check went wrong. Is that bad?", a: "No. It found something early. A Recovery Session takes the idea slowly, and a fresh check follows." },
       { q: "A right answer was marked wrong. What do we do?", a: "Press “This Doesn’t Look Right” under the question. A person at Krama checks it." },
     ],

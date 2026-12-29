@@ -81,7 +81,7 @@ function WithoutBuddy() {
         <section aria-labelledby="old" className="mt-12 border-t border-line-strong pt-6">
           <h2 id="old" className="font-display text-display-sm font-semibold">Messages From Before</h2>
           <p className="mb-6 mt-2 leading-relaxed text-content-muted">
-            {lock ? "These have Maths help in them, so they open again after your last answer." : "Kept to read. They are deleted when this account is deleted."}
+            {lock ? "These have help with your work in them, so they open again after your last answer." : "Kept to read. They are deleted when this account is deleted."}
           </p>
           {lock ? null : <OldMessages />}
         </section>

@@ -12,7 +12,7 @@ import { useHome } from "@/lib/store";
 import { sittingTitle, sundayPage, type SundayPage } from "@/lib/week";
 
 function shareText(page: SundayPage): string {
-  const lines = [`${CHILD.firstName}'s Maths week, up to ${formatDay(page.sunday)}`];
+  const lines = [`${CHILD.firstName}’s week at Krama Home, up to ${formatDay(page.sunday)}`];
   for (const p of page.proved) lines.push(p.again ? `${TITLES[p.skillId]}: done alone twice, a week apart.` : `${TITLES[p.skillId]}: done alone, first check.`);
   for (const id of page.notYet) lines.push(`${TITLES[id]}: not there yet, and we are working on it.`);
   if (page.proved.length + page.notYet.length === 0) lines.push(`${page.daysPractised} ${page.daysPractised === 1 ? "day" : "days"} of practice.`);

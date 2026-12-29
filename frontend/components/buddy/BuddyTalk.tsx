@@ -8,8 +8,9 @@ import { Maths } from "@/components/path/Maths";
 import { ReadAloud } from "@/components/ui/ReadAloud";
 import type { BuddyMood } from "@/components/brand/Buddy";
 import { HELPLINE_LINES, helplines } from "@/lib/buddy";
-import { CHIPS, type Place } from "@/lib/chips";
+import { chipsAt, type Place } from "@/lib/chips";
 import { useHome, type ChatLine } from "@/lib/store";
+import type { Language } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** Scrolls only the box the conversation is in. scrollIntoView would also move
@@ -30,7 +31,7 @@ const CLEAR_OF_BOX = "[&_a]:scroll-mb-52 [&_button]:scroll-mb-52";
 
 /** The conversation, wherever it is opened: on the Buddy's own page or in the
  *  panel beside a question. */
-export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
+export function BuddyTalk({ place, hello, from = 0, action, sticky, canAsk }: {
   place: Place;
   /** What the Buddy says when it is opened here. */
   hello: string;
@@ -39,6 +40,8 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
   action?: React.ReactNode;
   /** Classes that hold the box in view on this surface. */
   sticky: string;
+  /** The question that belongs to the skill on the page. */
+  canAsk?: Record<Language, string>;
 }) {
   const { chat, say, flag, language, mode, dangerToday } = useHome();
   const [text, setText] = useState("");
@@ -56,7 +59,7 @@ export function BuddyTalk({ place, hello, from = 0, action, sticky }: {
   // this and opened it again to make the call must find the buttons waiting.
   const numbers = helplines(chat, dangerToday);
   const pinnedFrom = dangerToday ? 0 : numbers.length ? chat.at(-HELPLINE_LINES)?.id ?? 0 : Infinity;
-  const chips = CHIPS[mode === "check" ? "check" : mode === "start" ? "start" : place][language];
+  const chips = chipsAt(mode === "check" ? "check" : mode === "start" ? "start" : place, language, canAsk);
 
   useEffect(() => {
     // To the child's own message, so a reply is always read from its first word.

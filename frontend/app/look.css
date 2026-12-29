@@ -904,7 +904,7 @@
     padding: 4px var(--k-side) 40px;
   }
   .k-room-bar-stay {
-    background: rgba(28, 22, 76, 0.96);
+    background: #1c164c;
   }
   .k-room-bar-stay ~ main .k-beside {
     --k-stay: 92px;

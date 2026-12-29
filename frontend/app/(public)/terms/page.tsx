@@ -11,7 +11,7 @@ export default function Terms() {
       </Part>
       <Part title="What Krama Home Is">
         <Points>
-          <li>Maths practice at home, beside school. It is not a school, and its results are not school marks.</li>
+          <li>Learning and practice at home, beside school. It is not a school, and its results are not school marks.</li>
           <li>Questions are approved by a person before a child sees them.</li>
           <li>The Buddy is an AI. It can be wrong, and it never marks an answer.</li>
         </Points>

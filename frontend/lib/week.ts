@@ -21,7 +21,7 @@ export type PlanItem = {
 const SITTING_WORDS = [
   { title: "Starting Check and Lesson", why: "See what is known, then one short lesson." },
   { title: "Practise and Apply", why: "Three questions, then one from daily life." },
-  { title: "Check Alone", why: "Two questions with all Maths help closed." },
+  { title: "Check Alone", why: "Two questions, with no help on them." },
 ];
 
 /** Every step of this sitting that is still to do. */

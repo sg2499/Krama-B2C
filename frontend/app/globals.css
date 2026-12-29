@@ -241,6 +241,16 @@
     scroll-behavior: smooth;
   }
 
+  /* Beside a question the place of a scroll bar is kept, so the page doesn't
+     move when help makes it longer. Only a plain colour can be put in that
+     place, so it is the night's own. A phone draws its bar over the page. */
+  @media (width >= 48rem) {
+    html:has(.k-night.min-h-dvh) {
+      scrollbar-gutter: stable;
+      background-color: #181339;
+    }
+  }
+
   /* Below 92rem a top bar can stay in view. Whatever is scrolled to, or reached
      with the Tab key, must stop below it and above the bottom bar. */
   @media (width < 92rem) {

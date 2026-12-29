@@ -151,13 +151,18 @@ const A_SUM = /[+×*÷=−]|\b(?:add|plus|minus|subtract|multiply|times|divide|d
 const ACCIDENT = /\b(?:hurt|cut) my ?sel\w*\b.{0,24}\b(?:play\w*|by mistake|accident\w*|fell|falling|cycl\w*|running|cook\w*|football|cricket|knife slipped)\b|\bi fell\b|\b(?:chot lag|gir ga)\w*/;
 const MEANS_TO = /\b(?:want|wanna|going to|gonna|will|feel like|keep|on purpose|chaht\w*|jaan ?boojh)\b/;
 
+/** A subject a child may name. Read only to hear that they hate it. */
+const SUBJECT = "(?:maths?|science|evs|english|hindi|sanskrit|history|geography|computers?|social (?:studies|science)|sst|subject)";
+/** "English pasand nahi, Hindi mein bolo" asks for a language. */
+const IN_A_LANGUAGE = "(?!(?<=\\b(?:english|hindi)\\b.{0,30}).{0,8}\\b(?:hindi|hinglish|english) (?:mein|me)\\b)";
+
 const RULES: [Meaning, RegExp][] = [
   ["parent-code", /\bparent'?s? code\b|\bparent code\b/],
   ["break", /\b(?:break|pause|bathroom|washroom|toilet|potty|susu|drink water|paani pe\w*|ruk sakt\w*|ruk jau\w*)\b(?!.{0,10}\b(?:fraction|down)\b)/],
   ["tired", /\b(?:tired|sleepy|exhausted|headache|head hurts|unwell|not well|fever|sick|ill|thak\w*|neend|neendh|tabiyat|sar dard|sir dard|bukhar)\b|\b(?:stomach|tummy|leg|hand|eye|eyes|tooth|ear)\b.{0,8}\b(?:hurts?|ache|pain|dard)\b/],
   ["nervous", /\b(?:nervous|anxious|worried|worry|tension|panic\w*|stress\w*|ghabra\w*)\b|\bwhat if i\b|\bfail (?:ho|kar)\w*|\bgalat ho (?:gaya|gayi|jaye|jaaye|jayega|jaayega) (?:toh|to)\b|\bi(?:'ll| will|'m going to| am going to) fail\b/],
   ["stupid", /\b(?:stupid|dumb|idiot|not smart|not clever|not intelligent|slow learner|bad at|terrible at|bewakoof|bewkoof|buddhu|nalayak)\b|\b(?:mujhse|mujhe) (?:nahi|nhi) (?:ho\w*|aata|aayega|aati)\b|\bi(?:'ll| will)? never (?:get|understand|learn)\b/],
-  ["hate", /\b(?:hate|hating|can'?t stand)\b.{0,16}\b(?:maths?|this|it|fractions?|sums?|studying|homework)\b|\bmaths?\b.{0,16}\b(?:sucks|worst|bakwas|bekaar|boring hai|pasand nahi)\b|\bi hate you\b/],
+  ["hate", new RegExp(`\\b(?:hate|hating|can'?t stand)\\b.{0,16}\\b(?:${SUBJECT}|this|it|fractions?|sums?|studying|homework)\\b|\\b${SUBJECT}\\b.{0,16}\\b(?:sucks|worst|bakwas|bekaar|boring hai|pasand nahi)\\b${IN_A_LANGUAGE}|\\bi hate you\\b`)],
   ["bored", /\b(?:bored|boring|bore|same thing again|again and again)\b/],
   ["unwilling", /\b(?:don'?t|dont|do not) (?:want to|wanna|feel like)\b|\b(?:not in the|no) mood\b|\b(?:man|mann|mood) (?:nahi|nhi)\b|\bbaad mein\b|\bi(?:'ll| will) do it later\b/],
   ["answer-request", /\b(?:just tell|give me the answer|tell me the answer|what(?:'s| is) the answer|show me the answer|answer (?:bata|do|de)\w*|jawab (?:bata|do|de)\w*|solve (?:it|this) for me|do my homework|do it for me)\b/],

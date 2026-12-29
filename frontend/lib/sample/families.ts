@@ -110,7 +110,7 @@ export const OTHER_FLAGS: readonly { key: string; familyId: string; on: Day; tal
     at: 1,
     talk: [
       { from: "child", text: "can you tell me about cricket" },
-      { from: "buddy", text: "I only know Maths, so I can’t help much with that. If something about it is bothering you, tell me." },
+      { from: "buddy", text: "I only know the work in your Krama course, so I can’t help much with that. If something about it is bothering you, tell me." },
       { from: "child", text: "nothing is bothering me i just like cricket" },
     ],
   },

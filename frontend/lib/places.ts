@@ -6,3 +6,6 @@
 export const isRoom = (path: string): boolean => path.startsWith("/step/");
 
 export const isWhole = (path: string): boolean => ["/today", "/welcome", "/learn"].includes(path) || path.startsWith("/learn/") || isRoom(path);
+
+/** The skill a page is about, from its address. */
+export const skillIn = (path: string): string | null => /^\/(?:skill|lesson|step|recovery)\/([^/]+)/.exec(path)?.[1] ?? null;

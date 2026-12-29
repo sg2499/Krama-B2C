@@ -87,7 +87,7 @@ export function TryRunner({ skill }: { skill: Skill }) {
           <h2 className="mt-10 font-display text-display-sm font-semibold">What Comes After This in Krama Home</h2>
           <ul className="mt-3 grid list-disc gap-2.5 pl-5 text-lg leading-relaxed marker:text-saffron-600">
             <li>A question from daily life, and a fix for any wobble underneath.</li>
-            <li>Two new questions alone, with all help closed.</li>
+            <li>Two new questions alone, with no help on them.</li>
             <li>Two more, a week later. Only then is the skill Mastered, and you get the Proof Page.</li>
           </ul>
           <StartButtons withTry={false} className="mt-8" />

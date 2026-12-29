@@ -11,8 +11,11 @@ import { readMessage } from "../../.test-build/lib/listening.mjs";
 import { learnerFrom } from "../../.test-build/lib/memory.mjs";
 import * as day from "../../.test-build/lib/today.mjs";
 import { planWeek } from "../../.test-build/lib/week.mjs";
-import { TITLES } from "../../.test-build/lib/sample/course.mjs";
+import { CHAPTERS, TITLES } from "../../.test-build/lib/sample/course.mjs";
 import { DEFAULT_PREFERENCES } from "../../.test-build/lib/sample/family.mjs";
+
+/** Every suggestion there is: the general ones, and each skill's own. */
+const ALL_CHIPS = [...Object.values(CHIPS), ...CHAPTERS.flatMap((c) => c.skills).flatMap((s) => (s.content?.canAsk ? [{ english: [s.content.canAsk.english], hinglish: [s.content.canAsk.hinglish] }] : []))];
 
 const T = "2026-12-23"; // a Wednesday
 const Y = { on: "2026-12-22" };
@@ -112,7 +115,7 @@ describe("what a child can tap", () => {
   });
   test("one English button is one Hinglish button, wherever it appears", () => {
     const pairs = new Map();
-    for (const words of Object.values(CHIPS)) words.english.forEach((chip, i) => pairs.set(chip, new Set([...(pairs.get(chip) ?? []), words.hinglish[i]])));
+    for (const words of ALL_CHIPS) words.english.forEach((chip, i) => pairs.set(chip, new Set([...(pairs.get(chip) ?? []), words.hinglish[i]])));
     for (const chip of ["What if I get it wrong?"]) assert.deepEqual([...pairs.get(chip)], ["Galat ho gaya toh?"]);
   });
   test("worry about a wrong answer is worry; having one is not", () => {

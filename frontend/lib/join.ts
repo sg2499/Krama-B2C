@@ -1,3 +1,4 @@
+import { OPEN_NOW } from "./openNow";
 import { SAMPLE_CHILD, SAMPLE_CODE, SAMPLE_PARENT, SAMPLE_SIGN_IN } from "./sample/joining";
 
 /**
@@ -74,7 +75,7 @@ export const BOARDS = ["CBSE", "ICSE"] as const;
 export const CLASSES = [5, 6, 7, 8, 9, 10] as const;
 export type Board = (typeof BOARDS)[number];
 /** One class of one board is open. Everything else is said to be closed. */
-export const isOpen = (board: Board | null, classNumber: number | null) => board === "CBSE" && classNumber === 5;
+export const isOpen = (board: Board | null, classNumber: number | null) => OPEN_NOW.some((o) => o.board === board && o.classNumber === classNumber);
 
 // --------------------------------------------------------------- the steps
 export type Parent = { name: string; email: string; mobile: string };

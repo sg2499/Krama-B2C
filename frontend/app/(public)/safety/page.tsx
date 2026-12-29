@@ -28,7 +28,7 @@ export default function Safety() {
         <Points>
           <li>It is an AI, not a person. It tells your child so when they first meet.</li>
           <li>It can make mistakes. It never marks an answer.</li>
-          <li>It asks before it tells, and gives no Maths help during a check.</li>
+          <li>It asks before it tells, and gives no help with the questions during a check.</li>
           <li>You can read every message, and your child knows that.</li>
           <li>You can say no to the Buddy when you join, or turn it off later. Lessons, practice, hints and checks still work.</li>
           <li>If something goes wrong with the Buddy, Krama can turn it off for everyone. Your own answer stays as you gave it.</li>
