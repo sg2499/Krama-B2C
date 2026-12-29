@@ -134,7 +134,7 @@ function Panel({ place, from, visit, onLeave }: { place: Place; from: number; vi
       <BuddyTalk place={place} hello={hello} from={from} canAsk={findSkill(skillIn(path) ?? "")?.skill.content?.canAsk} sticky="-bottom-6 -mx-2 bg-surface px-2 pb-5 sm:-bottom-7" />
       {mode !== "check" && chat.length > 0 ? (
         <p className="text-center text-sm">
-          <Link href="/buddy" onClick={onLeave} className="inline-flex min-h-11 items-center font-semibold text-content-brand underline-offset-4 hover:underline">
+          <Link href="/buddy#before" onClick={onLeave} className="inline-flex min-h-11 items-center font-semibold text-content-brand underline-offset-4 hover:underline">
             See All Our Messages
           </Link>
         </p>

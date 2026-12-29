@@ -19,13 +19,14 @@ export function ChoiceChips<T extends string | number>({
   onToggle: (value: T) => void;
   multiple?: boolean;
   hideLegend?: boolean;
-  /** `days`: seven boxes in a row. `one-of`: one bar with the choice raised. */
-  look?: "chips" | "days" | "one-of";
+  /** `days`: seven boxes in a row. `one-of`: one bar with the choice raised.
+   *  `one-of-night`: the same bar on a night page. */
+  look?: "chips" | "days" | "one-of" | "one-of-night";
 }) {
   return (
     <fieldset>
       <legend className={cn("mb-3 font-semibold", hideLegend && "sr-only")}>{legend}</legend>
-      <div className={look === "chips" ? "flex flex-wrap gap-2" : look === "days" ? "grid grid-cols-7 gap-1.5 sm:gap-2" : "grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-surface-brand p-1"}>
+      <div className={look === "chips" ? "flex flex-wrap gap-2" : look === "days" ? "grid grid-cols-7 gap-1.5 sm:gap-2" : cn("grid auto-cols-fr grid-flow-col gap-1 rounded-2xl p-1", look === "one-of" ? "bg-surface-brand" : "border border-white/25")}>
         {options.map((option) => {
           const on = selected.includes(option.value);
           return (
@@ -34,8 +35,11 @@ export function ChoiceChips<T extends string | number>({
               className={cn(
                 "inline-flex cursor-pointer items-center font-semibold transition-colors",
                 look === "chips" ? "min-h-11 rounded-full border px-4 text-sm" : look === "days" ? "min-h-13 justify-center rounded-xl border text-sm sm:text-base" : "min-h-11 justify-center rounded-xl px-1.5 text-center text-[0.9375rem] leading-tight",
-                "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500",
-                look === "one-of"
+                "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2",
+                look === "one-of-night" ? "has-[:focus-visible]:outline-saffron-200" : "has-[:focus-visible]:outline-brand-500",
+                look === "one-of-night"
+                  ? on ? "bg-white px-5 text-brand-950" : "px-5 text-white hover:bg-white/10"
+                  : look === "one-of"
                   ? on ? "bg-surface text-content-brand shadow-[0_2px_8px_rgba(38,33,92,0.16)]" : "text-content-muted hover:text-content-brand"
                   : on ? "border-brand-700 bg-brand-700 text-white" : "border-line-strong bg-surface text-content hover:border-brand-400",
               )}

@@ -161,8 +161,8 @@ describe("worrying messages", () => {
     assert.equal(see(keep(joined)).worries.length, 1);
   });
   test("every reply to danger or trouble is either a worrying message, or known not to be a new one", () => {
-    // sad, accident and unwell: care, not danger. The rest follow something already on the page, and are read with it.
-    const FOLLOWS = ["sad", "accident", "unwell", "unsure", "still-here", "still-here-told", "next-told", "first-a-person", "low-after", "cant-call", "told"];
+    // sad, a quarrel, accident and unwell: care, not danger. The rest follow something already on the page, and are read with it.
+    const FOLLOWS = ["sad", "fell-out", "accident", "unwell", "unsure", "still-here", "still-here-told", "next-told", "first-a-person", "low-after", "cant-call", "told"];
     const urgent = [...new Set(everyReply().filter((r) => r.tone === "danger" || r.tone === "care").map((r) => r.key))];
     assert.deepEqual(urgent.sort(), [...V.WORRYING, ...FOLLOWS].sort());
   });

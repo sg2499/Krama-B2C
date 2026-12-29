@@ -79,7 +79,16 @@ export type Skill = {
   };
 };
 
-export type Chapter = { id: string; number: number; title: string; skills: Skill[] };
+export type Chapter = {
+  id: string;
+  number: number;
+  title: string;
+  /** How many skills the chapter has in the book. Learn and Progress both count
+   *  with this, so they can't disagree. */
+  size: number;
+  /** The ones that are ready here. The outline has loaded two chapters. */
+  skills: Skill[];
+};
 
 export type Language = "english" | "hinglish";
 
