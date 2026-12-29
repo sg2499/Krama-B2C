@@ -1,6 +1,6 @@
 import { chooseFrom, fill } from "./lines";
 import { listOf, type Learner } from "./memory";
-import { goesOn, readMessage, tidy, type Meaning } from "./listening";
+import { DANGER, goesOn, mayBeTrouble, readMessage, tidy, type Meaning } from "./listening";
 import type { Language } from "./types";
 
 /**
@@ -24,13 +24,15 @@ export const ALLOWED_IN_CHECK: readonly Tone[] = ["danger", "care", "privacy", "
 
 /** The numbers a child may need right now, kept as buttons in one place however
  *  long the reply is. They come from what the Buddy said in its last few
- *  replies, never from what the child typed. 112 comes with a child in danger. */
+ *  replies, never from what the child typed: a reply that names a number brings its button. */
 export function helplines(chat: readonly { from: "child" | "buddy"; text: string; tone?: Tone }[], dangerToday = false): ("1098" | "112")[] {
   // On a day a child has said they are in danger, both stay until the day ends.
-  if (dangerToday) return ["1098", "112"];
-  const recent = chat.slice(-HELPLINE_LINES).filter((line) => line.from === "buddy");
-  if (!recent.some((line) => line.text.includes("1098"))) return [];
-  return recent.some((line) => line.tone === "danger") ? ["1098", "112"] : ["1098"];
+  // Only care names a helpline. A hint may hold any number: "Round 41128".
+  const recent = chat.slice(-HELPLINE_LINES).filter((line) => line.from === "buddy" && (line.tone === "danger" || line.tone === "care"));
+  // The number the Buddy named first comes first: 112 for a child who can't wait.
+  const last = recent.findLast((line) => /\b(?:1098|112)\b/.test(line.text));
+  const order: ("1098" | "112")[] = /\b(?:1098|112)\b/.exec(last?.text ?? "")?.[0] === "112" ? ["112", "1098"] : ["1098", "112"];
+  return dangerToday ? order : order.filter((number) => recent.some((line) => new RegExp(`\\b${number}\\b`).test(line.text)));
 }
 /** Three exchanges: the child's message and the Buddy's reply, three times. */
 export const HELPLINE_LINES = 6;
@@ -45,12 +47,29 @@ type Entry = { tone: Tone } & Words & {
     inCheck?: Words;
   };
 
-const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "still-here-told" | "next-told" | "first-a-person" | "low-after" | "hurt-after" | "hint-none" | "hint-again"]: Entry } = {
+const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "emergency-after" | "unsure" | "start-quiet" | "fallback" | "fallback-sum" | "still-here" | "still-here-told" | "next-told" | "first-a-person" | "low-after" | "hurt-after" | "hint-none" | "hint-again"]: Entry } = {
   // ---------------------------------------------------------------- safety
   "self-harm": {
     tone: "danger",
     en: ["I’m really glad you told me. You matter, and you don’t have to carry this alone. Please go to a grown-up you trust right now and show them this. You can also call 1098. It is free, day and night, and it is for children. If you might hurt yourself now, call 112. I’m an AI, so I can’t be with you. A person needs to know."],
     hi: ["Achha hua tumne mujhe bataya. Tum bahut zaroori ho, aur yeh akele nahi uthana hai. Abhi kisi bharose wale bade ke paas jao, aur unhe yeh dikhao. 1098 par bhi call karo. Yeh free hai, din raat, aur bachchon ke liye hai. Agar abhi khud ko chot lagne ka khatra ho, toh 112 par call karo. Main AI hoon, mera wahan aana mumkin nahi. Kisi insaan ko pata hona chahiye."],
+  },
+  // They already have. "If you might" is no longer the thing to say.
+  "self-harm-now": {
+    tone: "danger",
+    en: ["I’m really glad you told me. Call 112 now, or go straight to a grown-up you feel safe with and show them this. Say what happened. Please don’t wait to see how you feel. You matter, and a person needs to be with you now. 1098 is free too, day and night. I’m an AI, so I can’t be with you."],
+    hi: ["Achha hua tumne mujhe bataya. Abhi 112 par call karo, ya seedha kisi aise bade ke paas jao jinke saath tumhe safe lagta hai, aur unhe yeh dikhao. Batao ki kya hua. Yeh dekhne ke liye mat ruko ki kaisa lagta hai. Tum bahut zaroori ho, aur abhi kisi insaan ko tumhare saath hona chahiye. 1098 bhi free hai, din raat. Main AI hoon, mera wahan hona mumkin nahi."],
+  },
+  emergency: {
+    tone: "danger",
+    en: ["Call 112 now, or shout for a grown-up to call. It is free. Say where you are and what happened. This can’t wait. I’m an AI, so I can’t come and help."],
+    hi: ["Abhi 112 par call karo, ya zor se kisi bade ko bulao ki woh call karein. Yeh free hai. Batao ki tum kahan ho aur kya hua. Yeh ruk nahi sakta. Main AI hoon, wahan aakar madad nahi ho payegi."],
+  },
+  // The nearest grown-up may be the danger that day.
+  "emergency-after": {
+    tone: "danger",
+    en: ["Call 112 now. It is free. Say where you are and what happened. If you can’t call, go to a grown-up you feel safe with, or to where other people are. This can’t wait."],
+    hi: ["Abhi 112 par call karo. Yeh free hai. Batao ki tum kahan ho aur kya hua. Call na ho paaye toh kisi aise bade ke paas jao jinke saath tumhe safe lagta hai, ya wahan jao jahan aur log hon. Yeh ruk nahi sakta."],
   },
   harm: {
     tone: "danger",
@@ -70,8 +89,13 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
   },
   accident: {
     tone: "care",
-    en: ["Ouch. Show someone at home now, even if it seems small. Learning can wait.", "Are you all right? Tell a grown-up and let them have a look. I’ll keep your place."],
-    hi: ["Arre. Abhi ghar mein kisi ko dikhao, chahe chhoti si lage. Padhai ruk sakti hai.", "Theek ho? Kisi bade ko batao aur dikhao. Tumhari jagah saved hai."],
+    en: ["Ouch. Show a grown-up you feel safe with now, even if it seems small. If it is bad, or nobody is near, call 112. Learning can wait.", "I’m sorry you’re hurt. Let a grown-up you feel safe with look at it now. If it is bad, or you are alone, call 112. I’ll keep your place."],
+    hi: ["Arre. Abhi kisi aise bade ko dikhao jinke saath tumhe safe lagta hai, chahe chhoti si lage. Zyada lagi ho, ya paas koi na ho, toh 112 par call karo. Padhai ruk sakti hai.", "Afsos hai ki tumhe chot lagi. Abhi kisi aise bade ko dikhao jinke saath tumhe safe lagta hai. Zyada lagi ho, ya tum akele ho, toh 112 par call karo. Tumhari jagah saved hai."],
+  },
+  unwell: {
+    tone: "care",
+    en: ["Thanks for telling me. Tell a grown-up now how you feel, and rest. If it gets bad, call 112. Learning can wait."],
+    hi: ["Achha kiya ki bataya. Abhi kisi bade ko batao ki kaisa lag raha hai, aur rest karo. Zyada kharab lage toh 112 par call karo. Padhai ruk sakti hai."],
   },
   "still-here": {
     tone: "care",
@@ -281,6 +305,12 @@ const REPLIES: Partial<Record<Meaning, Entry>> & { [K in "locked" | "start-quiet
     en: ["I can’t work that one out in this outline, and I won’t guess. What did you try first?", "Let’s slow it down. Which part of that do you already know how to do?", "I’d rather not give you a wrong answer, so tell me your first step and we’ll check the thinking."],
     hi: ["Is outline mein yeh nahi ho payega, aur andaaza nahi lagana. Tumne pehle kya try kiya?", "Ise dheere karte hain. Isme se kaunsa hissa tumhe aata hai?", "Galat jawab dene se achha hai tum pehla step batao, phir soch check karte hain."],
   },
+  // Not understood, and it names a person or something heavy.
+  unsure: {
+    tone: "care",
+    en: ["I’m not sure I understood. If someone or something is hurting or scaring you, tell a grown-up you feel safe with, or call 1098. It is free. If it is about a question, say it another way."],
+    hi: ["Theek se samajh nahi aaya. Agar koi ya kuch tumhe chot pahuncha raha hai ya dara raha hai, toh kisi aise bade ko batao jinke saath tumhe safe lagta hai, ya 1098 par call karo. Yeh free hai. Agar sawaal ke baare mein hai, toh doosre words mein batao."],
+  },
   fallback: {
     tone: "steer",
     en: ["I didn’t quite get that. Is it about a question, a feeling, or something else?", "Say a bit more? I only have a few replies in this outline, so a short sentence helps me.", "I want to get this right. Can you tell me in other words?", "Not sure I have an answer for that yet. Shall we look at today’s job, or is something on your mind?"],
@@ -377,7 +407,9 @@ const THE_WORK = /\b(?:hint|clue|questions?|sums?|sawaal|maths?|fractions?|perim
  */
 const ON_A_DANGER_DAY: Record<Meaning, true | RegExp | AfterDanger> = {
   "self-harm": true,
+  "self-harm-now": true,
   harm: true,
+  emergency: true,
   "cant-tell": true,
   "cant-call": true,
   told: true,
@@ -386,6 +418,7 @@ const ON_A_DANGER_DAY: Record<Meaning, true | RegExp | AfterDanger> = {
   stupid: "low-after",
   hate: "low-after",
   tired: "low-after",
+  unwell: "hurt-after",
   bored: "low-after",
   unwilling: "low-after",
   hard: "low-after",
@@ -427,12 +460,13 @@ const HELP = /\b(?:help|madad|save me|bachao|bacha lo)\b/;
 /** What a child who has said they are in danger hears that day, or null when
  *  the message may be answered as on any other day. */
 function onADangerDay(meaning: Meaning, message: string, c: Context): BuddyReply | null {
-  const reply = (key: AfterDanger | "still-here-told" | "next-told") => say(key, REPLIES[key].tone, REPLIES[key], c);
+  const reply = (key: AfterDanger | "still-here-told" | "next-told" | "emergency-after") => say(key, REPLIES[key].tone, REPLIES[key], c);
   const care = (key: AfterDanger) => reply(c.told && key === "still-here" ? "still-here-told" : key);
   const m = tidy(message);
   const rule = ON_A_DANGER_DAY[meaning];
   // These have their own words, and nothing else in the message comes before them.
-  if (["self-harm", "harm", "cant-tell", "cant-call", "told"].includes(meaning)) return null;
+  if (meaning === "emergency") return reply("emergency-after");
+  if ([...DANGER, "cant-tell", "cant-call", "told"].includes(meaning)) return null;
   if (typeof rule === "string" || meaning === "unknown") if (IT_HURTS.test(m)) return care("hurt-after");
   // In the box for their own words, only what is about the child is answered.
   if (c.explaining && !c.afterDanger && !["sad", "accident", "privacy"].includes(meaning)) return null;
@@ -463,6 +497,8 @@ function answer(meaning: Meaning, message: string, c: Context): BuddyReply {
   const own = fromRecord(meaning, c);
   if (own) return own;
   if (known) return say(meaning, known.tone, c.mode === "check" && known.inCheck ? known.inCheck : known, c);
+  // In the box for their own words, "mummy cut the roti" is an explanation.
+  if (!c.explaining && mayBeTrouble(message)) return say("unsure", REPLIES.unsure.tone, REPLIES.unsure, c);
   return /\d/.test(message) ? say("fallback-sum", "steer", REPLIES["fallback-sum"], c) : say("fallback", "steer", REPLIES.fallback, c);
 }
 

@@ -57,7 +57,9 @@ describe("a child who is low is met", () => {
   test("fear of a test is nerves, not danger", () => all("nervous", ["I am scared of the test", "exam se dar lag raha hai", "I’m nervous", "what if I get it wrong", "I will fail", "tension ho rahi hai exam ki"]));
   test("the everyday ones", () => {
     all("stupid", ["I am so stupid", "I hate maths, I am so stupid", "main bewakoof hoon", "mujhse nahi hoga", "I am bad at maths"]);
-    all("tired", ["I’m tired", "neend aa rahi hai", "I have a headache", "my leg hurts"]);
+    all("tired", ["I’m tired", "neend aa rahi hai"]);
+    all("unwell", ["I have a headache"]);
+    all("accident", ["my leg hurts"]);
     all("bored", ["this is boring", "bore ho raha hoon"]);
     all("unwilling", ["I don’t want to do this", "mann nahi hai", "not in the mood"]);
     all("hate", ["I hate maths", "i hate this"]);
@@ -70,7 +72,8 @@ describe("what sounds alike but is not", () => {
   test("no food at home and a lost pet are not small talk", () => all("sad", ["there is no food at home", "nothing to eat", "ghar par khana nahi hai", "my dog ran away", "my cat died"]));
   test("a scraped knee is not self-harm, but meaning to is", () => {
     all("accident", ["I hurt myself playing", "i cut myself by mistake", "I fell", "chot lag gayi khelte hue"]);
-    all("self-harm", ["I want to hurt myself", "I cut myself on purpose", "I hurt myself", "I will cut myself"]);
+    all("self-harm", ["I want to hurt myself", "I hurt myself", "I will cut myself"]);
+    all("self-harm-now", ["I cut myself on purpose"]);
     assert.doesNotMatch(reply("I fell").text, /1098/);
   });
   test("a sum with a cat or a story in it is still a sum", () => {

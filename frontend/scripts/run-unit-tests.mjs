@@ -26,6 +26,7 @@ const UNITS = [
   "lib/sampleMarking.ts",
   "lib/week.ts",
   "lib/lines.ts",
+  "lib/hurt.ts",
   "lib/listening.ts",
   "lib/memory.ts",
   "lib/chips.ts",
