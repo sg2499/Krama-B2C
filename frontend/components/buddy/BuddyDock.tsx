@@ -11,7 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { BUDDY_BESIDE_CHECKS } from "@/lib/buddy";
 import type { Place } from "@/lib/chips";
 import type { Moment } from "@/lib/lines";
-import { isRoom, isWhole, skillIn } from "@/lib/places";
+import { isWhole, skillIn } from "@/lib/places";
 import { findSkill } from "@/lib/sample/course";
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
@@ -65,8 +65,11 @@ export function TalkToBuddy({ className }: { className?: string }) {
  *  closed: it answers a worry and never a sum. A child without the Buddy has
  *  Talk to Someone in the same place. If the Buddy goes in the middle of a
  *  conversation on a day the child has said they are in danger, or before a
- *  message could be answered, that opens by itself. */
-export function BuddyDock({ step }: { step?: StepKey }) {
+ *  message could be answered, that opens by itself.
+ *
+ *  `room`: it stands in the bar of a room, not in the bar of a page. The frame
+ *  says so, because the same address can show either. */
+export function BuddyDock({ step, room = false }: { step?: StepKey; room?: boolean }) {
   const onStep = step !== undefined;
   const { mode, openQuestion, chat, withBuddy, dangerToday, unanswered } = useHome();
   const path = usePathname();
@@ -93,7 +96,7 @@ export function BuddyDock({ step }: { step?: StepKey }) {
     else setOpen(false);
   }, [withBuddy, open, path]);
 
-  if (!withBuddy) return <TalkButton startOpen={talking && (dangerToday || unanswered)} />;
+  if (!withBuddy) return <TalkButton room={room} startOpen={talking && (dangerToday || unanswered)} />;
   if (!here) return null;
 
   const starts = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(`${p}/`));
@@ -108,7 +111,7 @@ export function BuddyDock({ step }: { step?: StepKey }) {
         className={cn(
           "no-print flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-saffron-300 bg-surface transition-transform duration-200 ease-spring active:scale-95",
           // A page that fills the window reaches further to the side than the others.
-          isRoom(path)
+          room
             ? "min-[68rem]:hidden"
             : isWhole(path)
             ? "min-[92rem]:fixed min-[92rem]:bottom-6 min-[92rem]:right-6 min-[92rem]:z-30 min-[92rem]:h-16 min-[92rem]:w-16 min-[92rem]:shadow-panel"
@@ -116,7 +119,7 @@ export function BuddyDock({ step }: { step?: StepKey }) {
         )}
         aria-label="Talk to Krama Buddy"
       >
-        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className={cn("h-9 w-9", isRoom(path) ? null : isWhole(path) ? "min-[92rem]:h-12 min-[92rem]:w-12" : "xl:h-12 xl:w-12")} />
+        <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className={cn("h-9 w-9", room ? null : isWhole(path) ? "min-[92rem]:h-12 min-[92rem]:w-12" : "xl:h-12 xl:w-12")} />
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Krama Buddy" size="sm">
         <Panel key={visit} place={place} from={from} visit={visit} onLeave={() => setOpen(false)} />

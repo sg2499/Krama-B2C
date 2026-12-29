@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import * as path from "../../.test-build/lib/path.mjs";
 import { goldEnd } from "../../.test-build/lib/gold.mjs";
 import { chapterCard, countsIn, countWords, halfOf, leadOf } from "../../.test-build/lib/learnView.mjs";
-import { isRoom, isWhole } from "../../.test-build/lib/places.mjs";
+import { isWhole } from "../../.test-build/lib/places.mjs";
 import { todayJob } from "../../.test-build/lib/today.mjs";
 import { LINES, WELCOME, fill } from "../../.test-build/lib/lines.mjs";
 import { PLAIN, PLAIN_WELCOME } from "../../.test-build/lib/plain.mjs";
@@ -104,14 +104,13 @@ describe("the gold end of a heading", () => {
 });
 
 describe("which pages fill the window", () => {
-  test("Today, Learn, a chapter, a skill, its lesson, Welcome, a step, the Buddy, Progress and a Proof Page", () => {
-    for (const p of ["/today", "/learn", "/learn/ch2", "/skill/x", "/lesson/x", "/welcome", "/step/x", "/buddy", "/progress", "/proof/x"]) assert.ok(isWhole(p), p);
-    for (const p of ["/", "/skill", "/lesson", "/learning", "/todays", "/plan", "/proof", "/sunday", "/recovery/x", "/account"]) assert.ok(!isWhole(p), p);
-    assert.ok(isRoom("/step/x") && !isRoom("/learn/ch2") && !isRoom("/stepping"));
+  test("Today, Learn, a chapter, a skill, its lesson, Welcome, a step, the Buddy, Progress, a Proof Page, the Plan, the Sunday Page and a Recovery Session", () => {
+    for (const p of ["/today", "/learn", "/learn/ch2", "/skill/x", "/lesson/x", "/welcome", "/step/x", "/buddy", "/progress", "/proof/x", "/plan", "/sunday", "/recovery/x"]) assert.ok(isWhole(p), p);
+    for (const p of ["/", "/skill", "/lesson", "/learning", "/todays", "/plans", "/proof", "/sundays", "/recovery", "/stepping", "/account"]) assert.ok(!isWhole(p), p);
   });
   test("no file keeps its own list of them", () => {
     for (const f of ["components/shell/ChildShell.tsx", "components/shell/SampleBar.tsx", "components/shell/TalkToSomeone.tsx", "components/buddy/BuddyDock.tsx"]) {
-      assert.match(read(f), /isWhole\(|isRoom\(/, f);
+      assert.match(read(f), /isWhole\(/, f);
       assert.doesNotMatch(read(f), /path === "\/today"/, f);
     }
   });

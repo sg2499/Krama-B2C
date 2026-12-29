@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import * as path from "../../.test-build/lib/path.mjs";
 import { climbOf } from "../../.test-build/lib/climb.mjs";
-import { isRoom, isWhole } from "../../.test-build/lib/places.mjs";
+import { isWhole } from "../../.test-build/lib/places.mjs";
 import { LINES } from "../../.test-build/lib/lines.mjs";
 import { editRecord } from "../../.test-build/lib/home.mjs";
 import { readMessage } from "../../.test-build/lib/listening.mjs";
@@ -72,9 +72,9 @@ describe("the seven steps on a skill's page", () => {
 });
 
 describe("both pages fill the window", () => {
-  test("a skill and a lesson do, and they are not rooms", () => {
-    for (const p of ["/skill/x", "/lesson/x"]) assert.ok(isWhole(p) && !isRoom(p), p);
-    for (const p of ["/skills", "/lessons/x", "/recovery/x", "/plan"]) assert.ok(!isWhole(p), p);
+  test("a skill and a lesson do", () => {
+    for (const p of ["/skill/x", "/lesson/x"]) assert.ok(isWhole(p), p);
+    for (const p of ["/skills", "/lessons/x", "/recovery"]) assert.ok(!isWhole(p), p);
   });
   test("what they show when there is nothing to show is made for the night", () => {
     for (const f of ["app/(app)/(child)/skill/[skillId]/page.tsx", "app/(app)/(child)/lesson/[skillId]/page.tsx"]) {

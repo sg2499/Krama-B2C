@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { HeartHandshake } from "lucide-react";
 import { CallButtons } from "@/components/buddy/CallButtons";
 import { Modal } from "@/components/ui/Modal";
-import { isRoom, isWhole } from "@/lib/places";
+import { isWhole } from "@/lib/places";
 import { TALK_TO_SOMEONE as WORDS } from "@/lib/plain";
 import { cn } from "@/lib/utils";
 
@@ -26,15 +26,15 @@ export function TalkWords({ className }: { className?: string }) {
 
 /** Where the Buddy's button would be, for a child who doesn't have the Buddy.
  *  It opens over the page, so an answer half typed is still there after.
- *  `startOpen` is for a child in danger whose Buddy has just gone. */
-export function TalkButton({ startOpen = false }: { startOpen?: boolean }) {
+ *  `room`: it stands in the bar of a room. `startOpen` is for a child in danger
+ *  whose Buddy has just gone. */
+export function TalkButton({ room = false, startOpen = false }: { room?: boolean; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const path = usePathname();
   if (path === "/talk-to-someone") return null;
   // Beside a question it stays in the top bar, with its words where they fit. A
   // page that fills the window has an empty corner only on a wider screen, and
   // room for the words later still.
-  const room = isRoom(path);
   const whole = isWhole(path);
   return (
     <>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { BuddyLarge } from "@/components/brand/Buddy";
 import { LogoMark } from "@/components/brand/Logo";
 import { Climb, lightAt } from "@/components/path/Climb";
-import { ChapterField, TestField, TimeFields } from "@/components/PreferencesForm";
+import { ChapterField, DaysField, MinutesField, TestField } from "@/components/PreferencesForm";
 import { SampleBar } from "@/components/shell/SampleBar";
 import { TalkIcon } from "@/components/shell/TalkToSomeone";
 import { Button } from "@/components/ui/Button";
@@ -100,7 +100,7 @@ export default function Welcome() {
     : [
         hello,
         { say: ask("chapter"), gold: 2, body: <ChapterField value={draft.chapterId} onChange={(chapterId) => change({ chapterId })} />, next: "Next" },
-        { say: ask("time"), gold: withBuddy ? 1 : 2, body: <TimeFields boxes prefs={draft} onChange={change} />, next: "Next" },
+        { say: ask("time"), gold: withBuddy ? 1 : 2, body: <div className="grid gap-6"><DaysField prefs={draft} onChange={change} /><MinutesField prefs={draft} onChange={change} /></div>, next: "Next" },
         { say: ask("test"), gold: 2, body: <TestField prefs={draft} onChange={change} />, next: "See My First Day" },
       ];
   const current = pages[page]!;
