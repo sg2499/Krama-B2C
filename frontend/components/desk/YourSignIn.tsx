@@ -85,7 +85,7 @@ function Devices() {
       ) : (
         <p role="status" className="text-content-muted">Asking the server</p>
       )}
-      <p className="mt-3 max-w-prose text-sm leading-relaxed text-content-muted">A device you don’t know? Sign it out, then change your password. A sign-in ends by itself after 30 minutes without use, and after 12 hours at most.</p>
+      <p className="mt-3 text-sm leading-relaxed text-content-muted">A device you don’t know? Sign it out, then change your password. A sign-in ends by itself after 30 minutes without use, and after 12 hours at most.</p>
     </Section>
   );
 }
@@ -154,7 +154,7 @@ function ChangePassword({ onDone }: { onDone: (said: string) => void }) {
   if (!open)
     return (
       <>
-        <p className="mb-3 max-w-prose leading-relaxed text-content-muted">Changing it signs you out on every other device.</p>
+        <p className="mb-3 leading-relaxed text-content-muted">Changing it signs you out on every other device.</p>
         <Button variant="secondary" onClick={() => setOpen(true)}>Change Your Password</Button>
       </>
     );
@@ -238,7 +238,7 @@ function NewPhone({ onDone }: { onDone: (said: string) => void }) {
     );
   return (
     <>
-      <p className="mb-3 max-w-prose leading-relaxed text-content-muted">Your sign-in codes come from an authenticator app. To change phones, have both at hand, or a back-up code. The old one works until the new one has answered.</p>
+      <p className="mb-3 leading-relaxed text-content-muted">Your sign-in codes come from an authenticator app. To change phones, have both at hand, or a back-up code. The old one works until the new one has answered.</p>
       <Button variant="secondary" onClick={() => setOpen(true)}>Move to a New Phone</Button>
     </>
   );
@@ -276,7 +276,7 @@ function NewCodes({ onDone }: { onDone: (said: string) => void }) {
   const left = me.backUpCodesLeft;
   return (
     <>
-      <p className={cn("mb-3 max-w-prose leading-relaxed", left <= 3 ? "font-semibold" : "text-content-muted")}>
+      <p className={cn("mb-3 leading-relaxed", left <= 3 ? "font-semibold" : "text-content-muted")}>
         {left === 0 ? "You have none left. Without your phone you could not get in, so make new ones now." : `You have ${left} of 10 left.${left <= 3 ? " Make new ones soon." : " Making new ones stops the old ones."}`}
       </p>
       <Button variant="secondary" onClick={() => setOpen(true)}>Make New Back-Up Codes</Button>

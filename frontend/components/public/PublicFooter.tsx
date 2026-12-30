@@ -4,7 +4,7 @@ import { PUBLIC_PAGES } from "@/lib/publicPages";
 
 export function PublicFooter() {
   return (
-    <footer className="on-ink k-edge bg-[#120e2b] text-white">
+    <footer className="no-print on-ink k-edge bg-[#120e2b] text-white">
       <div className="grid gap-x-12 gap-y-4 border-t border-white/16 py-7 text-[0.9375rem] lg:grid-cols-[auto_minmax(0,1fr)]">
         <p className="flex min-h-11 items-center text-content-inverse-muted">{`${PRODUCT_NAME}. ${PRODUCT_CREDIT}.`}</p>
         <nav aria-label="Footer">

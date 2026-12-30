@@ -34,14 +34,14 @@ export function StartButtons({ withTry = true, size = "lg", className }: { withT
 
 /** The way in on a night page. `other` is the quieter button beside it, and it
  *  leaves once a child has joined on this browser. */
-export function WayIn({ other, className }: { other: { href: string; label: string }; className?: string }) {
+export function WayIn({ other, className }: { other?: { href: string; label: string }; className?: string }) {
   const { met } = useKept();
   return (
     <div className={cn("grid gap-3 md:flex md:flex-wrap md:gap-4", className)}>
       <ButtonLink href={met ? "/today" : "/join"} variant="gold" size="xl">
         {met ? `Open ${CHILD.firstName}’s Krama` : "Set Up Your Child’s Account"}
       </ButtonLink>
-      {met ? null : <ButtonLink href={other.href} variant="quiet" size="xl" className="border-white/32 bg-brand-950/60 md:bg-white/5">{other.label}</ButtonLink>}
+      {met || !other ? null : <ButtonLink href={other.href} variant="quiet" size="xl" className="border-white/32 bg-brand-950/60 md:bg-white/5">{other.label}</ButtonLink>}
     </div>
   );
 }

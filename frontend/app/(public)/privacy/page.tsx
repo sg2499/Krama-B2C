@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacy Notice" };
 
 export default function Privacy() {
   return (
-    <Page title="Privacy Notice" lead="The formal page. The plain one is Safety and Your Child’s Data, and the two must always agree." draft={LAWYER}>
+    <Page title="Privacy Notice" lead="The formal page. The plain one is Safety and Your Child’s Data, and the two must always agree." draft={LAWYER} also={<Link href="/safety">Read the Plain Page</Link>}>
       <Part title="Who We Are">
         <p>Krama Home is made by {COMPANY_NAME}. The company’s full name, address and the person to write to will be here.</p>
       </Part>
@@ -32,9 +32,6 @@ export default function Privacy() {
           <p>How we confirm that a parent is an adult. How long each thing is kept. Which companies handle data for us, and where. What we do if data is lost or seen by the wrong person. How to complain.</p>
         </Undecided>
       </Part>
-      <p className="mt-10">
-        <Link href="/safety" className="inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Read the Plain Page</Link>
-      </p>
     </Page>
   );
 }

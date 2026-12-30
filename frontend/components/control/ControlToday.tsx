@@ -51,14 +51,14 @@ export function ControlToday() {
       <Section title="How It Is Going">
         <dl className={cn(panel, "grid overflow-hidden md:grid-cols-2")}>
           {view.counts.map((c) => (
-            <div key={c.label} className="-mb-px flex items-baseline justify-between gap-4 border-b border-ink-200 px-5 py-3.5 leading-relaxed md:odd:border-r">
-              <dt className="min-w-0"><span className="block font-semibold">{c.label}</span><span className="block text-sm text-content-muted">Of {c.who}</span></dt>
-              <dd className="shrink-0 whitespace-nowrap font-display text-xl font-semibold tabular-nums">{c.done} of {c.of}</dd>
+            <div key={c.label} className="-mb-px grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-ink-200 px-5 py-3.5 leading-relaxed md:odd:border-r">
+              <dt className="contents"><span className="font-semibold">{c.label}</span><span className="col-span-2 row-start-2 text-sm text-content-muted">Of {c.who}</span></dt>
+              <dd className="col-start-2 row-start-1 whitespace-nowrap font-display text-xl font-semibold tabular-nums">{c.done} of {c.of}</dd>
             </div>
           ))}
         </dl>
-        {view.movedOn ? <p className="mt-4 max-w-prose leading-relaxed text-content-muted">The invented families stand still on {formatDay(SAMPLE_START)}. Only the sample child’s own days move on.</p> : null}
-        <div className="mt-4 grid max-w-prose gap-2 leading-relaxed text-content-muted">
+        {view.movedOn ? <p className="mt-4 leading-relaxed text-content-muted">The invented families stand still on {formatDay(SAMPLE_START)}. Only the sample child’s own days move on.</p> : null}
+        <div className="mt-4 grid gap-2 leading-relaxed text-content-muted">
           <p><strong className="font-semibold text-content">Waiting for our lawyer:</strong> how many Sunday Pages are opened. Counting it may be tracking.</p>
           <p><strong className="font-semibold text-content">Not open yet:</strong> families who pay, and families who renew.</p>
           <p><strong className="font-semibold text-content">Never counted:</strong> who opened Talk to Someone. The page promises that Krama is not told.</p>

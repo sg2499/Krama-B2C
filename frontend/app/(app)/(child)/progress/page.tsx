@@ -35,7 +35,7 @@ export default function ProgressPage() {
         <div className="k-row">
           <div className="on-ink k-progress-words">
             <h1 className="k-progress-title">Progress</h1>
-            <p className="k-lead k-night-soft mt-4 max-w-[23em]">A skill counts only when you have done it alone, twice, about a week apart.</p>
+            <p className="k-lead k-night-soft mt-4">A skill counts only when you have done it alone, twice, about a week apart.</p>
           </div>
           <ul aria-label="All Your Skills" className="on-ink k-key">
             {book.counts.map(({ status, name, count }) => (

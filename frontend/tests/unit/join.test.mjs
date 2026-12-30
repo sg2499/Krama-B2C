@@ -148,7 +148,8 @@ describe("nothing typed leaves the page (D1, D5, S2)", () => {
 
 describe("what we keep is said the same way everywhere (U2, D7)", () => {
   test("the consent step and the Safety page read one list", () => {
-    for (const f of ["app/(public)/safety/page.tsx", "components/public/join/YourSay.tsx"]) assert.match(read(f), /WE_KEEP/, f);
+    for (const f of ["app/(public)/safety/page.tsx", "components/public/join/YourSay.tsx"]) assert.match(read(f), /<Kept \/>/, f);
+    assert.match(read("components/public/Kept.tsx"), /WE_KEEP\.map\(/);
     assert.ok(WE_KEEP.length >= 6);
   });
   test("the Privacy Notice names every kind of thing on that list", () => {

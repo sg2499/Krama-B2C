@@ -63,7 +63,7 @@ function Strip() {
   const router = useRouter();
   return (
     <aside aria-label="About This Outline" className="border-b border-saffron-200 bg-saffron-100 text-saffron-900">
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 text-[0.8125rem] sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 text-[0.8125rem] sm:px-6 lg:px-8">
         <p className="py-1.5">
           <span className="font-semibold">Outline with invented families.</span> <span className="hidden sm:inline">Nothing leaves this browser.</span>
         </p>
@@ -92,7 +92,7 @@ function Strip() {
 
 function Unreadable({ startOver }: { startOver: () => void }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-start justify-center px-6">
+    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-start justify-center px-6">
       <LogoMark className="h-16 w-16" />
       <h1 className="mt-5 font-display text-display-md font-semibold">Krama’s Record Can’t Be Read</h1>
       <p className="mt-2 leading-relaxed text-content-muted">What this browser keeps for Krama Control is damaged, so nothing is shown. The Buddy is off for everyone, because this record may have said so. Starting over clears the rest and leaves the Buddy off, for you to turn on. Anaya’s own record stays as it is.</p>

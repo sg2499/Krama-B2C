@@ -10,7 +10,7 @@ export default function DeskError({ error, reset }: { error: Error & { digest?: 
   return (
     <div>
       <h1 className="font-display text-display-md font-semibold">This Page Didn’t Open</h1>
-      <p className="mt-2 max-w-prose leading-relaxed text-content-muted">The fault was reported to Krama’s own server. If you were changing something, look whether it was done before you try again.</p>
+      <p className="mt-2 leading-relaxed text-content-muted">The fault was reported to Krama’s own server. If you were changing something, look whether it was done before you try again.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Button onClick={reset}>Try Again</Button>
         <ButtonLink href="/desk/your-sign-in" variant="secondary">Open Your Sign-In</ButtonLink>

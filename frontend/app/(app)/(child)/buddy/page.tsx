@@ -100,7 +100,7 @@ function WithoutBuddy() {
       <div className="k-row">
         <div className="on-ink k-away">
           <h1 className="k-away-title">{words.title}</h1>
-          <p className="k-lead k-night-soft mt-5 max-w-[32em]">{words.line}</p>
+          <p className="k-lead k-night-soft mt-5">{words.line}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {lock ? <ButtonLink href={`/step/${lock.skillId}`} variant="gold" size="xl" className="w-full sm:w-auto">Go to My Check</ButtonLink> : <ButtonLink href="/today" variant="gold" size="xl" className="w-full sm:w-auto">Back to Today</ButtonLink>}
             <ButtonLink href="/talk-to-someone" variant="quiet" size="xl" className="w-full sm:w-auto">{TALK_TO_SOMEONE.title}</ButtonLink>

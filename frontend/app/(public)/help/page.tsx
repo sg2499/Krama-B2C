@@ -44,14 +44,14 @@ export default function Help() {
     <Page title="Help" lead="Short answers to what parents ask first.">
       {QUESTIONS.map(({ about, items }) => (
         <Part key={about} title={about}>
-          <div>
+          <div className="k-answers">
             {items.map(({ q, a }) => (
-              <details key={q} className="group border-b border-line">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-3 font-semibold hover:text-content-brand [&::-webkit-details-marker]:hidden">
-                  {q}
-                  <ChevronDown className="h-5 w-5 shrink-0 text-content-subtle transition-transform group-open:rotate-180" aria-hidden />
+              <details key={q} className="group">
+                <summary>
+                  <span>{q}</span>
+                  <ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
-                <p className="pb-5 pr-8 text-content-muted">{a}</p>
+                <p>{a}</p>
               </details>
             ))}
           </div>

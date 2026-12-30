@@ -48,7 +48,7 @@ export function Courses() {
       <Head title="Courses">A chapter opens to children only when all three are true: its questions are approved, the academic reviewer has signed it off on a date, and every skill has enough questions.</Head>
       <DoneNote done={done} onUndone={setDone} />
       <Section title={COURSE_NAME} className="mt-0">
-        <p className="mb-4 max-w-prose leading-relaxed text-content-muted">None of these {chapters.length} chapters can be opened yet. What is loaded is a draft for this outline. Enough means {questionsNeeded(practice)} different questions in a skill: every step once, and two more for a fresh check.</p>
+        <p className="mb-4 leading-relaxed text-content-muted">None of these {chapters.length} chapters can be opened yet. What is loaded is a draft for this outline. Enough means {questionsNeeded(practice)} different questions in a skill: every step once, and two more for a fresh check.</p>
         <ul className="grid gap-4">
           {loaded.map((c) => (
             <li key={c.id} className={cn(panel, "p-5")}>
@@ -64,7 +64,7 @@ export function Courses() {
         </div>
       </Section>
       <Section title="Two Invented Chapters">
-        <p className="mb-4 max-w-prose leading-relaxed text-content-muted">These show how opening works. They are not part of any course, and no child will ever see them.</p>
+        <p className="mb-4 leading-relaxed text-content-muted">These show how opening works. They are not part of any course, and no child will ever see them.</p>
         <div className="grid gap-4">
           {INVENTED_CHAPTERS.map((c) => (
             <SettingCard key={c.id} setting={chapterSetting(c)} onDone={setDone}>
@@ -85,7 +85,7 @@ export function ThePath() {
       <Head title="The Path">How a child moves through a skill. Some of it is a promise to parents, and some of it Krama may change.</Head>
       <DoneNote done={done} onUndone={setDone} />
       <Section title="Fixed" className="mt-0">
-        <p className="mb-4 max-w-prose leading-relaxed text-content-muted">These can’t be changed here. The public pages promise them, and every Proof Page rests on them.</p>
+        <p className="mb-4 leading-relaxed text-content-muted">These can’t be changed here. The public pages promise them, and every Proof Page rests on them.</p>
         <Settled rows={FIXED_RULES} />
       </Section>
       <Section title="May Be Changed">
@@ -116,7 +116,7 @@ export function Insights() {
                 </li>
               ))}
             </ol>
-            <p className="mt-3 max-w-prose leading-relaxed text-content-muted">Counted on each child’s first check alone. With so few children it is a hint, not a finding.</p>
+            <p className="mt-3 leading-relaxed text-content-muted">Counted on each child’s first check alone. With so few children it is a hint, not a finding.</p>
           </>
         ) : <Empty>No check has been missed yet.</Empty>}
       </Section>

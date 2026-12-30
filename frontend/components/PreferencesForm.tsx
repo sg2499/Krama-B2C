@@ -67,7 +67,7 @@ export function TestField({ prefs, onChange }: Fields) {
           className="h-12 w-full max-w-(--k-field,15rem) rounded-2xl border border-line-field bg-surface px-4 text-base"
         />
       </label>
-      <p role="status" className="mt-2 max-w-md text-sm leading-relaxed text-content-muted">
+      <p role="status" className="mt-2 text-sm leading-relaxed text-content-muted">
         {testInWords(prefs.testOn, today) ?? "Leave this empty if you don’t know yet."}
       </p>
     </div>

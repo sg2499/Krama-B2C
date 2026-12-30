@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
+import { Kept } from "@/components/public/Kept";
 import { LAWYER, Page, Part, Points, Undecided } from "@/components/public/Prose";
-import { WE_KEEP, WE_NEVER_ASK } from "@/lib/weKeep";
+import { Calls } from "@/components/shell/Calls";
+import { WE_NEVER_ASK } from "@/lib/weKeep";
 
 export const metadata: Metadata = { title: "Safety and Your Child’s Data" };
 
 export default function Safety() {
   return (
-    <Page title="Safety and Your Child’s Data" lead="What we keep, who can see it, and what the Buddy can and can’t do." draft={LAWYER}>
-      <Part title="In This Outline">
-        <p>Nothing leaves this browser. There are no accounts, no server and no AI yet. The rest of this page describes the finished product.</p>
-      </Part>
+    <Page
+      title="Safety and Your Child’s Data"
+      lead="What we keep, who can see it, and what the Buddy can and can’t do."
+      draft={LAWYER}
+      note={
+        <>
+          <h2>In This Outline</h2>
+          <p>Nothing leaves this browser. There are no accounts, no server and no AI yet. The rest of this page describes the finished product.</p>
+        </>
+      }
+    >
       <Part title="What We Keep, and Why">
-        <Points>
-          {WE_KEEP.map(({ what, why }) => (
-            <li key={what}><strong className="font-semibold">{what}</strong> {why}</li>
-          ))}
-        </Points>
+        <Kept />
         <p>{WE_NEVER_ASK}</p>
       </Part>
       <Part title="Who Can See It">
@@ -37,6 +42,7 @@ export default function Safety() {
       </Part>
       <Part title="If a Child Says Something Worrying">
         <p>If a child writes that someone is hurting them, or that they want to hurt themselves, the Buddy stops the lesson talk. It shows two buttons at once: the Child Helpline on 1098, and 112 for danger right now.</p>
+        <Calls small />
         <p>The same two buttons are on a page called Talk to Someone, in every child’s account, with the Buddy or without. There is nothing to type there, and Krama is not told that it was opened.</p>
         <Undecided>
           <p>Who at Krama is told, how quickly, and when a parent is told. We will settle this with our lawyer and write it here before any child joins.</p>

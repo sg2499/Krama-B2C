@@ -7,6 +7,8 @@ import { useHome } from "@/lib/store";
 import type { StepKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+export { ANSWER_BUTTON } from "./answerButton";
+
 /**
  * The room a step happens in: a white sheet, and what stands beside it.
  * A laptop has them side by side. On a phone what stands beside comes inside
@@ -66,9 +68,6 @@ export function Beside({ mood, live = false, words, children }: { mood?: LargeMo
     </div>
   );
 }
-
-/** The button that sends an answer. Until there is one it is plainly asleep. */
-export const ANSWER_BUTTON = "w-full sm:w-auto sm:min-w-52 disabled:bg-[#dedaef] disabled:bg-none disabled:text-[#615f78] disabled:opacity-100 disabled:shadow-none";
 
 /** One thing said beside the sheet. `buddy` is for the Buddy's own words. */
 export function Said({ buddy = false, children, className }: { buddy?: boolean; children: React.ReactNode; className?: string }) {
