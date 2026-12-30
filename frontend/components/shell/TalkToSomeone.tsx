@@ -2,25 +2,65 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { HeartHandshake } from "lucide-react";
-import { CallButtons } from "@/components/buddy/CallButtons";
+import { HeartHandshake, Phone } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { isWhole } from "@/lib/places";
-import { TALK_TO_SOMEONE as WORDS } from "@/lib/plain";
+import { CALLS, TALK_TO_SOMEONE as WORDS } from "@/lib/plain";
 import { cn } from "@/lib/utils";
 
-/** How a child reaches a person. Written by people, with nothing to type, and
- *  nothing is noted when it is opened. */
-export function TalkWords({ className }: { className?: string }) {
+/** The two numbers, each on a block that makes the call wherever it is pressed.
+ *  A child who hears the page is told what each is for, so the blocks have no
+ *  other name. */
+function Calls({ small = false }: { small?: boolean }) {
   return (
-    <div className={cn("leading-relaxed", className)}>
-      <p className="font-semibold">{WORDS.ask}</p>
-      <p className="mt-3">{WORDS.tell}</p>
-      <p className="mt-3">{WORDS.call}</p>
-      <CallButtons numbers={["1098", "112"]} className="mt-4" />
-      <p className="mt-4">{WORDS.noPhone}</p>
-      <p className="mt-4 text-sm text-content-muted">{WORDS.quiet}</p>
+    <div role="group" aria-label="Call for Help" className={cn("k-calls", small && "k-calls-small")}>
+      {CALLS.map(({ number, why }, i) => (
+        <a key={number} href={`tel:${number}`} className={cn("k-dial", i === 0 && "k-dial-first")}>
+          <span className="k-dial-call">
+            <Phone className="h-5 w-5" aria-hidden />
+            Call
+          </span>
+          <span className="k-dial-number">{number}</span>
+          <span className="k-dial-why">{why}</span>
+          {i === CALLS.length - 1 ? <span aria-hidden className="k-dial-end" /> : null}
+        </a>
+      ))}
     </div>
+  );
+}
+
+/** How a child reaches a person, on a page of its own. Written by people, with
+ *  nothing to type, and nothing is noted when it is opened. */
+export function TalkPage() {
+  return (
+    <section className="on-ink k-night k-under-top k-reach">
+      <div className="k-row">
+        <div className="k-reach-words">
+          <h1 className="k-reach-title">{WORDS.title}</h1>
+          <p className="k-reach-ask">{WORDS.ask}</p>
+          <p className="k-lead k-reach-tell">{WORDS.tell}</p>
+        </div>
+        <Calls />
+        <div className="k-reach-more">
+          <p className="k-lead">{WORDS.noPhone}</p>
+          <p className="k-night-soft mt-3">{WORDS.quiet}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The same words on white: in a window over a page, and in the place of a box a
+ *  child was writing in. */
+export function TalkWords() {
+  return (
+    <>
+      <p className="text-[1.0625rem] font-bold leading-snug">{WORDS.ask}</p>
+      <p className="mt-2 leading-normal">{WORDS.tell}</p>
+      <Calls small />
+      <p className="mt-4 leading-normal">{WORDS.noPhone}</p>
+      <p className="mt-2 text-[0.9375rem] text-content-muted">{WORDS.quiet}</p>
+    </>
   );
 }
 
@@ -56,7 +96,7 @@ export function TalkButton({ room = false, startOpen = false }: { room?: boolean
         <TalkIcon className={cn(room ? null : whole ? "min-[92rem]:h-7 min-[92rem]:w-7 min-[110rem]:h-5 min-[110rem]:w-5" : "xl:h-7 xl:w-7 2xl:h-5 2xl:w-5")} />
         <span className={cn("hidden", room ? "min-[68rem]:inline" : whole ? "min-[110rem]:inline" : "2xl:inline")}>{WORDS.title}</span>
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title={WORDS.title} size="sm">
+      <Modal open={open} onClose={() => setOpen(false)} title={WORDS.title} look="home">
         <TalkWords />
       </Modal>
     </>

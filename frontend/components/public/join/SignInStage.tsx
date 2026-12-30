@@ -12,10 +12,11 @@ const SOMEWHERE = {
 };
 const PICTURE = { ...SOMEWHERE, steps: SOMEWHERE.steps.map((s, i) => ({ ...s, lit: i <= SOMEWHERE.at })) };
 
-/** Where a child signs in: their place on the steps, and one white card. */
-export function SignInStage({ children, foot }: { children: React.ReactNode; foot: React.ReactNode }) {
+/** Where a child signs in, and where a parent chooses a new password: a place on
+ *  the steps, and one white card. */
+export function SignInStage({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
   return (
-    <div className="k-night k-stage k-under-top" style={lightAt(PICTURE)}>
+    <div className="k-night k-stage k-under-top k-signing" style={lightAt(PICTURE)}>
       <div className="k-stage-climb"><Climb climb={PICTURE} where="" /></div>
       <div className="k-row">
         <p className="k-stage-words k-display">
@@ -23,7 +24,7 @@ export function SignInStage({ children, foot }: { children: React.ReactNode; foo
         </p>
         <div className="k-stage-card k-sheet">
           <div className="k-card-in">{children}</div>
-          <div className="k-card-foot text-[0.9375rem] text-content-muted">{foot}</div>
+          {foot ? <div className="k-card-foot text-[0.9375rem] text-content-muted">{foot}</div> : null}
         </div>
       </div>
     </div>

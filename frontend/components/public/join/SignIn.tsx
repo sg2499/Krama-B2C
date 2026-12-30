@@ -22,7 +22,7 @@ export function SignIn() {
   if (met)
     return (
       <SignInStage foot={<>Parents: a brother or sister needs their own account. <TextLink href="/join">Set Up Another Child</TextLink></>}>
-        <Heading card>{CHILD.firstName} Is Signed In Here</Heading>
+        <Heading>{CHILD.firstName} Is Signed In Here</Heading>
         <p className="mt-2 leading-relaxed text-content-muted">There is nothing to type. Your place is saved.</p>
         <ButtonLink href="/today" size="xl" fullWidth className="mt-7">Open {CHILD.firstName}’s Krama</ButtonLink>
       </SignInStage>
@@ -41,7 +41,7 @@ export function SignIn() {
         </>
       }
     >
-      <Heading card>Sign In</Heading>
+      <Heading>Sign In</Heading>
       <p className="mt-1.5 leading-relaxed text-content-muted">Type the name and password your parent chose for you.</p>
       <OutlineNote className="mt-4">
         one sample opens Krama Home, and it is already filled in: <strong className="font-semibold">{SAMPLE_SIGN_IN.name}</strong> with <strong className="font-semibold">{SAMPLE_SIGN_IN.password}</strong>.

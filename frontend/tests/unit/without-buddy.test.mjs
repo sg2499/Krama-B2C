@@ -9,7 +9,7 @@ import ts from "typescript";
 import { beginAgain, freshState, meet, openState, setBuddy } from "../../.test-build/lib/home.mjs";
 import { handOver, handed, received } from "../../.test-build/lib/handOver.mjs";
 import { LINES, fill } from "../../.test-build/lib/lines.mjs";
-import { NOTHING_TO_SAY, PLAIN, PLAIN_WELCOME, TALK_TO_SOMEONE } from "../../.test-build/lib/plain.mjs";
+import { CALLS, NOTHING_TO_SAY, PLAIN, PLAIN_WELCOME, TALK_TO_SOMEONE } from "../../.test-build/lib/plain.mjs";
 import { DEFAULT_PREFERENCES } from "../../.test-build/lib/sample/family.mjs";
 import { explainTo, hasBuddy, helloDue, helloFirst, helloWaits, meetBuddy, sayTo } from "./krama-on.mjs";
 import { BUDDY_FACTS } from "../../.test-build/lib/weKeep.mjs";
@@ -110,7 +110,7 @@ describe("the plain sentences", () => {
     assert.deepEqual([...known].sort(), Object.keys(LINES).sort());
     assert.equal(new Set(known).size, known.length);
   });
-  const all = { ...PLAIN, ...PLAIN_WELCOME, ...TALK_TO_SOMEONE };
+  const all = { ...PLAIN, ...PLAIN_WELCOME, ...TALK_TO_SOMEONE, ...Object.fromEntries(CALLS.map((c) => [c.number, c.why])) };
   test("nobody says I, nobody names the Buddy, and none sends a child home", () => {
     for (const [key, text] of Object.entries(all)) {
       const own = text.replace(/“I’m Stuck”/g, "").replace(/Krama Home/g, "");
@@ -122,7 +122,8 @@ describe("the plain sentences", () => {
     assert.doesNotMatch(fill(PLAIN["end-check-fail"], { n: 1 }), /[{}]/);
   });
   test("Talk to Someone gives both numbers, a grown-up, and a way without a phone", () => {
-    const text = Object.values(TALK_TO_SOMEONE).join(" ");
+    const text = [...Object.values(TALK_TO_SOMEONE), ...CALLS.flatMap((c) => [c.number, c.why])].join(" ");
+    assert.deepEqual(CALLS.map((c) => c.number), ["1098", "112"], "the one for children comes first");
     for (const part of [/1098/, /112/, /grown-up you feel safe with/, /tell another/, /call with you/]) assert.match(text, part);
   });
 });

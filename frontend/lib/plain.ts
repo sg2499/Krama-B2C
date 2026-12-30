@@ -64,7 +64,12 @@ export const TALK_TO_SOMEONE = {
   title: "Talk to Someone",
   ask: "Is something wrong, or do you feel unsafe? It is right to tell a person.",
   tell: "Go to a grown-up you feel safe with, like a teacher. If the first person doesn’t help, tell another.",
-  call: "Or call 1098. It is free, day and night, and it is for children. If you are in danger right now, call 112.",
   noPhone: "No phone? Ask a teacher or a neighbour you trust to call with you.",
   quiet: "Krama is not told that you opened this.",
 } as const;
+/** Who to call, each with what it is for. 1098 comes first because it is the one
+ *  for children. */
+export const CALLS = [
+  { number: "1098", why: "It is free, day and night, and it is for children." },
+  { number: "112", why: "If you are in danger right now." },
+] as const;

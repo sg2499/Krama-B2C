@@ -5,19 +5,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
-import { NIGHT_PAGES, PUBLIC_PAGES } from "@/lib/publicPages";
+import { PUBLIC_PAGES, isNight, isWayIn } from "@/lib/publicPages";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/Button";
 import { StartButtons } from "./StartButtons";
 import { useKept } from "./useKept";
 
-/** Pages that are the way in themselves, so the header doesn’t offer it again. */
-const WAY_IN = /^\/(?:join|sign-in|forgotten-password)(?:\/|$)/;
-
 export function PublicHeader() {
   const path = usePathname();
   const { met } = useKept();
-  const wayIn = WAY_IN.test(path);
+  // The way in is not offered again on a page that is one.
+  const wayIn = isWayIn(path);
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   // A new page starts with the menu closed.
@@ -39,7 +37,7 @@ export function PublicHeader() {
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
-      className={cn("on-ink k-top sticky top-0 z-20", NIGHT_PAGES.includes(path) ? "k-top-over min-[92rem]:relative" : "xl:relative")}
+      className={cn("on-ink k-top sticky top-0 z-20", isNight(path) ? "k-top-over min-[92rem]:relative" : "xl:relative")}
     >
       <div className="k-edge flex h-(--k-head) items-center gap-4">
         <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-xl" aria-label="Krama Home, Home Page">

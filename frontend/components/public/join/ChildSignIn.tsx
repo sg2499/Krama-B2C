@@ -6,7 +6,7 @@ import { Field, PasswordField, useProblems } from "@/components/ui/Field";
 import { PASSWORD_LENGTH, passwordProblem, saveSignIn, signInNameProblem, stepHref } from "@/lib/join";
 import { SAMPLE_SIGN_IN, SAMPLE_TAKEN } from "@/lib/sample/joining";
 import { useJoin } from "./JoinProvider";
-import { Step, useMove } from "./Step";
+import { BACK, Step, useMove } from "./Step";
 
 export const PASSWORD_HINT = `${PASSWORD_LENGTH} characters or more. Three short words your child can remember work well.`;
 
@@ -23,7 +23,7 @@ export function ChildSignIn() {
       <form
         ref={form}
         noValidate
-        className="mt-8 grid gap-6"
+        className="k-form"
         onSubmit={(e) => {
           e.preventDefault();
           const taken = j.another ? [...SAMPLE_TAKEN, SAMPLE_SIGN_IN.name] : SAMPLE_TAKEN;
@@ -34,6 +34,7 @@ export function ChildSignIn() {
         }}
       >
         <Field
+          tall
           label="Sign-In Name"
           hint="Small letters, numbers and dots. Please leave out the surname."
           autoComplete="username"
@@ -48,6 +49,7 @@ export function ChildSignIn() {
           problem={problems.name}
         />
         <PasswordField
+          tall
           label="Password"
           hint={PASSWORD_HINT}
           autoComplete="new-password"
@@ -58,9 +60,9 @@ export function ChildSignIn() {
           }}
           problem={problems.password}
         />
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" size="lg" variant="accent" className="w-full sm:w-auto">Open the Account</Button>
-          <ButtonLink href={stepHref("your-child")} variant="ghost" size="lg" className="w-full sm:w-auto">Back</ButtonLink>
+        <div className="k-go">
+          <Button type="submit" size="xl">Open the Account</Button>
+          <ButtonLink href={stepHref("your-child")} variant="tinted" size="xl" className={BACK}>Back</ButtonLink>
         </div>
       </form>
     </Step>

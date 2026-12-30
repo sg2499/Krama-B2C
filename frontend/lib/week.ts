@@ -42,6 +42,35 @@ export function sittingTitle(step: StepKey): string {
   return restOfSitting(step, SITTINGS.findIndex((steps) => steps.includes(step)));
 }
 
+export type CheckDay = {
+  skillId: string;
+  /** The day it opens, from the record. */
+  opens: Day;
+  /** The day it is planned for: the first one from then that is free. */
+  day: Day;
+};
+
+/** Every second check still to be done, each on a day of its own. A school test
+ *  takes its whole day, a child who stopped has stopped, and nothing is asked
+ *  twice in a day; a day off still takes one. Today asks for a
+ *  check that is already open, and then for the current skill's, so those two
+ *  choose their day first. It looks as far ahead as it must. */
+export function checkDays(input: { records: Record<string, SkillRecord>; today: Day; testOn: Day | null; stopped: boolean; currentId: string }): CheckDay[] {
+  const { records, today, testOn, stopped, currentId } = input;
+  const waiting = Object.entries(records).flatMap(([skillId, record]) => {
+    const opens = followUpOpensOn(record);
+    return opens && !record.followup?.finishedOn ? [{ skillId, opens, from: opens < today ? today : opens, begun: Boolean(record.followup) }] : [];
+  });
+  waiting.sort((a, b) => Number(b.begun) - Number(a.begun) || Number(b.skillId === currentId) - Number(a.skillId === currentId) || a.from.localeCompare(b.from) || a.opens.localeCompare(b.opens) || a.skillId.localeCompare(b.skillId));
+  const taken = new Set<Day>(testOn ? [testOn] : []);
+  return waiting.map(({ skillId, opens, from, begun }) => {
+    let day = from;
+    while (taken.has(day) || (stopped && !begun && day === today)) day = addDays(day, 1);
+    taken.add(day);
+    return { skillId, opens, day };
+  });
+}
+
 /** The next seven days, starting today. */
 export function planWeek(input: {
   today: Day;
@@ -55,11 +84,7 @@ export function planWeek(input: {
 }): PlanItem[] {
   const { today, prefs, current, upNext, records, titles, stopped = false } = input;
 
-  const dueOn = new Map<Day, string>();
-  for (const [skillId, record] of Object.entries(records)) {
-    const opens = followUpOpensOn(record);
-    if (opens && !record.followup?.finishedOn) dueOn.set(opens < today ? today : opens, skillId);
-  }
+  const dueOn = new Map(checkDays({ records, today, testOn: prefs.testOn, stopped, currentId: current.id }).map((c) => [c.day, c.skillId]));
 
   // Every sitting still to come, in order: the rest of this skill, then the next ones.
   const queue: Omit<PlanItem, "day">[] = [];
@@ -115,8 +140,6 @@ export type SundayPage = {
   /** `apart`: the days between the two checks, or 0 after the first one. */
   proved: { skillId: string; again: boolean; on: Day; apart: number }[];
   notYet: string[];
-  /** Second checks not done yet, by the day they open. */
-  comingUp: { skillId: string; on: Day }[];
 };
 
 /** The week that ended on the latest Sunday, Monday to Sunday. */
@@ -137,7 +160,6 @@ export function sundayPage(records: Record<string, SkillRecord>, today: Day): Su
     withHelp: countRight(answers) - countAlone(answers),
     proved: [],
     notYet: [],
-    comingUp: [],
   };
   for (const [skillId, record] of Object.entries(records)) {
     if (inWeek(record.followup?.finishedOn)) {
@@ -147,11 +169,8 @@ export function sundayPage(records: Record<string, SkillRecord>, today: Day): Su
       if (passedCheck(record)) page.proved.push({ skillId, again: false, on: record.check!.finishedOn!, apart: 0 });
       else page.notYet.push(skillId);
     }
-    const opens = followUpOpensOn(record);
-    if (opens && !record.followup?.finishedOn) page.comingUp.push({ skillId, on: opens });
   }
   // What was done twice comes first, whatever order the record is in.
   page.proved.sort((a, b) => Number(b.again) - Number(a.again));
-  page.comingUp.sort((a, b) => a.on.localeCompare(b.on));
   return page;
 }

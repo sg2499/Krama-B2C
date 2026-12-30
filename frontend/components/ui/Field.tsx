@@ -13,6 +13,8 @@ type Props = Omit<React.ComponentProps<"input">, "id" | "name" | "onChange" | "v
   problem?: string | null;
   /** Something that sits at the right end of the box. */
   end?: React.ReactNode;
+  /** Taller, with larger letters, on the white cards of the new look. */
+  tall?: boolean;
 };
 
 /**
@@ -20,13 +22,13 @@ type Props = Omit<React.ComponentProps<"input">, "id" | "name" | "onChange" | "v
  * It takes no `name`: a form sent before the page's own script has loaded would
  * otherwise put what was typed, a password included, in the page's address.
  */
-export function Field({ label, value, onChange, hint, problem, end, className, ...input }: Props) {
+export function Field({ label, value, onChange, hint, problem, end, tall = false, className, ...input }: Props) {
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="block font-semibold">{label}</label>
-      {hint ? <p id={`${id}-hint`} className="mt-1 text-sm leading-relaxed text-content-muted">{hint}</p> : null}
-      <div className="relative mt-2">
+      <label htmlFor={id} className={cn("block font-semibold", tall && "text-[1.0625rem]")}>{label}</label>
+      {hint ? <p id={`${id}-hint`} className={tall ? "mt-0.5 text-[0.9375rem] leading-snug text-content-muted" : "mt-1 text-sm leading-relaxed text-content-muted"}>{hint}</p> : null}
+      <div className={tall ? "relative mt-1.5" : "relative mt-2"}>
         <input
           {...input}
           id={id}
@@ -34,7 +36,7 @@ export function Field({ label, value, onChange, hint, problem, end, className, .
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={problem ? true : undefined}
           aria-describedby={[hint ? `${id}-hint` : "", problem ? `${id}-problem` : ""].join(" ").trim() || undefined}
-          className={cn("h-12 w-full scroll-mt-24 rounded-2xl border bg-surface px-4 text-base", end ? "pr-24" : "", problem ? "border-coral-600" : "border-line-field")}
+          className={cn("w-full scroll-mt-24 rounded-2xl border bg-surface", tall ? "k-box px-[1.125rem] text-[1.125rem] font-medium" : "h-12 px-4 text-base", end ? "pr-24" : "", problem ? "border-coral-600" : "border-line-field")}
         />
         {end}
       </div>

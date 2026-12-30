@@ -10,7 +10,7 @@ import { COMING_SKILL_IDS, CURRENT_SKILL_ID, TITLES, findSkill } from "@/lib/sam
 import { CHILD } from "@/lib/sample/family";
 import { useHome } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { planWeek, sundayPage, type SundayPage } from "@/lib/week";
+import { checkDays, planWeek, sundayPage, type SundayPage } from "@/lib/week";
 import { comesNext, notYetLine, provedLine, shareText, weekHeadline, type ComesNext } from "@/lib/weekView";
 
 const DAYS = [["Mon", "Monday"], ["Tue", "Tuesday"], ["Wed", "Wednesday"], ["Thu", "Thursday"], ["Fri", "Friday"], ["Sat", "Saturday"], ["Sun", "Sunday"]] as const;
@@ -24,16 +24,17 @@ export default function Sunday() {
   const name = CHILD.firstName;
   const week = formatDays(page.from, page.sunday);
   const quiet = page.daysPractised === 0;
+  const stopped = stoppedOn === today;
   const plan = planWeek({
     today,
     prefs,
     records,
     titles: TITLES,
-    stopped: stoppedOn === today,
+    stopped,
     current: { id: CURRENT_SKILL_ID, title: TITLES[CURRENT_SKILL_ID]! },
     upNext: COMING_SKILL_IDS.map((id) => ({ id, title: TITLES[id]! })),
   });
-  const next = comesNext(plan, page.comingUp, TITLES, today);
+  const next = comesNext(plan, checkDays({ records, today, testOn: prefs.testOn, stopped, currentId: CURRENT_SKILL_ID }), TITLES, today);
   const ask = [...page.proved.map((p) => p.skillId), ...page.notYet].map((id) => findSkill(id)?.skill.content?.askYourChild).find(Boolean);
 
   return (

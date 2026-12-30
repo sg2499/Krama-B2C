@@ -61,6 +61,7 @@ export function Modal({
   eyebrow,
   meta,
   size = "xl",
+  look = "plain",
   children,
   footer,
 }: {
@@ -70,6 +71,9 @@ export function Modal({
   eyebrow?: React.ReactNode;
   meta?: React.ReactNode;
   size?: ModalSize;
+  /** `home`: the new look, for a family. A large title with no line under it, and
+   *  on a phone the window stands on the foot of the screen. */
+  look?: "plain" | "home";
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -144,12 +148,13 @@ export function Modal({
   if (!open || typeof document === "undefined") return null;
 
   const isFullscreen = size === "fullscreen";
+  const home = look === "home";
 
   return createPortal(
     <div
       className={cn(
         "fixed inset-0 z-100 flex",
-        isFullscreen ? "items-stretch justify-stretch" : "items-center justify-center p-3 sm:p-6",
+        isFullscreen ? "items-stretch justify-stretch" : home ? "items-end justify-center sm:items-center sm:p-6" : "items-center justify-center p-3 sm:p-6",
       )}
     >
       {!isFullscreen ? (
@@ -157,7 +162,7 @@ export function Modal({
           type="button"
           aria-label="Close dialog"
           onClick={onClose}
-          className="absolute inset-0 bg-brand-950/55 backdrop-blur-xs animate-fade-in"
+          className={cn("absolute inset-0 animate-fade-in", home ? "bg-[rgba(14,10,36,0.72)]" : "bg-brand-950/55 backdrop-blur-xs")}
         />
       ) : null}
       <div
@@ -173,15 +178,17 @@ export function Modal({
           "relative flex w-full flex-col overflow-hidden bg-surface outline-hidden animate-dialog-in",
           isFullscreen
             ? "h-full max-h-none rounded-none border-0 shadow-none"
-            : cn("max-h-[92vh] rounded-4xl border border-line shadow-panel", SIZES[size]),
+            : home
+              ? "max-h-[96dvh] max-w-[35rem] rounded-t-[28px] shadow-panel sm:max-h-[92vh] sm:rounded-[28px]"
+              : cn("max-h-[92vh] rounded-4xl border border-line shadow-panel", SIZES[size]),
         )}
       >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 py-5 sm:px-8 sm:py-6">
+        <div className={cn("flex shrink-0 items-start justify-between gap-4", home ? "px-5 pt-5 sm:px-9 sm:pt-8" : "border-b border-line px-6 py-5 sm:px-8 sm:py-6")}>
           <div className="min-w-0">
             {eyebrow ? (
               <p className="text-xs font-semibold uppercase tracking-eyebrow text-content-subtle">{eyebrow}</p>
             ) : null}
-            <h2 id={titleId} className="mt-0.5 truncate font-display text-lg font-semibold text-content sm:text-xl">
+            <h2 id={titleId} className={cn("mt-0.5 font-display font-semibold text-content", home ? "pt-1.5 text-[1.75rem] leading-[1.12] tracking-[-0.02em] sm:pt-0.5 sm:text-[2.125rem]" : "truncate text-lg sm:text-xl")}>
               {title}
             </h2>
             {meta ? <div className="mt-2">{meta}</div> : null}
@@ -198,7 +205,7 @@ export function Modal({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-8 sm:py-7">{children}</div>
+        <div className={cn("min-h-0 flex-1 overflow-y-auto", home ? "px-5 pb-7 pt-2.5 sm:px-9 sm:pb-9 sm:pt-3" : "px-6 py-6 sm:px-8 sm:py-7")}>{children}</div>
 
         {footer ? (
           <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line px-6 py-4 sm:px-8">

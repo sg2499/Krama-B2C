@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 import { JOIN_STEPS, firstUnfinished, mayOpen, stepHref, type JoinStep } from "@/lib/join";
 import { cn } from "@/lib/utils";
 import { useJoin } from "./JoinProvider";
@@ -19,27 +20,19 @@ export function useMove(): (to: string) => void {
   };
 }
 
-/** `card`: on a white card, where it stands beside a larger line. */
-export function Heading({ card = false, children }: { card?: boolean; children: React.ReactNode }) {
+/** The title of a page here. On a white card it stands beside a larger line. */
+export function Heading({ className = "font-display text-[2.125rem] font-semibold leading-[1.1] tracking-[-0.02em] [overflow-wrap:anywhere]", children }: { className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (moved) ref.current?.focus({ preventScroll: true });
     moved = false;
   }, []);
-  return (
-    <h1 ref={ref} tabIndex={-1} className={cn("font-display font-semibold outline-hidden", card ? "text-[2.125rem] leading-[1.1] tracking-[-0.02em]" : "text-display-md sm:text-display-lg")}>
-      {children}
-    </h1>
-  );
+  return <h1 ref={ref} tabIndex={-1} className={cn("outline-hidden", className)}>{children}</h1>;
 }
 
-/** One narrow column, for a page that asks for something. */
-export function Narrow({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6 sm:py-14">{children}</div>;
-}
-
+/** The line under a title on a white card. */
 export function Lead({ children }: { children: React.ReactNode }) {
-  return <p className="mt-3 text-lg leading-relaxed text-content-muted">{children}</p>;
+  return <p className="mt-2 leading-relaxed text-content-muted [overflow-wrap:anywhere]">{children}</p>;
 }
 
 /** A link in a line of text, tall enough for a thumb. */
@@ -50,14 +43,21 @@ export function TextLink({ href, children }: { href: string; children: React.Rea
 /** What is only true of the outline. These notes go when the real thing comes. */
 export function OutlineNote({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn("rounded-2xl bg-saffron-100 px-4 py-3 text-sm leading-relaxed text-saffron-900", className)}>
+    <p className={cn("rounded-2xl bg-saffron-100 px-4 py-3 text-sm leading-relaxed text-saffron-900 [overflow-wrap:anywhere]", className)}>
       <strong className="font-semibold">In this outline:</strong> {children}
     </p>
   );
 }
 
-/** One of the five steps, climbing as a skill's steps do. */
-export function Step({ step, title, lead, children }: { step: JoinStep; title: string; lead: string; children: React.ReactNode }) {
+/** The way back beside the way on: under it on a phone, with no box of its own. */
+export const BACK = "k-back max-md:border-transparent max-md:bg-transparent";
+
+const FIVE = JOIN_STEPS.filter((s) => s.id !== "ready");
+const rise = (i: number) => ({ "--i": i }) as React.CSSProperties;
+
+/** One of the five steps: its place on the climb, and one white card. `foot` is
+ *  the pale end of the card. */
+export function Step({ step, title, lead, foot, children }: { step: JoinStep; title: string; lead: string; foot?: React.ReactNode; children: React.ReactNode }) {
   const { j, setBegunAgain } = useJoin();
   const router = useRouter();
   const open = mayOpen(j, step);
@@ -68,23 +68,48 @@ export function Step({ step, title, lead, children }: { step: JoinStep; title: s
     if (nothingBehind) setBegunAgain(true);
     router.replace(back);
   }, [open, nothingBehind, back, router, setBegunAgain]);
-  if (!open) return <Narrow><p role="status" className="text-content-muted">Going back to where you were.</p></Narrow>;
-
-  const steps = JOIN_STEPS.filter((s) => s.id !== "ready");
-  const at = steps.findIndex((s) => s.id === step);
-  return (
-    <Narrow>
-      <div className="mb-5 flex items-end gap-3">
-        <span className="flex items-end gap-1" aria-hidden>
-          {steps.map((s, i) => (
-            <span key={s.id} style={{ height: 10 + i * 4 }} className={cn("w-2.5 rounded-[3px]", i === at ? "bg-saffron-500" : at === -1 || i < at ? "bg-brand-600" : "bg-brand-100")} />
-          ))}
-        </span>
-        <p className="font-semibold leading-none text-content-muted">{at === -1 ? "All five steps done" : `Step ${at + 1} of ${steps.length}: ${steps[at]!.name}`}</p>
+  if (!open)
+    return (
+      <div className="k-night k-under-top k-join">
+        <div className="k-row"><p role="status" className="k-join-words k-night-soft">Going back to where you were.</p></div>
       </div>
-      <Heading>{title}</Heading>
-      <Lead>{lead}</Lead>
-      {children}
-    </Narrow>
+    );
+
+  // After the last step all five are done, and the light rests on the last.
+  const at = step === "ready" ? FIVE.length : FIVE.findIndex((s) => s.id === step);
+  const light = Math.min(at, FIVE.length - 1);
+  const block = (i: number) => cn(i <= at && "k-lit", i === light && "k-on");
+  return (
+    <div className="k-night k-under-top k-join">
+      <div className="k-row">
+        <div className="k-join-words">
+          <div className="k-join-at">
+            <span aria-hidden className="k-flight-small k-five-small">
+              {FIVE.map((s, i) => (
+                <i key={s.id} style={rise(i)} className={block(i)}>{i === light ? <span className="k-ball" /> : null}</i>
+              ))}
+            </span>
+            <p>{at === FIVE.length ? "All five steps done" : `Step ${at + 1} of ${FIVE.length}: ${FIVE[at]!.name}`}</p>
+          </div>
+          <Heading className={cn("k-join-title", title.length > 32 && "k-join-title-long")}>{title}</Heading>
+          <p className="k-lead k-night-soft k-join-lead">{lead}</p>
+          <ol aria-label="The Five Steps" className="k-five">
+            {FIVE.map((s, i) => (
+              <li key={s.id} style={rise(i)} aria-current={i === at ? "step" : undefined} className={cn("k-block", block(i))}>
+                {i === light ? <span aria-hidden className="k-ball" /> : i < at ? <Check aria-hidden className="k-tick" strokeWidth={3} /> : null}
+                <span className="k-block-name">
+                  {s.name}
+                  {i < at ? <span className="sr-only"> (Done)</span> : null}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="k-join-card k-sheet">
+          <div className="k-join-in">{children}</div>
+          {foot ? <div className="k-join-foot">{foot}</div> : null}
+        </div>
+      </div>
+    </div>
   );
 }

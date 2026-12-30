@@ -15,8 +15,9 @@ export function CodeBoxes({ onRight }: { onRight: () => void }) {
   const left = CODE_TRIES - code.wrong;
   const closed = code.state === "closed";
   return (
-    <div className="mt-8">
+    <div className="mt-6">
       <CodeInput
+        large
         label="Six-Digit Code"
         value={typed}
         disabled={closed}
@@ -34,17 +35,21 @@ export function CodeBoxes({ onRight }: { onRight: () => void }) {
           setTyped("");
         }}
       />
-      <p id="code-problem" role="alert" className="mt-3 text-sm font-semibold leading-relaxed text-coral-700">
+      <p id="code-problem" role="alert" className="mt-3 font-semibold leading-relaxed text-coral-700 empty:absolute">
         {closed
           ? "That was five wrong codes, so this one has stopped working. Send a new code to go on."
           : code.state === "wrong"
             ? `That code doesn’t match the one we sent. Check the email and try again.${left <= 2 ? ` You have ${left} ${left === 1 ? "try" : "tries"} left.` : ""}`
             : ""}
       </p>
-      <p role="status" className="mt-1 text-sm font-semibold leading-relaxed text-jade-700">{sentAgain ? "A new code is on its way. The one before it has stopped working." : ""}</p>
+      <p role="status" className="mt-3 font-semibold leading-relaxed text-jade-700 empty:absolute">{sentAgain ? "A new code is on its way. The one before it has stopped working." : ""}</p>
+      <OutlineNote className="mt-3">
+        no email is sent. The code is always <strong className="font-semibold tabular-nums">{SAMPLE_CODE}</strong>.
+      </OutlineNote>
       <Button
         variant={closed ? "primary" : "tinted"}
-        className="mt-3"
+        size="xl"
+        className="mt-5"
         onClick={() => {
           setCode(freshCode());
           setTyped("");
@@ -53,9 +58,6 @@ export function CodeBoxes({ onRight }: { onRight: () => void }) {
       >
         Send a New Code
       </Button>
-      <OutlineNote className="mt-6">
-        no email is sent. The code is always <strong className="font-semibold tabular-nums">{SAMPLE_CODE}</strong>.
-      </OutlineNote>
     </div>
   );
 }
