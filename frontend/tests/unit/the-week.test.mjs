@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import * as path from "../../.test-build/lib/path.mjs";
 import { addDays, formatDays } from "../../.test-build/lib/dates.mjs";
-import { planWeek, sundayPage } from "../../.test-build/lib/week.mjs";
+import { checkDays, planWeek, sundayPage } from "../../.test-build/lib/week.mjs";
+import { todayJob } from "../../.test-build/lib/today.mjs";
 import { comesNext, notYetLine, planDays, provedLine, shareText, weekHeadline } from "../../.test-build/lib/weekView.mjs";
 import { endOf, smallQuestions } from "../../.test-build/lib/recovery.mjs";
 import { TITLES } from "../../.test-build/lib/sample/course.mjs";
@@ -21,7 +22,91 @@ const used = (on) => ({ ...E, start: [ok(1, on), ok(2, on)], learnedOn: on, prac
 const check = (on, right = true) => ({ openedOn: on, finishedOn: on, answers: [ok(8, on), ok(9, on, { right })] });
 const current = { id: "equivalent-fractions", title: TITLES["equivalent-fractions"] };
 const upNext = [{ id: "c2-s7", title: TITLES["c2-s7"] }];
-const plan = (records = {}, over = {}) => planWeek({ today: T, prefs: { ...DEFAULT_PREFERENCES, ...over.prefs }, current, upNext, records, titles: TITLES, ...over });
+const plan = (records = {}, over = {}) => planWeek({ today: T, current, upNext, records, titles: TITLES, ...over, prefs: { ...DEFAULT_PREFERENCES, ...over.prefs } });
+
+const checksOf = (records, over = {}) => checkDays({ records, today: T, testOn: over.prefs?.testOn ?? null, stopped: false, currentId: current.id, ...over });
+
+describe("no Check Again is ever left out of the week (NEW-B2C-41)", () => {
+  const A = current.id;
+  const B = "perimeter-and-area";
+  const due = (opens) => ({ ...used(addDays(opens, -7)), check: check(addDays(opens, -7)) });
+  const checksIn = (days) => days.filter((d) => d.kind === "check").map((d) => [d.skillId, d.day]);
+  const SAT = "2026-12-26";
+  const SUN = "2026-12-27";
+  test("one that opens on a school test day is shown the day after", () => {
+    const days = plan({ [B]: due(SAT) }, { prefs: { testOn: SAT } });
+    assert.deepEqual(checksIn(days), [[B, SUN]]);
+    assert.equal(days.find((d) => d.day === SAT).kind, "test");
+  });
+  test("one that is overdue, with a school test today, is shown tomorrow", () => {
+    assert.deepEqual(checksIn(plan({ [B]: due("2026-12-17") }, { prefs: { testOn: T } })), [[B, "2026-12-24"]]);
+  });
+  test("two that open the same day are shown on two days, and a third after them", () => {
+    assert.deepEqual(checksIn(plan({ [A]: due(SAT), [B]: due(SAT) })), [[A, SAT], [B, SUN]]);
+    assert.deepEqual(checksIn(plan({ x: due(SAT), [B]: due(SAT), [A]: due(SAT) }, { prefs: { testOn: SUN } })), [[A, SAT], [B, "2026-12-28"], ["x", "2026-12-29"]]);
+  });
+  test("the order of the record changes nothing", () => {
+    assert.deepEqual(plan({ [A]: due(SAT), [B]: due(SAT) }), plan({ [B]: due(SAT), [A]: due(SAT) }));
+  });
+  test("the one that opened first comes first, and a later one makes room", () => {
+    assert.deepEqual(checksIn(plan({ [B]: due(SUN), x: due(SAT), y: due(SAT) })), [["x", SAT], ["y", SUN], [B, "2026-12-28"]]);
+  });
+  test("a day off still takes a check, and no work is lost to it", () => {
+    const [with_, without] = [plan({ [B]: due(SAT) }), plan()];
+    assert.deepEqual(checksIn(with_), [[B, SAT]]);
+    assert.deepEqual(with_.filter((d) => d.kind === "work").map((d) => d.title), without.filter((d) => d.kind === "work").map((d) => d.title));
+  });
+  test("a child who stopped is done for today, on both pages, and the check is there tomorrow", () => {
+    const records = { [A]: due(T) };
+    const today = (stopped) => todayJob({ today: T, prefs: DEFAULT_PREFERENCES, records, current, upNext: upNext[0], titles: TITLES, stoppedOn: stopped ? T : null });
+    const days = plan(records, { stopped: true });
+    assert.deepEqual([days[0].part, today(true).heading], ["Done for Today", "Done for Today"]);
+    assert.deepEqual(checksIn(days), [[A, "2026-12-24"]]);
+    assert.deepEqual([plan(records)[0].part, today(false).heading], ["Check Again", "Check Again"]);
+  });
+  test("one they went on to open after stopping is still today's", () => {
+    const open = { ...due(T), followup: { openedOn: T, answers: [] } };
+    assert.deepEqual(checksIn(plan({ [A]: open }, { stopped: true })), [[A, T]]);
+  });
+  test("a check already open comes before any other, as it does on Today", () => {
+    const records = { [A]: due(T), [B]: { ...due(T), followup: { openedOn: T, answers: [] } } };
+    const job = todayJob({ today: T, prefs: DEFAULT_PREFERENCES, records, current, upNext: upNext[0], titles: TITLES, stoppedOn: null });
+    assert.deepEqual([plan(records)[0].skillId, job.skill.id], [B, B]);
+  });
+  test("Today and the Plan name the same skill when two are open", () => {
+    const records = { [B]: due("2026-12-10"), [A]: due(T) };
+    const job = todayJob({ today: T, prefs: DEFAULT_PREFERENCES, records, current, upNext: upNext[0], titles: TITLES, stoppedOn: null });
+    assert.deepEqual([plan(records)[0].skillId, job.skill.id, job.heading], [A, A, "Check Again"]);
+    assert.deepEqual(checksIn(plan(records)), [[A, T], [B, "2026-12-24"]]);
+  });
+  test("the current skill's keeps the day Today gives it, however many others wait", () => {
+    const N = "2026-12-24";
+    const records = { x: due("2026-12-10"), y: due("2026-12-11"), [A]: due(N) };
+    assert.deepEqual(checksIn(plan(records)), [["x", T], [A, N], ["y", "2026-12-25"]]);
+    const job = todayJob({ today: N, prefs: DEFAULT_PREFERENCES, records, current, upNext: upNext[0], titles: TITLES, stoppedOn: null });
+    assert.deepEqual([job.skill.id, job.heading], [A, "Check Again"]);
+  });
+  test("the Sunday Page names the Plan's day, not the day it opened", () => {
+    const prefs = { testOn: SAT };
+    const records = { [B]: due(SAT) };
+    const said = comesNext(plan(records, { prefs }), checksOf(records, { prefs }), TITLES, T);
+    assert.ok(said.some((n) => n.name === "Perimeter and Area" && n.part === "Check Again on Sunday, 27 Dec"), JSON.stringify(said));
+  });
+  test("one that is open is said to be open, even when a school test puts it off to tomorrow", () => {
+    const prefs = { testOn: T };
+    const records = { [B]: due("2026-12-17") };
+    assert.deepEqual(comesNext(plan(records, { prefs }), checksOf(records, { prefs }), TITLES, T)[0], { name: "Perimeter and Area", part: "Check Again is open now" });
+  });
+  test("one that is done, or was not passed, is not shown again", () => {
+    const failed = { ...used("2026-12-19"), check: check("2026-12-19", false) };
+    const finished = { ...due("2026-12-22"), followup: check("2026-12-22") };
+    assert.deepEqual(checksOf({ [A]: failed, [B]: finished }), []);
+  });
+  test("no page works the day out for itself", () => {
+    for (const f of ["app/(app)/(child)/plan/page.tsx", "app/(app)/(child)/today/page.tsx"]) assert.doesNotMatch(read(f), /followUpOpensOn/, f);
+    assert.match(read("app/(app)/(child)/sunday/page.tsx"), /comesNext\(plan, checkDays\(\{ records, today, testOn: prefs\.testOn, stopped, currentId: CURRENT_SKILL_ID \}\)/);
+  });
+});
 
 describe("the Plan in blocks", () => {
   test("days of one skill, one after the other, are one block", () => {
@@ -112,7 +197,7 @@ describe("the Sunday Page's facts", () => {
 });
 
 describe("what comes next is the plan's own next work, and no second check is lost", () => {
-  const next = (records, today = T) => comesNext(plan(records, { today }), sundayPage(records, today).comingUp, TITLES, today);
+  const next = (records, today = T) => comesNext(plan(records, { today }), checksOf(records, { today }), TITLES, today);
   test("on a Sunday, a second check that opens after the plan's last day is still there", () => {
     const sunday = "2026-12-20";
     const records = { "equivalent-fractions": { ...used("2026-12-18"), check: check(sunday) } };

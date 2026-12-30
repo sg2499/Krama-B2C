@@ -9,7 +9,8 @@ import { CHILD } from "@/lib/sample/family";
 import { SAMPLE_NEW_PASSWORD, SAMPLE_PARENT, SAMPLE_SIGN_IN } from "@/lib/sample/joining";
 import { PASSWORD_HINT } from "./ChildSignIn";
 import { CodeBoxes } from "./CodeBoxes";
-import { Heading, Lead, Narrow, OutlineNote, TextLink, useMove } from "./Step";
+import { SignInStage } from "./SignInStage";
+import { Heading, Lead, OutlineNote, TextLink, useMove } from "./Step";
 
 /** How far a parent has come: asked for a code, typed it, chosen a password. */
 type Way = { who: string; asked: boolean; proved: boolean; done: boolean };
@@ -37,13 +38,13 @@ export function ForgottenWho() {
   const move = useMove();
   const { form, problems, clear, check } = useProblems<"who">();
   return (
-    <Narrow>
+    <SignInStage foot={<TextLink href="/sign-in">Back to Sign In</TextLink>}>
       <Heading>Forgotten Password</Heading>
       <Lead>For parents. We send a code to your email, and then you choose a new password for your child.</Lead>
       <form
         ref={form}
         noValidate
-        className="mt-8 grid gap-6"
+        className="k-form mt-6"
         onSubmit={(e) => {
           e.preventDefault();
           if (!check({ who: way.who.trim() ? null : "Please write the sign-in name or your email." })) return;
@@ -52,6 +53,7 @@ export function ForgottenWho() {
         }}
       >
         <Field
+          tall
           label="Child’s Sign-In Name or Your Email"
           hint="Your email is enough if the sign-in name is forgotten too."
           autoComplete="off"
@@ -65,21 +67,18 @@ export function ForgottenWho() {
           }}
           problem={problems.who}
         />
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" size="lg" variant="accent" className="w-full sm:w-auto">Send Me a Code</Button>
-          <ButtonLink href="/sign-in" variant="ghost" size="lg" className="w-full sm:w-auto">Back to Sign In</ButtonLink>
-        </div>
+        <Button type="submit" size="xl" fullWidth>Send Me a Code</Button>
       </form>
-    </Narrow>
+    </SignInStage>
   );
 }
 
 export function ForgottenCode() {
   const { way, go, open } = useWay("asked");
   const move = useMove();
-  if (!open) return <Narrow>{null}</Narrow>;
+  if (!open) return <SignInStage>{null}</SignInStage>;
   return (
-    <Narrow>
+    <SignInStage foot={<>Nothing arrived? Look in the spam folder, or <TextLink href={HOME}>Check the Spelling</TextLink></>}>
       <Heading>Check Your Email</Heading>
       {/* The same words whether we know the name or not. */}
       <Lead>If “{way.who.trim()}” is with us, a code is on its way to the parent’s email. It works once, for 10 minutes.</Lead>
@@ -89,10 +88,7 @@ export function ForgottenCode() {
           move(`${HOME}/new`);
         }}
       />
-      <p className="mt-6 text-content-muted">
-        Nothing arrived? Look in the spam folder, or <TextLink href={HOME}>Check the Spelling</TextLink>
-      </p>
-    </Narrow>
+    </SignInStage>
   );
 }
 
@@ -101,16 +97,15 @@ export function ForgottenNew() {
   const move = useMove();
   const { form, problems, clear, check } = useProblems<"password">();
   const [password, setPassword] = useState<string>(SAMPLE_NEW_PASSWORD);
-  if (!open) return <Narrow>{null}</Narrow>;
+  if (!open) return <SignInStage>{null}</SignInStage>;
   return (
-    <Narrow>
+    <SignInStage>
       <Heading>A New Password for {CHILD.firstName}</Heading>
       <Lead>The sign-in name stays the same: <strong className="font-semibold text-content">{SAMPLE_SIGN_IN.name}</strong>.</Lead>
-      <OutlineNote className="mt-6">the box is filled in already, so you can walk straight through. Please don’t type a real password.</OutlineNote>
       <form
         ref={form}
         noValidate
-        className="mt-8 grid gap-6"
+        className="k-form mt-6"
         onSubmit={(e) => {
           e.preventDefault();
           if (!check({ password: passwordProblem(password, { childName: CHILD.firstName, signInName: SAMPLE_SIGN_IN.name, mobile: SAMPLE_PARENT.mobile }) })) return;
@@ -119,6 +114,7 @@ export function ForgottenNew() {
         }}
       >
         <PasswordField
+          tall
           label="New Password"
           hint={PASSWORD_HINT}
           autoComplete="new-password"
@@ -129,21 +125,22 @@ export function ForgottenNew() {
           }}
           problem={problems.password}
         />
-        <Button type="submit" size="lg" variant="accent" className="w-full sm:w-fit">Save the New Password</Button>
+        <Button type="submit" size="xl" fullWidth>Save the New Password</Button>
       </form>
-    </Narrow>
+      <OutlineNote className="mt-5">the box is filled in already, so you can walk straight through.</OutlineNote>
+    </SignInStage>
   );
 }
 
 export function ForgottenDone() {
   const { open } = useWay("done");
-  if (!open) return <Narrow>{null}</Narrow>;
+  if (!open) return <SignInStage>{null}</SignInStage>;
   return (
-    <Narrow>
+    <SignInStage>
       <Heading>The New Password Is Set</Heading>
       <Lead>The old one has stopped working, and {CHILD.firstName} has been signed out everywhere else. Write the new one down for your child.</Lead>
       <OutlineNote className="mt-6">nothing was changed. The sample password, <strong className="font-semibold">{SAMPLE_SIGN_IN.password}</strong>, still works.</OutlineNote>
-      <ButtonLink href="/sign-in" variant="accent" size="lg" className="mt-8 w-full sm:w-auto">Go to Sign In</ButtonLink>
-    </Narrow>
+      <ButtonLink href="/sign-in" size="xl" fullWidth className="mt-6">Go to Sign In</ButtonLink>
+    </SignInStage>
   );
 }

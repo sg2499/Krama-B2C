@@ -16,6 +16,8 @@ export interface CodeInputProps {
   disabled?: boolean;
   /** Marks the boxes as refused (coral) and tells assistive tech. */
   invalid?: boolean;
+  /** Taller boxes with larger digits, on the white cards of the new look. */
+  large?: boolean;
   id?: string;
   name?: string;
   "aria-describedby"?: string;
@@ -54,7 +56,7 @@ export interface CodeInputHandle {
  * makes sense for boxes that fill left to right.
  */
 export const CodeInput = forwardRef<CodeInputHandle, CodeInputProps>(function CodeInput(
-  { value, onChange, onComplete, label, length = 6, disabled = false, invalid = false, id, name, className, "aria-describedby": describedBy },
+  { value, onChange, onComplete, label, length = 6, disabled = false, invalid = false, large = false, id, name, className, "aria-describedby": describedBy },
   ref,
 ) {
   const generatedId = useId();
@@ -113,7 +115,8 @@ export const CodeInput = forwardRef<CodeInputHandle, CodeInputProps>(function Co
       <label
         htmlFor={inputId}
         className={cn(
-          "block text-[0.875rem] font-semibold transition-colors duration-200",
+          "block font-semibold transition-colors duration-200",
+          large ? "text-[1.0625rem]" : "text-[0.875rem]",
           focused ? "text-brand-700" : "text-content",
         )}
       >
@@ -129,8 +132,9 @@ export const CodeInput = forwardRef<CodeInputHandle, CodeInputProps>(function Co
               <span
                 key={index}
                 className={cn(
-                  "relative flex h-14 min-w-0 flex-1 items-center justify-center rounded-2xl border bg-surface shadow-xs",
-                  "font-display text-[1.625rem] font-semibold tabular-nums text-content",
+                  "relative flex min-w-0 flex-1 items-center justify-center rounded-2xl border bg-surface shadow-xs",
+                  large ? "k-code-box text-[1.75rem] sm:text-[2.125rem]" : "h-14 text-[1.625rem]",
+                  "font-display font-semibold tabular-nums text-content",
                   "transition duration-200 ease-spring",
                   // A wider gap after the third box: codes are read as two
                   // groups of three ("482, 913") and are easier to check

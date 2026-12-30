@@ -104,9 +104,9 @@ describe("the gold end of a heading", () => {
 });
 
 describe("which pages fill the window", () => {
-  test("Today, Learn, a chapter, a skill, its lesson, Welcome, a step, the Buddy, Progress, a Proof Page, the Plan, the Sunday Page and a Recovery Session", () => {
-    for (const p of ["/today", "/learn", "/learn/ch2", "/skill/x", "/lesson/x", "/welcome", "/step/x", "/buddy", "/progress", "/proof/x", "/plan", "/sunday", "/recovery/x"]) assert.ok(isWhole(p), p);
-    for (const p of ["/", "/skill", "/lesson", "/learning", "/todays", "/plans", "/proof", "/sundays", "/recovery", "/stepping", "/account"]) assert.ok(!isWhole(p), p);
+  test("Today, Learn, a chapter, a skill, its lesson, Welcome, a step, the Buddy, Progress, a Proof Page, the Plan, the Sunday Page, a Recovery Session, the account and Talk to Someone", () => {
+    for (const p of ["/today", "/learn", "/learn/ch2", "/skill/x", "/lesson/x", "/welcome", "/step/x", "/buddy", "/progress", "/proof/x", "/plan", "/sunday", "/recovery/x", "/account", "/talk-to-someone"]) assert.ok(isWhole(p), p);
+    for (const p of ["/", "/skill", "/lesson", "/learning", "/todays", "/plans", "/proof", "/sundays", "/recovery", "/stepping", "/accounts", "/talk"]) assert.ok(!isWhole(p), p);
   });
   test("no file keeps its own list of them", () => {
     for (const f of ["components/shell/ChildShell.tsx", "components/shell/SampleBar.tsx", "components/shell/TalkToSomeone.tsx", "components/buddy/BuddyDock.tsx"]) {

@@ -14,15 +14,32 @@ export function ChoiceChips<T extends string | number>({
 }: {
   legend: string;
   name: string;
-  options: { value: T; label: string }[];
+  /** `say`: what a child or parent who hears the page is told, when the label is
+   *  too short to stand alone. It holds the label. */
+  options: { value: T; label: string; say?: string }[];
   selected: readonly T[];
   onToggle: (value: T) => void;
   multiple?: boolean;
   hideLegend?: boolean;
   /** `days`: seven boxes in a row. `one-of`: one bar with the choice raised.
-   *  `one-of-night`: the same bar on a night page. */
-  look?: "chips" | "days" | "one-of" | "one-of-night";
+   *  `one-of-night`: the same bar on a night page. `pick`: equal boxes across a
+   *  white card. */
+  look?: "chips" | "days" | "one-of" | "one-of-night" | "pick";
 }) {
+  if (look === "pick")
+    return (
+      <fieldset>
+        <legend className={cn("mb-2 text-[1.0625rem] font-semibold", hideLegend && "sr-only")}>{legend}</legend>
+        <div className="k-pick" style={{ "--k-many": options.length, "--k-many-small": Math.min(options.length, 3) } as React.CSSProperties}>
+          {options.map(({ value, label, say }) => (
+            <label key={value}>
+              <input type={multiple ? "checkbox" : "radio"} name={name} aria-label={say} checked={selected.includes(value)} onChange={() => onToggle(value)} />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
   return (
     <fieldset>
       <legend className={cn("mb-3 font-semibold", hideLegend && "sr-only")}>{legend}</legend>

@@ -19,8 +19,10 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   { href: "/refunds", label: "Refunds" },
 ];
 
+/** Pages that are the way in themselves: joining, signing in, a new password. */
+export const isWayIn = (path: string): boolean => /^\/(?:join|sign-in|forgotten-password)(?:\/|$)/.test(path);
 /** Pages that open on the night, which the top bar lies over. */
-export const NIGHT_PAGES: readonly string[] = ["/", "/sign-in"];
+export const isNight = (path: string): boolean => path === "/" || isWayIn(path);
 
 /** One exchange with the Buddy for the front page. A public page never loads the
  *  Buddy itself, so its words are written here, and a test checks that the

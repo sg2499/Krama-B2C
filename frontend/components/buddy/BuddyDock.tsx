@@ -30,11 +30,12 @@ const HELLO: Record<Place, Moment> = {
 };
 
 /** Whether a child can talk to the Buddy from here. One rule, for the round
- *  button and for the words beside a question. */
+ *  button and for the words beside a question. On Talk to Someone it steps back:
+ *  a smile has no place beside 1098, and its own page is in the menu. */
 function useBuddyHere(): boolean {
   const { mode, withBuddy } = useHome();
   const path = usePathname();
-  return withBuddy && path !== "/buddy" && (mode !== "check" || BUDDY_BESIDE_CHECKS);
+  return withBuddy && !["/buddy", "/talk-to-someone"].includes(path) && (mode !== "check" || BUDDY_BESIDE_CHECKS);
 }
 
 const Ask = createContext<{ asked: number; ask: () => void } | null>(null);

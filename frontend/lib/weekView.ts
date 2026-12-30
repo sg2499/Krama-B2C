@@ -1,6 +1,6 @@
 import { formatDayLong, type Day } from "./dates";
 import type { Next } from "./path";
-import { CHECK_AGAIN, type PlanItem, type SundayPage } from "./week";
+import { CHECK_AGAIN, type CheckDay, type PlanItem, type SundayPage } from "./week";
 
 /**
  * How the Plan and the Sunday Page put the week in blocks and in words. What
@@ -66,12 +66,14 @@ export function notYetLine(next: Next): string {
 export type ComesNext = { name: string; part: string };
 
 /** The next piece of work, from the plan itself, and every second check still to
- *  come, from the record: one can open after the last day of the plan. */
-export function comesNext(plan: readonly PlanItem[], comingUp: SundayPage["comingUp"], titles: Record<string, string>, today: Day): ComesNext[] {
-  const checks = (open: boolean) =>
-    comingUp.filter((c) => c.on <= today === open).map((c) => ({ name: titles[c.skillId] ?? "This Skill", part: open ? `${CHECK_AGAIN} is open now` : `${CHECK_AGAIN} on ${formatDayLong(c.on)}` }));
+ *  come: one can be planned for after the plan's last day. A check that has
+ *  opened is said to be open; the others are named by the day they are planned
+ *  for, as on the Plan. */
+export function comesNext(plan: readonly PlanItem[], checks: readonly CheckDay[], titles: Record<string, string>, today: Day): ComesNext[] {
+  const said = (open: boolean) =>
+    checks.filter((c) => c.opens <= today === open).map((c) => ({ name: titles[c.skillId] ?? "This Skill", part: open ? `${CHECK_AGAIN} is open now` : `${CHECK_AGAIN} on ${formatDayLong(c.day)}` }));
   const work = plan.find((day) => day.kind === "work");
-  return [...checks(true), ...(work ? [{ name: work.name!, part: work.part }] : []), ...checks(false)];
+  return [...said(true), ...(work ? [{ name: work.name!, part: work.part }] : []), ...said(false)];
 }
 
 /** The same page as a message. */

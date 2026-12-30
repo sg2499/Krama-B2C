@@ -75,7 +75,7 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
               href="/account"
               aria-label={`${CHILD.firstName}'s Account`}
               aria-current={path === "/account" ? "page" : undefined}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-white/10 font-display text-lg font-semibold text-white hover:bg-white/20"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-white/10 font-display text-lg font-semibold text-white hover:bg-white/20 aria-[current=page]:border-2 aria-[current=page]:border-saffron-400 aria-[current=page]:text-saffron-200"
             >
               {CHILD.firstName[0]}
             </Link>
@@ -103,15 +103,6 @@ export function ChildShell({ children }: { children: React.ReactNode }) {
           ))}
         </ul>
       </nav>
-    </div>
-  );
-}
-
-export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {
-  return (
-    <div className="mb-6 md:mb-8">
-      <h1 className="font-display text-display-md font-semibold md:text-display-lg">{title}</h1>
-      {children ? <p className="mt-2 max-w-prose text-content-muted">{children}</p> : null}
     </div>
   );
 }
