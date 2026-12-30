@@ -37,7 +37,7 @@ export function PublicHeader() {
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
-      className={cn("on-ink k-top sticky top-0 z-20", isNight(path) ? "k-top-over min-[92rem]:relative" : "xl:relative")}
+      className={cn("no-print on-ink k-top sticky top-0 z-20", isNight(path) ? "k-top-over min-[92rem]:relative" : "xl:relative")}
     >
       <div className="k-edge flex h-(--k-head) items-center gap-4">
         <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-xl" aria-label="Krama Home, Home Page">

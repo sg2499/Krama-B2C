@@ -1,14 +1,48 @@
+import { Children, isValidElement } from "react";
 import { FilePenLine } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Contents } from "./Contents";
 
-/** The parts a page of plain words is made of. */
-export function Page({ title, lead, draft, children }: { title: string; lead: string; draft?: string; children: React.ReactNode }) {
+/** The address of a part inside its page: "Who Can See It" is #who-can-see-it. */
+const idOf = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/**
+ * A page of plain words: its name in the night on the left, and the words on one
+ * white block. A page of four parts or more lists them beside the block. The
+ * list is made from the parts themselves, so it can't name one that isn't there.
+ */
+export function Page({ title, lead, draft, note, also, promises = false, children }: {
+  title: string;
+  lead: string;
+  draft?: string;
+  /** Said first, on the head of the block, and not one of the parts. */
+  note?: React.ReactNode;
+  /** One way on, under the name of the page. */
+  also?: React.ReactNode;
+  /** Few words in each part, so they are larger. */
+  promises?: boolean;
+  children: React.ReactNode;
+}) {
+  const parts = Children.toArray(children)
+    .filter((child) => isValidElement<{ title: string }>(child) && child.type === Part)
+    .map((child) => (child as React.ReactElement<{ title: string }>).props.title)
+    .map((name) => ({ id: idOf(name), title: name }));
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
-      <h1 className="font-display text-display-md font-semibold sm:text-display-xl">{title}</h1>
-      <p className="mt-4 text-lg leading-relaxed text-content-muted sm:text-xl sm:leading-relaxed">{lead}</p>
-      {draft ? <DraftNote className="mt-6">{draft}</DraftNote> : null}
-      {children}
+    <div className="on-ink k-night k-under-top k-read">
+      <div className="k-row">
+        <div className="k-read-side">
+          <h1 className="k-read-title">{title}</h1>
+          <p className="k-lead k-night-soft k-read-lead">{lead}</p>
+          {draft ? <DraftNote className="mt-5 text-[0.9375rem]">{draft}</DraftNote> : null}
+          {also ? <p className="k-read-also">{also}</p> : null}
+          {parts.length > 3 ? <Contents of={title} parts={parts} /> : null}
+        </div>
+        <div className={cn("on-paper k-stand k-read-sheet", promises && "k-read-promises")}>
+          {note ? <div className="k-read-note">{note}</div> : null}
+          {children}
+          <span aria-hidden className="k-stand-end" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -24,25 +58,26 @@ export function DraftNote({ children, className }: { children: string; className
   );
 }
 
-export function Part({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+export function Part({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = idOf(title);
   return (
-    <section className={cn("mt-10 border-t border-line-strong pt-7 sm:mt-12", className)}>
-      <h2 className="font-display text-display-sm font-semibold">{title}</h2>
-      <div className="mt-3 grid gap-3 leading-relaxed sm:text-lg sm:leading-relaxed">{children}</div>
+    <section id={id} aria-labelledby={`${id}-name`} className="k-read-part">
+      <h2 id={`${id}-name`}>{title}</h2>
+      <div className="k-read-words">{children}</div>
     </section>
   );
 }
 
 export function Points({ children }: { children: React.ReactNode }) {
-  return <ul className="grid list-disc gap-2.5 pl-5 marker:text-saffron-600">{children}</ul>;
+  return <ul className="k-read-points">{children}</ul>;
 }
 
 /** Something not settled yet, said plainly instead of guessed. */
 export function Undecided({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-dashed border-line-field bg-surface p-5">
-      <p className="font-semibold">Not Decided Yet</p>
-      <div className="mt-1.5 grid gap-2 text-content-muted">{children}</div>
+    <div className="k-undecided">
+      <p className="font-bold">Not Decided Yet</p>
+      <div className="mt-1">{children}</div>
     </div>
   );
 }

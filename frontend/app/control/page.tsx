@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: { absolute: "Krama Control" } };
 export default function ControlDoor() {
   return (
     <main className="on-ink flex min-h-dvh items-center bg-brand-950 px-6 py-12 text-white">
-      <div className="mx-auto w-full max-w-xl">
+      <div className="mx-auto w-full max-w-7xl">
         <LogoMark className="h-14 w-14" />
         <h1 className="mt-6 font-display text-display-lg font-semibold sm:text-display-xl">Krama Control</h1>
         <p className="mt-4 text-lg leading-relaxed text-white/85">Where Krama looks after every family in {PRODUCT_NAME}. For the people who run it, not for children or parents.</p>

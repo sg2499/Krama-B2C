@@ -16,11 +16,14 @@ const css = readFileSync(new URL("app/look.css", root), "utf8");
 const under = (dir) => readdirSync(new URL(dir, root), { recursive: true }).map((f) => `${dir}/${String(f).replaceAll("\\", "/")}`).filter((f) => f.endsWith(".tsx"));
 const YOUR_SAY = read("components/public/join/YourSay.tsx");
 const TALK = read("components/shell/TalkToSomeone.tsx");
+const CALL_BLOCKS = read("components/shell/Calls.tsx");
+const KEPT_LIST = read("components/public/Kept.tsx");
 
 describe("which public pages open on the night", () => {
-  test("the front page, joining, signing in and a new password, and no page of reading", () => {
+  test("every public page does, and only some of them are the way in", () => {
     for (const p of ["/", "/sign-in", "/forgotten-password", "/forgotten-password/code", "/forgotten-password/new", "/forgotten-password/done", ...j.JOIN_STEPS.map((s) => s.href)]) assert.ok(isNight(p), p);
-    for (const p of PUBLIC_PAGES.map((x) => x.href).filter((p) => p !== "/sign-in")) assert.ok(!isNight(p) && !isWayIn(p), p);
+    for (const p of PUBLIC_PAGES.map((x) => x.href).filter((p) => p !== "/sign-in")) assert.ok(isNight(p) && !isWayIn(p), p);
+    for (const p of ["/nothing-here", "/helpful", "/terms/old"]) assert.ok(!isNight(p), p);
     for (const p of ["/joining", "/sign-in-help", "/forgotten-passwords"]) assert.ok(!isWayIn(p), p);
     assert.ok(!isWayIn("/"));
   });
@@ -56,7 +59,8 @@ describe("the parent's consent", () => {
   });
   test("no picture of the Buddy stands beside the question", () => assert.doesNotMatch(YOUR_SAY, /Buddy(?:Face|Large|Says)|<Image/));
   test("what we keep is the one list, every thing with its reason, not a word dropped", () => {
-    assert.match(YOUR_SAY, /WE_KEEP\.map\(/);
+    assert.match(YOUR_SAY, /<Kept \/>/);
+    assert.match(KEPT_LIST, /WE_KEEP\.map\(/);
     assert.match(YOUR_SAY, /\{WE_NEVER_ASK\}/);
     assert.match(YOUR_SAY, /BUDDY_FACTS\.map\(/);
     // The page takes one comma off the end and gives the reason a capital.
@@ -89,7 +93,7 @@ describe("Talk to Someone", () => {
     assert.deepEqual(CALLS.map((c) => c.number), ["1098", "112"]);
     assert.match(CALLS[0].why, /free.*day and night.*for children/);
     assert.match(CALLS[1].why, /danger right now/);
-    const link = TALK.slice(TALK.indexOf("<a "), TALK.indexOf("</a>"));
+    const link = CALL_BLOCKS.slice(CALL_BLOCKS.indexOf("<a "), CALL_BLOCKS.indexOf("</a>"));
     assert.match(link, /href=\{`tel:\$\{number\}`\}/);
     for (const part of ["{number}", "{why}", "Call"]) assert.ok(link.includes(part), part);
     assert.doesNotMatch(link, /aria-label/, "another name would hide the words from a child who hears the page");

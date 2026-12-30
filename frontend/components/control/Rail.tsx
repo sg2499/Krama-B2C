@@ -45,7 +45,7 @@ export function Rail({ home, homeLabel, groups, strip, foot, closed = false, chi
         </button>
       </header>
       {strip}
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-8 lg:pt-10">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-7 sm:px-6 lg:px-8 lg:pt-10">
         {children}
       </main>
       <Modal open={menu && !closed} onClose={() => setMenu(false)} title="Krama Control" size="sm">

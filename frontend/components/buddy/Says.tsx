@@ -12,5 +12,5 @@ export function Says({ mood, children }: { mood?: BuddyMood; children: React.Rea
   const { withBuddy } = useHome();
   if (!children) return null;
   if (withBuddy) return <BuddySays mood={mood}>{children}</BuddySays>;
-  return <div className="max-w-prose leading-relaxed text-content-muted sm:text-lg">{children}</div>;
+  return <div className="leading-relaxed text-content-muted sm:text-lg">{children}</div>;
 }

@@ -260,12 +260,11 @@
     }
   }
 
+  /* Text goes to the next line only when the line it is on is full. So nothing
+     here evens lines out (text-wrap), and no text is kept narrower than the
+     room it has. tests/full-lines.test.mjs holds every file to it. */
   body {
     text-rendering: optimizeLegibility;
-  }
-
-  h1, h2, h3 {
-    text-wrap: balance;
   }
 
   button:not(:disabled), [role="button"]:not(:disabled) {

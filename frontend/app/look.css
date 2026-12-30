@@ -5,6 +5,9 @@
  *     12, or a heading in 1 to 7 and its line in 8 to 12.
  *   - Spaces: 8 16 24 32 48 64 96 128. Letters: display, h2, h3, lead, body, small.
  *   - The first screen is sized from the window it is seen in.
+ *   - Text goes down a line only when the line is full. Nothing evens lines out
+ *     and no text has a width of its own: it fills its columns, and the columns
+ *     go as far as the thing beside them.
  * The names begin with k-. Pages that don't have the new look yet use none of them.
  */
 :root {
@@ -84,7 +87,6 @@
   font-size: clamp(46px, min(6.6vw, 12.4svh), 96px);
   line-height: 0.98;
   letter-spacing: -0.034em;
-  text-wrap: balance;
 }
 .k-stage .k-display {
   font-size: clamp(42px, min(5.4vw, 10.4svh), 78px);
@@ -99,7 +101,6 @@
   font-size: clamp(36px, 4.2vw, 56px);
   line-height: 1.05;
   letter-spacing: -0.026em;
-  text-wrap: balance;
 }
 .k-h3 {
   font-family: var(--font-display);
@@ -111,7 +112,6 @@
 .k-lead {
   font-size: clamp(17px, 1.4vw, 19px);
   line-height: 1.55;
-  text-wrap: pretty;
 }
 .k-goldword {
   padding-right: 0.1em;
@@ -276,7 +276,7 @@
 .k-hero-words {
   position: relative;
   z-index: 2;
-  grid-column: 1 / 9;
+  grid-column: 1 / 13;
   padding-top: clamp(16px, 4.6svh, 56px);
 }
 
@@ -489,10 +489,25 @@
   }
 }
 
+/* The line under the headline ends where the highest step begins. */
+@media (width >= 68rem) {
+  .k-hero-words > .k-lead {
+    margin-right: calc(var(--k-climb) * 0.19);
+  }
+}
+/* and on a narrow laptop the light stays under the headline. */
+@media (68rem <= width < 80rem) {
+  .k-hero {
+    --k-climb: min(66vw, calc((var(--k-h) - 130px) * 1.44));
+  }
+}
 /* A tablet: half and half, and steps too narrow for their names. */
 @media (48rem <= width < 68rem) {
+  .k-hero .k-display {
+    font-size: 6.2vw;
+  }
   .k-hero {
-    --k-climb: 86vw;
+    --k-climb: min(86vw, calc((var(--k-h) - 190px) * 1.44));
   }
   .k-stage {
     --k-climb: 55vw;
@@ -520,8 +535,11 @@
 
 /* Phones: one column, and the climb without its names. */
 @media (width < 48rem) {
+  .k-hero .k-display {
+    font-size: min(46px, 11.4vw);
+  }
   .k-hero {
-    --k-climb: 106vw;
+    --k-climb: min(106vw, 470px);
     height: auto;
   }
   .k-hero-words {
@@ -636,7 +654,9 @@
 
 /* Welcome, with the Buddy on the left. */
 .k-stage .k-display-meet {
-  font-size: clamp(38px, min(5vw, 9.6svh), 74px);
+  /* A long name goes on to the next line, not off the screen. */
+  overflow-wrap: anywhere;
+  font-size: clamp(36px, min(3.5vw, 9.6svh), 54px);
 }
 .k-meet-buddy {
   position: absolute;
@@ -680,7 +700,6 @@
   font-size: clamp(38px, min(4.6vw, 9svh), 68px);
   line-height: 1;
   letter-spacing: -0.03em;
-  text-wrap: balance;
 }
 .k-numeral {
   flex: none;
@@ -827,7 +846,6 @@
 .k-room-title {
   font: 600 clamp(32px, 3.4vw, 46px) / 1.1 var(--font-display);
   letter-spacing: -0.026em;
-  text-wrap: balance;
 }
 .k-asked {
   margin-top: 6px;
@@ -835,7 +853,6 @@
   font-weight: 600;
   line-height: 1.45;
   letter-spacing: -0.008em;
-  text-wrap: pretty;
   outline: none;
 }
 .k-answer {
@@ -1238,14 +1255,12 @@
 .k-skill-title {
   font: 600 clamp(36px, min(4.7vw, 8.8svh), 68px) / 1.02 var(--font-display);
   letter-spacing: -0.032em;
-  text-wrap: balance;
 }
 .k-skill-title-long {
   font-size: clamp(32px, min(3.5vw, 5.8svh), 50px);
   line-height: 1.06;
 }
 .k-skill-goal {
-  max-width: 35em;
   margin-top: clamp(8px, 1.8svh, 16px);
 }
 .k-skill-ways {
@@ -1284,7 +1299,6 @@
   margin-top: 7px;
   font-size: 15px;
   line-height: 1.42;
-  text-wrap: pretty;
 }
 .k-rail,
 .k-flight-small {
@@ -1297,7 +1311,7 @@
     min-height: calc(clamp(612px, 100svh - 38px, 900px) - var(--k-head));
   }
   .k-skill-words {
-    grid-area: 1 / 1 / 2 / 8;
+    grid-area: 1 / 1 / 2 / 13;
     padding-block: clamp(4px, 2svh, 32px) calc(var(--k-base) + 3 * var(--k-rise) + var(--k-air));
   }
   .k-flight {
@@ -1597,7 +1611,6 @@
   margin-top: 8px;
   font-size: clamp(17px, 1.35vw, 19px);
   line-height: 1.6;
-  text-wrap: pretty;
 }
 .k-leaf-words section + section {
   margin-top: clamp(18px, 3svh, 30px);
@@ -1608,9 +1621,6 @@
   padding: clamp(20px, 3.2svh, 32px) var(--k-in);
   border-radius: 24px;
   background: #ece9fa;
-}
-.k-leaf-example p {
-  max-width: 46em;
 }
 .k-picture {
   display: flex;
@@ -1799,7 +1809,6 @@
   padding-bottom: 14px;
   font: 600 38px / 1.08 var(--font-display);
   letter-spacing: -0.028em;
-  text-wrap: balance;
 }
 .k-hello-long {
   padding-bottom: 6px;
@@ -1894,7 +1903,6 @@
 .k-away-title {
   font: 600 clamp(38px, min(5vw, 10svh), 74px) / 1.02 var(--font-display);
   letter-spacing: -0.034em;
-  text-wrap: balance;
 }
 @media (width >= 48rem) {
   .k-pal {
@@ -1955,7 +1963,6 @@
   }
   .k-pal-line {
     position: relative;
-    max-width: 21em;
     margin-top: 8px;
     font-size: 17px;
     line-height: 1.55;
@@ -1981,9 +1988,6 @@
     margin-inline: -8px;
     padding-inline: 8px;
   }
-  .k-away {
-    grid-column: 1 / 9;
-  }
 }
 
 /*
@@ -2006,7 +2010,6 @@
   margin-top: 4px;
   font: 600 38px / 1.05 var(--font-display);
   letter-spacing: -0.03em;
-  text-wrap: balance;
 }
 .k-shown-title-long {
   font-size: 30px;
@@ -2134,7 +2137,6 @@
   margin-top: 2px;
   font: 600 25px / 1.16 var(--font-display);
   letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .k-day-lock {
   display: flex;
@@ -2267,7 +2269,7 @@
     padding-top: clamp(0px, 1.2svh, 20px);
   }
   .k-shown-title {
-    font-size: clamp(36px, min(3.9vw, 8svh), 58px);
+    font-size: clamp(34px, min(3vw, 8svh), 46px);
   }
   .k-shown-title-long {
     font-size: clamp(28px, min(2.6vw, 5.4svh), 38px);
@@ -2833,7 +2835,6 @@
 .k-plan-title {
   font: 600 clamp(38px, min(5vw, 9.4svh), 72px) / 1.02 var(--font-display);
   letter-spacing: -0.032em;
-  text-wrap: balance;
 }
 .k-plan-said {
   display: grid;
@@ -2841,7 +2842,6 @@
   gap: 14px;
   align-items: center;
   margin-top: 16px;
-  text-wrap: pretty;
 }
 .k-plan-said > p:only-child {
   grid-column: 1 / -1;
@@ -2874,7 +2874,6 @@
   padding: 14px 20px 10px;
   font: 600 25px / 1.16 var(--font-display);
   letter-spacing: -0.018em;
-  text-wrap: balance;
 }
 .k-wd-name a {
   display: block;
@@ -2917,14 +2916,12 @@
 .k-wd-part {
   font-weight: 600;
   line-height: 1.4;
-  text-wrap: balance;
 }
 .k-wd-why {
   margin-top: 2px;
   color: var(--color-content-muted);
   font-size: 15px;
   line-height: 1.45;
-  text-wrap: pretty;
 }
 .k-wd .k-ball,
 .k-wd-end {
@@ -3194,7 +3191,6 @@
   margin-top: 8px;
   font: 600 clamp(38px, min(5vw, 9.4svh), 76px) / 1.03 var(--font-display);
   letter-spacing: -0.032em;
-  text-wrap: balance;
 }
 .k-sunday-proved {
   margin-top: clamp(18px, 3.4svh, 40px);
@@ -3267,7 +3263,6 @@
   margin-block: clamp(8px, 1.8svh, 16px) clamp(16px, 2.8svh, 26px);
   font: 600 clamp(25px, min(2.7vw, 5svh), 40px) / 1.2 var(--font-display);
   letter-spacing: -0.018em;
-  text-wrap: pretty;
 }
 .k-ask blockquote + p,
 .k-ask-rest {
@@ -3309,7 +3304,6 @@
   grid-column: 1 / -1;
 }
 .k-sunday-note {
-  max-width: 42em;
   color: rgba(255, 255, 255, 0.84);
   font-size: 15px;
   line-height: 1.5;
@@ -3520,7 +3514,6 @@
   margin-top: clamp(16px, 3svh, 30px);
   font: 600 clamp(27px, min(2.9vw, 5.6svh), 42px) / 1.2 var(--font-display);
   letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .k-small-ask-long {
   font-size: clamp(23px, min(2.1vw, 4.4svh), 31px);
@@ -3548,7 +3541,6 @@
 .k-recovered-title {
   font: 600 clamp(40px, min(5.4vw, 10svh), 80px) / 1.02 var(--font-display);
   letter-spacing: -0.034em;
-  text-wrap: balance;
 }
 @media (width >= 48rem) {
   .k-parts {
@@ -3558,11 +3550,15 @@
     width: 34px;
   }
   .k-recovered-words {
-    grid-column: 1 / 8;
+    grid-column: 1 / 9;
     grid-row: 1;
   }
+  /* Without the Buddy the words have the page to themselves. */
+  .k-recovered-words:only-child {
+    grid-column: 1 / -1;
+  }
   .k-recovered-face {
-    grid-column: 8 / 13;
+    grid-column: 9 / 13;
     grid-row: 1;
     justify-self: center;
     width: min(100%, 44svh, 360px);
@@ -3709,14 +3705,12 @@
 .k-join-title {
   font: 600 40px / 1.02 var(--font-display);
   letter-spacing: -0.032em;
-  text-wrap: balance;
 }
 .k-join-title-long {
   font-size: 30px;
   line-height: 1.1;
 }
 .k-join-lead {
-  max-width: 29em;
   margin-top: clamp(12px, 2.2svh, 20px);
 }
 .k-join-card {
@@ -4115,7 +4109,6 @@
 .k-own-title {
   font: 600 40px / 1.02 var(--font-display);
   letter-spacing: -0.032em;
-  text-wrap: balance;
 }
 .k-own-class {
   margin-top: 10px;
@@ -4277,17 +4270,14 @@
 .k-reach-title {
   font: 600 42px / 1.02 var(--font-display);
   letter-spacing: -0.034em;
-  text-wrap: balance;
 }
 .k-reach-ask {
   margin-top: 14px;
   color: var(--k-gold-light);
   font: 600 22px / 1.3 var(--font-display);
   letter-spacing: -0.014em;
-  text-wrap: pretty;
 }
 .k-reach-tell {
-  max-width: 31em;
   margin-top: 12px;
 }
 .k-reach-more {
@@ -4341,7 +4331,6 @@
   margin-top: 12px;
   font-weight: 500;
   line-height: 1.45;
-  text-wrap: pretty;
 }
 .k-dial:focus-visible {
   z-index: 2;
@@ -4500,7 +4489,7 @@
   .k-own-side {
     display: flex;
     flex-direction: column;
-    grid-column: 1 / 6;
+    grid-column: 1 / 7;
     padding-block: clamp(6px, 3svh, 40px) clamp(28px, 6svh, 56px);
   }
   .k-own-part {
@@ -4605,5 +4594,901 @@
   }
   .k-pick label:has(:checked) {
     text-decoration: underline;
+  }
+}
+
+/*
+ * The public pages. A block that stands: a face, a top going back, and at the
+ * end of a row its side. White, gold or ink.
+ */
+.k-stand {
+  --k-deep: 20px;
+  --k-side-of: calc(var(--k-deep) * 1.28);
+  position: relative;
+  background: linear-gradient(90deg, rgba(38, 33, 92, 0.1), transparent 6%), #fff;
+  color: var(--color-content);
+}
+.k-stand::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--k-deep);
+  transform: skewX(-52deg);
+  transform-origin: 0 100%;
+  background: linear-gradient(0deg, #d9d3fa, #a99de6);
+  box-shadow: inset 0 1px 0 #efecff;
+}
+.k-stand-end {
+  position: absolute;
+  top: calc(var(--k-deep) * -1);
+  bottom: 0;
+  left: 100%;
+  width: var(--k-side-of);
+  clip-path: polygon(0 var(--k-deep), 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #5d50b4, #30266f 220px, #1d1650);
+}
+.k-stand-gold {
+  background:
+    linear-gradient(90deg, rgba(255, 250, 230, 0.5), rgba(255, 240, 200, 0) 7%),
+    radial-gradient(120% 60% at 50% 0, #ffebb4, transparent),
+    linear-gradient(180deg, #ffd165, #fbb639 45%, #f3a631);
+  color: #1d0f00;
+}
+.k-stand-gold::before {
+  background: linear-gradient(0deg, #fff0c4, #ffcf66);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.k-stand-gold > .k-stand-end {
+  background: linear-gradient(180deg, #c9791a, #8e5116 260px, #5a3018);
+}
+.k-stand-ink {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12), transparent 10%),
+    linear-gradient(180deg, #4b3fa6, #352b80 120px, #1f1852 330px);
+  color: #fff;
+}
+.k-stand-ink::before {
+  background: linear-gradient(0deg, rgba(150, 136, 238, 0.72), rgba(96, 82, 190, 0.6));
+  box-shadow: inset 0 1px 0 rgba(214, 207, 255, 0.35);
+}
+.k-stand-ink > .k-stand-end {
+  background: linear-gradient(180deg, #2c236e, #1d1650);
+}
+/* Lines under one another, with a rule between them. */
+.k-lines li {
+  padding-block: 13px;
+  border-top: 1px solid var(--k-line);
+  line-height: 1.5;
+}
+/* The way in, at the foot of a public page: the line, and its buttons beside it. */
+.k-last {
+  margin-top: 20px;
+}
+.k-last-ways {
+  margin-top: 28px;
+}
+
+/* On a tall window a page goes down to the footer. */
+main:has(> :is(.k-read, .k-tall)),
+.k-tall,
+.k-read {
+  display: flex;
+  flex-direction: column;
+}
+.k-tall,
+.k-read,
+.k-read > .k-row,
+.k-tall > :is(.k-paper, .k-try, .k-tried) {
+  flex: 1;
+}
+
+/* How It Works: the seven steps are the page, as they are on a skill. */
+.k-how-title {
+  font: 600 46px / 0.98 var(--font-display);
+  letter-spacing: -0.034em;
+}
+.k-weeks {
+  padding-block: 56px 64px;
+}
+.k-weeks-days {
+  grid-column: 1 / -1;
+  margin-top: 28px;
+}
+.k-weeks-day {
+  font: 600 19px / 1.32 var(--font-display);
+  letter-spacing: -0.012em;
+}
+.k-yours {
+  padding-block: 76px 64px;
+  background: var(--k-pale);
+}
+.k-yours-block,
+.k-yours-words {
+  grid-column: 1 / -1;
+}
+.k-yours-block {
+  margin-right: 26px;
+  padding: 22px 20px 24px;
+}
+.k-yours-title {
+  font: 600 clamp(34px, 3.6vw, 50px) / 1.05 var(--font-display);
+  letter-spacing: -0.026em;
+}
+.k-yours-block p {
+  padding-top: 16px;
+  font: 600 clamp(21px, 2vw, 28px) / 1.32 var(--font-display);
+  letter-spacing: -0.014em;
+}
+.k-yours-words {
+  margin-top: 44px;
+}
+.k-yours-words section + section {
+  margin-top: 36px;
+  padding-top: 34px;
+  border-top: 1px solid #cac6e0;
+}
+.k-yours-words h2 {
+  font: 600 clamp(26px, 2.3vw, 32px) / 1.15 var(--font-display);
+  letter-spacing: -0.018em;
+}
+.k-yours-words p {
+  margin-top: 12px;
+  color: var(--color-content-muted);
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.6;
+}
+@media (width < 68rem) {
+  .k-how .k-skill-words {
+    padding-top: 14px;
+  }
+  .k-skill.k-how .k-flight {
+    padding-bottom: 44px;
+  }
+  /* The same week as a list: a small mark says what kind of day it is. */
+  .k-weeks-day {
+    position: relative;
+    padding: 18px 0 18px 40px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    background: none;
+    color: #fff;
+  }
+  .k-weeks-day::before {
+    content: "";
+    position: absolute;
+    inset: 24px auto auto 4px;
+    width: 18px;
+    height: 18px;
+    transform: none;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow: none;
+  }
+  .k-weeks-day[data-is="check"]::before {
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fff, #ffe9b8 42%, #ffbe4a);
+    box-shadow: 0 0 14px 4px rgba(255, 196, 92, 0.6);
+  }
+  .k-weeks-day[data-is="test"]::before {
+    background: #6a5dc4;
+  }
+  .k-weeks-day[data-is="missed"]::before {
+    background: none;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  }
+  .k-weeks-day .k-ball,
+  .k-weeks-day .k-stand-end {
+    display: none;
+  }
+}
+@media (width >= 48rem) {
+  .k-stand {
+    --k-deep: 26px;
+  }
+  .k-how-title {
+    font-size: clamp(44px, min(5.6vw, 11svh), 84px);
+  }
+  .k-weeks {
+    padding-block: clamp(56px, 8vw, 112px) clamp(64px, 8vw, 112px);
+  }
+  .k-yours {
+    padding-block: clamp(88px, 9.6vw, 136px) clamp(72px, 8vw, 112px);
+  }
+  .k-yours-block {
+    margin-right: 33.3px;
+    padding: 36px 36px 40px;
+  }
+}
+@media (width >= 68rem) {
+  .k-last {
+    display: flex;
+    align-items: end;
+    gap: 40px;
+  }
+  .k-last > :first-child {
+    flex: 1;
+  }
+  .k-last-ways {
+    flex: none;
+    flex-wrap: nowrap;
+    margin-top: 0;
+  }
+  .k-how {
+    --k-base: 210px;
+    --k-rise: clamp(18px, 4.2svh, 40px);
+    --k-solid: 230px;
+  }
+  .k-skill.k-how .k-row {
+    min-height: calc(clamp(640px, 100svh - 38px, 860px) - var(--k-head));
+  }
+  .k-how .k-skill-words {
+    grid-column: 1 / 13;
+    padding-top: clamp(4px, 3svh, 44px);
+  }
+  /* More is said on these blocks, so their gold runs further down. */
+  .k-how .k-block.k-lit::after {
+    background:
+      linear-gradient(90deg, rgba(255, 250, 230, 0.5), rgba(255, 240, 200, 0) 9%, rgba(120, 60, 0, 0) 86%, rgba(120, 60, 0, 0.22)),
+      radial-gradient(120% 90px at 30% 0, rgba(255, 232, 170, 0.75), transparent),
+      linear-gradient(180deg, #f9bd49, #f3a733 130px, #eb9a2b 235px, #c26714 330px, #8a4418 430px);
+  }
+  .k-how .k-block.k-on::after {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.65), rgba(255, 240, 200, 0) 9%, rgba(140, 70, 0, 0) 86%, rgba(140, 70, 0, 0.2)),
+      radial-gradient(120% 110px at 50% 0, #ffefbc, transparent),
+      linear-gradient(180deg, #ffd165, #fbb639 130px, #f3a430 235px, #d67416 330px, #9a4c1a 430px);
+  }
+  .k-how .k-lit .k-block-line {
+    color: #1d0f00;
+    font-weight: 500;
+  }
+  .k-weeks-days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    margin-top: clamp(84px, 9vw, 124px);
+    padding-right: 33.3px;
+  }
+  .k-weeks-day {
+    min-height: 248px;
+    padding: 24px 18px 26px 22px;
+    font-size: clamp(19px, 1.55vw, 22px);
+  }
+  .k-weeks-day::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: #8579d2;
+  }
+  .k-weeks-day[data-is="check"]::after {
+    background: #fff4d8;
+  }
+  .k-weeks-day[data-is="test"] {
+    min-height: 300px;
+  }
+  .k-weeks-day[data-is="test"]::after {
+    height: 2px;
+    background: #c9c1ff;
+  }
+  .k-weeks-day[data-is="work"] + [data-is="work"] {
+    border-left: 1px solid #ddd8f2;
+  }
+  .k-weeks-day[data-is="missed"] {
+    display: flex;
+    align-items: end;
+    margin-right: -33.3px;
+    padding-left: 52px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.34);
+  }
+  .k-weeks-day[data-is="missed"]::after {
+    display: none;
+  }
+  .k-weeks-day .k-ball {
+    top: -50px;
+  }
+  .k-yours-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    grid-column: 1 / 7;
+  }
+  .k-yours-block p {
+    padding-top: 40px;
+  }
+  .k-yours-words {
+    grid-column: 7 / 13;
+    margin-top: 0;
+    padding-left: 24px;
+  }
+}
+@media (68rem <= width < 82rem) {
+  .k-how {
+    --k-base: 256px;
+  }
+}
+
+/* What You Get: what opens first, and the two halves side by side. */
+.k-get-side,
+.k-get-two {
+  grid-column: 1 / -1;
+}
+.k-get-side,
+.k-tried-title {
+  padding-top: 14px;
+}
+.k-read-lead {
+  margin-top: clamp(12px, 2.2svh, 20px);
+}
+.k-get-first {
+  padding-top: 28px;
+}
+.k-get-first h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.k-get-first strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--k-gold-light);
+  font: 600 clamp(30px, min(3.2vw, 6.4svh), 46px) / 1.1 var(--font-display);
+  letter-spacing: -0.024em;
+}
+.k-get-first p {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.55;
+}
+.k-get-two {
+  display: grid;
+  padding: 34px 25.6px 0 0;
+}
+.k-get-two > section {
+  padding: 20px 18px 26px 20px;
+}
+.k-get-two h2 {
+  font: 600 clamp(25px, 1.85vw, 28px) / 1.14 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.k-get-two .k-lines {
+  margin-top: clamp(10px, 2svh, 18px);
+}
+.k-get-two .k-lines li {
+  padding-block: clamp(9px, 1.65svh, 15px);
+  border-color: rgba(38, 33, 92, 0.16);
+  line-height: 1.45;
+}
+.k-get-two .k-stand-gold .k-lines li {
+  border-color: rgba(90, 48, 0, 0.32);
+  font-weight: 500;
+}
+.k-not-yet {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+.k-not-yet section {
+  grid-column: 1 / -1;
+}
+.k-not-yet .k-undecided {
+  margin-top: 18px;
+}
+.k-not-yet section + section {
+  margin-top: 56px;
+}
+.k-not-yet .k-lines {
+  margin-top: 16px;
+}
+.k-not-yet .k-lines li {
+  padding-block: 16px;
+  border-color: #cac6e0;
+}
+.k-not-yet .k-lines li:last-child {
+  border-bottom: 1px solid #cac6e0;
+}
+.k-not-yet .k-lines + p {
+  margin-top: 20px;
+  font-weight: 600;
+}
+.k-not-yet :is(.k-lines, p) {
+  font-size: clamp(17px, 1.4vw, 19px);
+}
+@media (width < 48rem) {
+  /* One on the other: the second has no top of its own. */
+  .k-get-two .k-stand-gold::before {
+    display: none;
+  }
+  .k-get-two .k-stand-gold > .k-stand-end {
+    top: 0;
+    clip-path: none;
+  }
+}
+@media (width >= 48rem) {
+  .k-get-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    padding: clamp(34px, 7svh, 76px) 33.3px 0 0;
+  }
+  .k-get-two > section {
+    min-height: 100%;
+    padding: clamp(18px, 3.2svh, 30px) 24px clamp(20px, 4svh, 40px) 28px;
+  }
+  .k-get-two > .k-stand-gold {
+    min-height: calc(100% - clamp(28px, 7svh, 64px));
+  }
+}
+@media (width >= 68rem) {
+  .k-get > .k-row {
+    align-items: stretch;
+    min-height: calc(clamp(640px, 100svh - 38px, 860px) - var(--k-head));
+  }
+  .k-get-side {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / 6;
+    margin-right: -20px;
+    padding-block: clamp(4px, 3svh, 44px) clamp(28px, 6svh, 64px);
+  }
+  .k-get-first {
+    margin-top: auto;
+  }
+  .k-get-two {
+    grid-column: 6 / 13;
+    padding-left: 24px;
+  }
+  .k-not-yet section {
+    grid-column: 1 / 7;
+  }
+  .k-not-yet section + section {
+    grid-column: 7 / 13;
+    margin-top: 0;
+    padding-left: 24px;
+  }
+}
+
+/*
+ * A page to read. Its name stands in the night; the words are on one white
+ * block, and the list of its parts stays beside them.
+ */
+.k-read-side,
+.k-read-sheet {
+  grid-column: 1 / -1;
+}
+.k-read-side {
+  padding-top: 14px;
+}
+.k-read-title {
+  font: 600 40px / 1.02 var(--font-display);
+  letter-spacing: -0.032em;
+}
+.k-read-also {
+  margin-top: 14px;
+}
+.k-read-also a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--k-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.k-read-also a:hover {
+  color: var(--k-gold-light);
+}
+.k-contents {
+  display: none;
+}
+.k-read-sheet {
+  margin: 44px calc(25.6px - var(--k-side)) 0 calc(var(--k-side) * -1);
+  padding: 0 20px 40px var(--k-side);
+}
+.k-read-note {
+  margin: 0 -20px 0 calc(var(--k-side) * -1);
+  padding: 18px 20px 20px var(--k-side);
+  background: #f1effb;
+}
+.k-read-note h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.k-read-note p {
+  margin-top: 2px;
+  line-height: 1.6;
+}
+.k-read-part {
+  padding-block: 30px 28px;
+}
+.k-read-part + .k-read-part {
+  border-top: 1px solid #dad6ee;
+}
+.k-read-part > h2 {
+  font: 600 clamp(26px, 2.35vw, 34px) / 1.12 var(--font-display);
+  letter-spacing: -0.024em;
+}
+.k-read-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+.k-read-words .k-kept {
+  margin-top: 2px;
+}
+.k-read-points li {
+  padding-block: 13px;
+  border-top: 1px solid var(--k-line);
+  line-height: 1.55;
+}
+.k-read-points li:first-child {
+  padding-top: 0;
+  border: 0;
+}
+.k-read-points li:last-child {
+  padding-bottom: 0;
+}
+.k-undecided {
+  padding: 18px 22px;
+  border: 1.5px dashed var(--color-line-field);
+  border-radius: 20px;
+  background: #fff;
+  line-height: 1.55;
+}
+.k-read-promises .k-read-part > h2 {
+  font-size: clamp(28px, 2.6vw, 38px);
+}
+.k-read-promises .k-read-words > p {
+  color: var(--color-content-muted);
+}
+/* Questions that open. */
+.k-answers details + details {
+  border-top: 1px solid var(--k-line);
+}
+.k-answers summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  gap: 20px;
+  align-items: center;
+  min-height: 60px;
+  padding-block: 12px;
+  border-radius: 8px;
+  color: var(--color-content);
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+.k-answers summary::-webkit-details-marker {
+  display: none;
+}
+.k-answers summary svg {
+  color: var(--color-content-brand);
+}
+.k-answers summary:hover {
+  color: var(--color-content-brand);
+}
+.k-answers details > p {
+  padding-bottom: 20px;
+  color: var(--color-content-muted);
+}
+@media (width >= 48rem) {
+  .k-read-title {
+    font-size: clamp(40px, min(4.5vw, 9svh), 66px);
+  }
+  .k-read-sheet {
+    margin: clamp(40px, 6.4svh, 66px) 33.3px 0 0;
+    padding: 0 48px 64px 52px;
+  }
+  .k-read-note {
+    margin: 0 -48px 0 -52px;
+    padding: 20px 48px 22px 52px;
+  }
+  .k-read-part {
+    padding-block: clamp(28px, 4.6svh, 42px) clamp(26px, 4.4svh, 40px);
+  }
+  .k-read-words {
+    font-size: 18px;
+  }
+  .k-read-promises .k-read-words {
+    font-size: 19px;
+  }
+}
+@media (width >= 68rem) {
+  .k-read-side {
+    grid-column: 1 / 6;
+    margin-right: -20px;
+    padding-block: clamp(4px, 3svh, 44px) 56px;
+  }
+  .k-read-sheet {
+    grid-column: 6 / 13;
+    min-height: calc(clamp(620px, 100svh - 38px, 860px) - var(--k-head) - 66px);
+    margin-left: 24px;
+  }
+  .k-contents {
+    display: block;
+    position: sticky;
+    top: calc(var(--k-head) + 24px);
+    margin-top: clamp(20px, 4.4svh, 44px);
+  }
+  .k-contents a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 0 6px 28px;
+    color: rgba(255, 255, 255, 0.86);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .k-contents a::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 6px;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .k-contents li:first-child a::before {
+    top: 50%;
+  }
+  .k-contents li:last-child a::before {
+    bottom: 50%;
+  }
+  .k-contents a:hover,
+  .k-contents [aria-current] {
+    color: var(--k-gold-light);
+  }
+  .k-contents [aria-current]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fff, #ffe9b8 42%, #ffbe4a);
+    box-shadow: 0 0 14px 4px rgba(255, 196, 92, 0.6);
+  }
+}
+@media (width >= 92rem) {
+  .k-contents {
+    top: 24px;
+  }
+  .k-read-part {
+    scroll-margin-top: 8px;
+  }
+}
+@media (forced-colors: active) {
+  .k-contents [aria-current] {
+    text-decoration: underline;
+  }
+}
+
+/* Try One Skill: the lesson, a question in the room of a step, and the end. */
+.k-try-first {
+  margin-bottom: clamp(6px, 1.4svh, 12px);
+  color: var(--k-gold-light);
+  font-weight: 600;
+}
+.k-try {
+  display: flex;
+  flex-direction: column;
+}
+.k-three {
+  display: none;
+}
+.k-tried {
+  padding-bottom: 64px;
+}
+.k-tried-title,
+.k-tried-list,
+.k-tried-after,
+.k-three-told,
+.k-tried-ways {
+  grid-column: 1 / -1;
+}
+.k-tried-title {
+  font: 600 39px / 1 var(--font-display);
+  letter-spacing: -0.036em;
+}
+.k-tried-list {
+  margin: 44px 25.6px 0 0;
+  padding: 8px 18px 12px 20px;
+}
+.k-tried-list li {
+  display: grid;
+  gap: 4px 28px;
+  align-items: center;
+  padding-block: clamp(14px, 2.6svh, 22px);
+  line-height: 1.45;
+}
+.k-tried-list li + li {
+  border-top: 1px solid var(--k-line);
+}
+.k-tried-list strong {
+  color: var(--color-content-brand);
+  font-weight: 700;
+}
+.k-tried-after {
+  margin-top: 56px;
+}
+.k-tried-ways {
+  display: grid;
+  gap: 12px;
+  margin-top: 36px;
+}
+.k-three-told .k-block {
+  font: 600 20px / 1.34 var(--font-display);
+  letter-spacing: -0.014em;
+}
+@media (width < 68rem) {
+  .k-try .k-room {
+    min-height: calc(100svh - var(--k-head) - 38px);
+  }
+  .k-three-told {
+    display: block;
+    margin-top: 18px;
+  }
+  .k-three-told .k-block,
+  .k-three-told .k-block.k-on {
+    min-height: 0;
+    margin: 0;
+    padding: 16px 0 16px 34px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0;
+    background: none;
+    color: #fff;
+  }
+  .k-three-told .k-block:nth-child(n)::before {
+    content: "";
+    display: block;
+    position: absolute;
+    z-index: 0;
+    inset: 24px auto auto 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: #8579d2;
+  }
+  .k-three-told .k-block.k-lit::before {
+    border-radius: 50%;
+    background: var(--k-gold);
+  }
+  .k-three-told .k-block.k-on::before {
+    background: radial-gradient(circle at 36% 30%, #fff, #ffe9b8 42%, #ffbe4a);
+    box-shadow: 0 0 14px 4px rgba(255, 196, 92, 0.6);
+  }
+}
+@media (width >= 48rem) {
+  .k-tried-title {
+    font-size: clamp(40px, 3.95vw, 61px);
+  }
+  .k-tried-list {
+    margin: clamp(40px, 6svh, 60px) 33.3px 0 0;
+    padding: clamp(10px, 2svh, 18px) 36px clamp(12px, 2.2svh, 22px) 40px;
+  }
+  .k-tried-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .k-tried-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+@media (width >= 68rem) {
+  .k-try {
+    min-height: clamp(612px, 100svh - 38px, 900px);
+    overflow: hidden;
+  }
+  .k-try .k-room {
+    padding-block: clamp(4px, 2svh, 24px) 0;
+  }
+  .k-try .k-room::before {
+    margin-bottom: 0;
+  }
+  .k-try .k-room-foot {
+    margin-bottom: 0;
+  }
+  .k-try .k-room .k-beside {
+    position: static;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    margin-right: 30.7px;
+  }
+  .k-three {
+    --k-base: clamp(84px, 17svh, 150px);
+    --k-rise: clamp(26px, 6svh, 54px);
+    --k-solid: 150px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 90px;
+  }
+  .k-three .k-block {
+    padding: 16px 14px 0 18px;
+    font: 600 40px / 1 var(--font-display);
+  }
+  .k-three::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 100%;
+    width: 30.7px;
+    height: calc(var(--k-base) + 2 * var(--k-rise) + 24px);
+    clip-path: polygon(0 24px, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(180deg, #2c236e, #1d1650 190px);
+    mask-image: linear-gradient(to top, transparent, #000 48px);
+  }
+  .k-three:has(.k-block:last-child.k-lit)::after {
+    background: linear-gradient(180deg, #b4660f, #7c4312 150px, #5a3018 300px);
+  }
+  .k-tried {
+    padding-bottom: clamp(64px, 8vw, 104px);
+  }
+  .k-tried-title {
+    grid-column: 1 / 6;
+    margin-right: -20px;
+    padding-top: clamp(4px, 3svh, 44px);
+  }
+  .k-tried-list {
+    grid-column: 6 / 13;
+    margin-left: 24px;
+  }
+  .k-tried-after {
+    margin-top: clamp(48px, 7vw, 96px);
+  }
+  .k-three-told {
+    --k-base: 150px;
+    --k-rise: 44px;
+    width: auto;
+    margin: 0 30.7px 0 0;
+    padding-top: 70px;
+  }
+  .k-three-told .k-block {
+    padding: 18px 16px 0 20px;
+    font: 600 clamp(20px, 1.75vw, 25px) / 1.34 var(--font-display);
+  }
+  .k-tried-ways {
+    margin-top: 44px;
+  }
+}
+
+/* Printed, a page to read is plain words on white paper. */
+@media print {
+  .k-read {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #000;
+  }
+  .k-read > .k-row,
+  .k-read-sheet,
+  .k-read-note {
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .k-read-sheet {
+    margin-top: 14pt;
+  }
+  .k-read .k-night-soft {
+    color: #000;
+  }
+  .k-read-also,
+  .k-contents,
+  .k-stand::before,
+  .k-read .k-stand-end {
+    display: none;
+  }
+  .k-read-part {
+    padding-block: 14pt;
+    break-inside: avoid;
   }
 }

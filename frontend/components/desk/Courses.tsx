@@ -118,7 +118,7 @@ function FileSection({ now, setNow, setDone }: { now: CoursesPage; setNow: (p: C
   if (!waiting) {
     return (
       <Section title="Load a Question File" className="mt-0">
-        <p className="mb-4 max-w-prose leading-relaxed text-content-muted">Choose the file the export wrote. It is read and reported first, and nothing changes until you load it.</p>
+        <p className="mb-4 leading-relaxed text-content-muted">Choose the file the export wrote. It is read and reported first, and nothing changes until you load it.</p>
         {choose}
         <Refused refusal={refusal} className="mt-4" />
       </Section>
@@ -145,7 +145,7 @@ function FileSection({ now, setNow, setDone }: { now: CoursesPage; setNow: (p: C
           <ReportBody load={waiting} />
         )}
         <div className="mt-6 border-t border-ink-200 pt-5">
-          <p className="mb-4 max-w-prose leading-relaxed">
+          <p className="mb-4 leading-relaxed">
             {report.stops.length
               ? "Put it away, or choose another file."
               : !report.changes
@@ -220,7 +220,7 @@ function EnoughTable({ report }: { report: Report }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 max-w-prose text-sm leading-relaxed text-content-muted">Alike means the same question with new numbers. It is never the same question twice.</p>
+      <p className="mt-2 text-sm leading-relaxed text-content-muted">Alike means the same question with new numbers. It is never the same question twice.</p>
     </div>
   );
 }
@@ -290,7 +290,7 @@ function OneList({ load, list }: { load: Load; list: (typeof CHANGES)[number] })
 function CourseSection({ name, chapters, needed }: { name: string; chapters: ChapterRow[]; needed: number }) {
   return (
     <Section title={name}>
-      <p className="mb-4 max-w-prose leading-relaxed text-content-muted">Every chapter is closed. A skill has enough when a child can go the whole way with {needed} different questions: every step once, and two more for a fresh check, with no two checks alike.</p>
+      <p className="mb-4 leading-relaxed text-content-muted">Every chapter is closed. A skill has enough when a child can go the whole way with {needed} different questions: every step once, and two more for a fresh check, with no two checks alike.</p>
       <ul className={cn(panel, "overflow-hidden")}>
         {chapters.map((c) => (
           <li key={c.code} className="grid gap-x-5 gap-y-1 border-b border-ink-200 px-5 py-4 leading-relaxed last:border-b-0 sm:grid-cols-[1fr_15rem]">

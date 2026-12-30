@@ -50,7 +50,7 @@ export default function Home() {
             <h1 className="k-display">
               See what your child can do <span className="k-goldword">alone.</span>
             </h1>
-            <p className="k-lead k-night-soft mt-4 max-w-[500px] md:mt-6">
+            <p className="k-lead k-night-soft mt-4 md:mt-6">
               Short practice at home, on the days you choose. When a skill is learnt, you see what your child did with no help, and again a week later.
             </p>
             <WayIn other={{ href: "/sign-in", label: "Sign In" }} className="k-hero-ways md:mt-8" />
@@ -162,13 +162,13 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="start" className="on-ink k-night k-pad">
-        <div className="k-row">
-          <div className="k-title">
-            <h2 id="start" className="k-h2">Start with one skill.</h2>
-            <StartLine className="k-lead k-night-soft mt-5 max-w-[560px]" />
-            <More href="/what-you-get" night>See What Is Open Today</More>
+        <div className="k-edge">
+          <h2 id="start" className="k-h2">Start with one skill.</h2>
+          <div className="k-last">
+            <StartLine className="k-lead k-night-soft" />
+            <WayIn other={{ href: "/try", label: "Try One Skill" }} className="k-last-ways" />
           </div>
-          <WayIn other={{ href: "/try", label: "Try One Skill" }} className="k-line md:justify-end" />
+          <More href="/what-you-get" night>See What Is Open Today</More>
         </div>
       </section>
     </>

@@ -15,7 +15,7 @@ import { Buttons, Lines, NO_NAMES, panel, reasonProblem, ReasonDialog, Tag, useA
 /** Said on every page of settings, so nobody waits for a child's screen to
  *  change. The Buddy's switch is the one that really works. */
 export function NotFollowedYet() {
-  return <p className="mb-6 max-w-prose rounded-2xl border border-saffron-300 bg-saffron-100 px-5 py-3.5 leading-relaxed text-saffron-900">In this outline the child’s screens don’t follow these yet. A change is recorded here, and nothing else happens.</p>;
+  return <p className="mb-6 rounded-2xl border border-saffron-300 bg-saffron-100 px-5 py-3.5 leading-relaxed text-saffron-900">In this outline the child’s screens don’t follow these yet. A change is recorded here, and nothing else happens.</p>;
 }
 
 /** Before and after, side by side, before anything is decided. */
@@ -44,14 +44,16 @@ export function SettingCard({ setting, onDone, title = true, children }: { setti
   const close = () => setAsking(null);
   return (
     <article ref={box} id={setting.id} tabIndex={-1} aria-label={setting.name} className={cn(panel, "scroll-mt-20 p-5 lg:scroll-mt-6")}>
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1 basis-60">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6">
+        <div>
           {title ? <h3 className="font-semibold">{setting.name}</h3> : null}
           <p className={cn("font-display text-xl font-semibold", title && "mt-1")}><span className="sr-only">Now: </span>{now}</p>
+        </div>
+        {trial || refused ? null : <Button variant="secondary" aria-label={`Change: ${setting.name}`} onClick={() => setAsking("change")}>Change</Button>}
+        <div className="col-span-2">
           <p className="mt-1.5 leading-relaxed text-content-muted">{setting.line}</p>
           {refused ? <p className="mt-2 leading-relaxed">{refused}</p> : null}
         </div>
-        {trial || refused ? null : <Button variant="secondary" aria-label={`Change: ${setting.name}`} onClick={() => setAsking("change")}>Change</Button>}
       </div>
       {children}
       {trial ? (

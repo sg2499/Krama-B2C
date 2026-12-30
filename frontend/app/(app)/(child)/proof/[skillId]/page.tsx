@@ -130,7 +130,7 @@ function Checked({ title, date, skill, answers, passed, light, last = false, hig
       <h2 className="k-day-title">{title}</h2>
       <p className="k-day-lock">
         <Lock className="h-4 w-4 shrink-0" aria-hidden />
-        No help on the questions. One&nbsp;try&nbsp;each.
+        No help on the questions. One try each.
       </p>
       <ol className="k-day-answers">
         {answers.map((a) => (

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { Kept } from "@/components/public/Kept";
 import { DraftNote, LAWYER } from "@/components/public/Prose";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Problem, useProblems } from "@/components/ui/Field";
 import { agree, setConsent, stepHref, type Consent } from "@/lib/join";
 import { cn } from "@/lib/utils";
-import { BUDDY_FACTS, WE_KEEP, WE_NEVER_ASK } from "@/lib/weKeep";
+import { BUDDY_FACTS, WE_NEVER_ASK } from "@/lib/weKeep";
 import { useJoin } from "./JoinProvider";
 import { BACK, Step, useMove } from "./Step";
 
@@ -16,9 +17,6 @@ const BUDDY_CHOICES = [
   { value: "yes", label: "Yes, With the Buddy" },
   { value: "no", label: "No, Without the Buddy" },
 ] as const;
-/** The list is written to be read as sentences. Here each reason stands beside
- *  its thing, so it begins with a capital and the comma between them goes. */
-const KEPT = WE_KEEP.map(({ what, why }) => ({ what: what.replace(/,$/, ""), why: why[0]!.toUpperCase() + why.slice(1) }));
 
 /** The parent's consent. Each thing is said in plain words first and asked on
  *  its own, and nothing is ever chosen for them. */
@@ -43,14 +41,7 @@ export function YourSay() {
           <DraftNote className="mb-4 text-[0.9375rem]">{LAWYER}</DraftNote>
           <h2 id="account" className="k-say-title">Your Child’s Account</h2>
           <p className="mt-2 leading-relaxed">To run it, we keep:</p>
-          <ul className="k-kept">
-            {KEPT.map(({ what, why }) => (
-              <li key={what}>
-                <strong className="font-bold">{what}</strong>
-                <span className="text-content-muted">{why}</span>
-              </li>
-            ))}
-          </ul>
+          <Kept />
           <p className="mt-3 leading-relaxed">{WE_NEVER_ASK} You can withdraw your consent or delete everything, in the account, whenever you like.</p>
           <p className="mt-4 rounded-[18px] border border-dashed border-line-field px-5 py-4 leading-relaxed">
             <strong className="font-semibold">Not Decided Yet.</strong> How we check that the person agreeing is an adult. Our lawyer will settle it before any child joins.

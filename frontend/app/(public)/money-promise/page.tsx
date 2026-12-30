@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Our Money Promise" };
 
 export default function MoneyPromise() {
   return (
-    <Page title="Our Money Promise" lead="Paying should be plain, and leaving should be easy." draft="Draft. These become promises only when the price and the refund rule are settled.">
+    <Page title="Our Money Promise" lead="Paying should be plain, and leaving should be easy." draft="Draft. These become promises only when the price and the refund rule are settled." promises>
       <Part title="No Sales Calls">
         <p>Nobody rings you to sell. There are no call-back boxes, no countdowns and no offers that run out tonight.</p>
       </Part>

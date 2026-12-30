@@ -47,7 +47,7 @@ export default function Sunday() {
               Krama Home
             </p>
             <p className="k-sunday-for">
-              Sunday Page for {name}’s Parents, <span className="whitespace-nowrap">{week}</span>
+              Sunday Page for {name}’s Parents, {week}
             </p>
             <h1 className="k-sunday-title">{weekHeadline(page, name)}</h1>
             {quiet ? <p className="k-lead k-night-soft mt-4">No practice this week. One ten-minute day is enough to begin again.</p> : null}

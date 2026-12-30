@@ -130,7 +130,7 @@ export function WorryingMessages() {
       <Section title="To Read" count={waiting.length}>
         {waiting.length ? <ul className="grid gap-5">{waiting.map(item)}</ul> : <Empty>Nothing is waiting to be read.</Empty>}
       </Section>
-      <p className="mt-5 max-w-prose leading-relaxed text-content-muted">The Buddy listens with a list of words, and the list misses things. <strong className="font-semibold text-content">An empty page doesn’t mean that every child is safe.</strong> In this outline the messages come only from what is typed on the sample child’s screens in this browser. None is invented.</p>
+      <p className="mt-5 leading-relaxed text-content-muted">The Buddy listens with a list of words, and the list misses things. <strong className="font-semibold text-content">An empty page doesn’t mean that every child is safe.</strong> In this outline the messages come only from what is typed on the sample child’s screens in this browser. None is invented.</p>
       {read.length ? <Section title="Read" count={read.length}><ul className="grid gap-5">{read.map(item)}</ul></Section> : null}
 
       {asking?.what === "open" ? <OpenDialog item={asking.item} shown="Name and Conversation Shown" onOpened={opened.open} onClose={close} /> : null}
@@ -215,7 +215,7 @@ export function FlaggedReplies() {
 }
 
 function Hidden() {
-  return <p className="mt-5 max-w-prose text-sm leading-relaxed text-content-muted">Where you see {HIDDEN}, Krama took out a name it knows. A child may still have written another one.</p>;
+  return <p className="mt-5 text-sm leading-relaxed text-content-muted">Where you see {HIDDEN}, Krama took out a name it knows. A child may still have written another one.</p>;
 }
 
 // ---------------------------------------------------------- disputed questions

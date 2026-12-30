@@ -9,7 +9,7 @@ export function Head({ title, children }: { title: string; children?: React.Reac
   return (
     <div className="mb-6">
       <h1 className="font-display text-display-md font-semibold">{title}</h1>
-      {children ? <div className="mt-1.5 max-w-prose leading-relaxed text-content-muted">{children}</div> : null}
+      {children ? <div className="mt-1.5 leading-relaxed text-content-muted">{children}</div> : null}
     </div>
   );
 }

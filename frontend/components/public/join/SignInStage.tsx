@@ -20,7 +20,7 @@ export function SignInStage({ children, foot }: { children: React.ReactNode; foo
       <div className="k-stage-climb"><Climb climb={PICTURE} where="" /></div>
       <div className="k-row">
         <p className="k-stage-words k-display">
-          Your place <br />is <span className="k-goldword">saved.</span>
+          Your place is <span className="k-goldword">saved.</span>
         </p>
         <div className="k-stage-card k-sheet">
           <div className="k-card-in">{children}</div>
