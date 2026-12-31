@@ -72,8 +72,11 @@ export function Modal({
   meta?: React.ReactNode;
   size?: ModalSize;
   /** `home`: the new look, for a family. A large title with no line under it, and
-   *  on a phone the window stands on the foot of the screen. */
-  look?: "plain" | "home";
+   *  on a phone the window stands on the foot of the screen.
+   *  `side`: the Buddy's window, in the night. It stands at the right edge, so
+   *  that the question beside it stays in view. Its content fills it and scrolls
+   *  by itself. */
+  look?: "plain" | "home" | "side";
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -149,12 +152,13 @@ export function Modal({
 
   const isFullscreen = size === "fullscreen";
   const home = look === "home";
+  const side = look === "side";
 
   return createPortal(
     <div
       className={cn(
         "fixed inset-0 z-100 flex",
-        isFullscreen ? "items-stretch justify-stretch" : home ? "items-end justify-center sm:items-center sm:p-6" : "items-center justify-center p-3 sm:p-6",
+        isFullscreen ? "items-stretch justify-stretch" : side ? "items-stretch justify-end" : home ? "items-end justify-center sm:items-center sm:p-6" : "items-center justify-center p-3 sm:p-6",
       )}
     >
       {!isFullscreen ? (
@@ -162,7 +166,7 @@ export function Modal({
           type="button"
           aria-label="Close dialog"
           onClick={onClose}
-          className={cn("absolute inset-0 animate-fade-in", home ? "bg-[rgba(14,10,36,0.72)]" : "bg-brand-950/55 backdrop-blur-xs")}
+          className={cn("absolute inset-0 animate-fade-in", side ? "bg-[rgba(14,10,36,0.72)] sm:bg-[rgba(14,10,36,0.5)]" : home ? "bg-[rgba(14,10,36,0.72)]" : "bg-brand-950/55 backdrop-blur-xs")}
         />
       ) : null}
       <div
@@ -178,17 +182,19 @@ export function Modal({
           "relative flex w-full flex-col overflow-hidden bg-surface outline-hidden animate-dialog-in",
           isFullscreen
             ? "h-full max-h-none rounded-none border-0 shadow-none"
-            : home
+            : side
+              ? "on-ink k-window sm:max-w-120"
+              : home
               ? "max-h-[96dvh] max-w-[35rem] rounded-t-[28px] shadow-panel sm:max-h-[92vh] sm:rounded-[28px]"
               : cn("max-h-[92vh] rounded-4xl border border-line shadow-panel", SIZES[size]),
         )}
       >
-        <div className={cn("flex shrink-0 items-start justify-between gap-4", home ? "px-5 pt-5 sm:px-9 sm:pt-8" : "border-b border-line px-6 py-5 sm:px-8 sm:py-6")}>
+        <div className={cn("flex shrink-0 items-start justify-between gap-4", side ? "items-center px-5 pt-3.5 sm:px-6 sm:pt-5" : home ? "px-5 pt-5 sm:px-9 sm:pt-8" : "border-b border-line px-6 py-5 sm:px-8 sm:py-6")}>
           <div className="min-w-0">
             {eyebrow ? (
               <p className="text-xs font-semibold uppercase tracking-eyebrow text-content-subtle">{eyebrow}</p>
             ) : null}
-            <h2 id={titleId} className={cn("mt-0.5 font-display font-semibold text-content", home ? "pt-1.5 text-[1.75rem] leading-[1.12] tracking-[-0.02em] sm:pt-0.5 sm:text-[2.125rem]" : "truncate text-lg sm:text-xl")}>
+            <h2 id={titleId} className={cn("mt-0.5 font-display font-semibold", side ? "text-[1.625rem] leading-tight tracking-[-0.02em]" : "text-content", side ? null : home ? "pt-1.5 text-[1.75rem] leading-[1.12] tracking-[-0.02em] sm:pt-0.5 sm:text-[2.125rem]" : "truncate text-lg sm:text-xl")}>
               {title}
             </h2>
             {meta ? <div className="mt-2">{meta}</div> : null}
@@ -197,7 +203,10 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="group/close inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-surface text-content-muted transition duration-200 ease-spring hover:border-brand-300 hover:bg-surface-brand hover:text-content-brand active:scale-95"
+            className={cn(
+              "group/close inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition duration-200 ease-spring active:scale-95",
+              side ? "border-white/40 bg-white/10 text-white hover:bg-white/20" : "border-line-strong bg-surface text-content-muted hover:border-brand-300 hover:bg-surface-brand hover:text-content-brand",
+            )}
           >
             {/* The glyph turns a quarter on hover -- an X is symmetric, so it
                 lands looking unchanged; only the motion says "this closes". */}
@@ -205,7 +214,7 @@ export function Modal({
           </button>
         </div>
 
-        <div className={cn("min-h-0 flex-1 overflow-y-auto", home ? "px-5 pb-7 pt-2.5 sm:px-9 sm:pb-9 sm:pt-3" : "px-6 py-6 sm:px-8 sm:py-7")}>{children}</div>
+        <div className={cn("min-h-0 flex-1", side ? "flex flex-col" : "overflow-y-auto", side ? null : home ? "px-5 pb-7 pt-2.5 sm:px-9 sm:pb-9 sm:pt-3" : "px-6 py-6 sm:px-8 sm:py-7")}>{children}</div>
 
         {footer ? (
           <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line px-6 py-4 sm:px-8">

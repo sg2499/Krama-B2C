@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { FastForward, RotateCcw, SlidersHorizontal, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatDayLong } from "@/lib/dates";
 import { isWhole } from "@/lib/places";
@@ -39,23 +38,26 @@ export function SampleBar() {
           Sample Controls
         </button>
       </div>
-      <Modal open={open} onClose={() => setOpen(false)} title="Sample Controls" size="sm">
-        <p className="text-sm leading-relaxed text-content-muted">
-          In this outline today is <strong className="text-content">{formatDayLong(today)}</strong>. Use these to walk the whole path in one sitting.
+      <Modal open={open} onClose={() => setOpen(false)} title="Sample Controls" look="home">
+        <p className="leading-normal text-content-muted">
+          In this outline today is <strong className="font-bold text-content">{formatDayLong(today)}</strong>. Use these to walk the whole path in one sitting.
         </p>
-        <div className="mt-5 grid gap-3">
-          <Button variant="secondary" fullWidth leadingIcon={<FastForward className="h-4 w-4" />} onClick={then(() => skipDays(7), "/today")}>
+        <div className="k-choices">
+          <button type="button" onClick={then(() => skipDays(7), "/today")}>
             Skip Ahead 7 Days
-          </Button>
-          <Button variant="secondary" fullWidth leadingIcon={<RotateCcw className="h-4 w-4" />} onClick={then(restartSkill, "/today")}>
+            <FastForward className="h-5 w-5" aria-hidden />
+          </button>
+          <button type="button" onClick={then(restartSkill, "/today")}>
             Restart Equivalent Fractions
-          </Button>
-          <Button variant="secondary" fullWidth leadingIcon={<Trash2 className="h-4 w-4" />} onClick={then(startOver, "/welcome")}>
+            <RotateCcw className="h-5 w-5" aria-hidden />
+          </button>
+          <button type="button" onClick={then(startOver, "/welcome")}>
             Start the Outline Over
-          </Button>
+            <Trash2 className="h-5 w-5" aria-hidden />
+          </button>
         </div>
-        <p className="mt-5 text-sm text-content-muted">
-          The sample Parent Code is <strong className="font-semibold tabular-nums text-content">{SAMPLE_PARENT_CODE}</strong>.
+        <p className="mt-5 leading-normal text-content-muted">
+          The sample Parent Code is <strong className="font-bold tabular-nums text-content">{SAMPLE_PARENT_CODE}</strong>.
         </p>
       </Modal>
     </aside>

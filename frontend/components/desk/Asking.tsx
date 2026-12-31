@@ -30,11 +30,11 @@ export function useAnswer<T>(path: string) {
 }
 
 export function Waiting({ refusal, load }: { refusal: Refusal | null; load: () => void }) {
-  if (!refusal) return <p role="status" className="text-content-muted">Asking the server</p>;
+  if (!refusal) return <p role="status" className="kc-soft pt-7">Asking the server</p>;
   return (
-    <div className="grid justify-items-start gap-4">
+    <div className="grid justify-items-start gap-4 pt-7">
       <Refused refusal={refusal} />
-      {refusal.code === "NOT_YOURS" ? null : <Button variant="secondary" onClick={load}>Try Again</Button>}
+      {refusal.code === "NOT_YOURS" ? null : <Button variant="secondary" size="desk" onClick={load}>Try Again</Button>}
     </div>
   );
 }

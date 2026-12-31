@@ -1,3 +1,5 @@
+import type { Place } from "../menu";
+
 export type Role = "owner" | "message reader" | "academic reviewer";
 export type Me = { name: string; signInName: string; roles: Role[]; backUpCodesLeft: number; idleInSeconds: number; endsInSeconds: number };
 export type Square = { ticket: string; secret: string; square: string };
@@ -27,3 +29,23 @@ export const secondsLeft = (me: Me): number => Math.max(0, Math.min(me.idleInSec
 
 /** "ABCD EFGH ...": how the app's own key is read out, four at a time. */
 export const inFours = (secret: string): string => secret.replace(/(.{4})(?=.)/g, "$1 ");
+
+/** Which places each role has. The server refuses the others anyway. */
+export function placesFor(me: Me): Place[] {
+  const mine: Place = { href: "/desk/your-sign-in", label: "Your Sign-In" };
+  const learning: Place = { href: "/desk/courses", label: "Learning", pages: [{ href: "/desk/courses", label: "Courses" }] };
+  if (!isOwner(me)) return seesCourses(me) ? [learning, mine] : [mine];
+  return [
+    learning,
+    {
+      href: "/desk/people",
+      label: "Krama’s Side",
+      pages: [
+        { href: "/desk/people", label: "People at Krama" },
+        { href: "/desk/history", label: "Change History" },
+        { href: "/desk/pages-that-broke", label: "Pages That Broke" },
+      ],
+    },
+    mine,
+  ];
+}

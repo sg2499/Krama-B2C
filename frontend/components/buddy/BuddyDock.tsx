@@ -3,12 +3,12 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BuddyFace } from "@/components/brand/Buddy";
+import { BuddyFace, BuddyLarge, type LargeMood } from "@/components/brand/Buddy";
 import { BuddyTalk } from "@/components/buddy/BuddyTalk";
 import { useLine } from "@/components/buddy/useLine";
 import { TalkButton } from "@/components/shell/TalkToSomeone";
 import { Modal } from "@/components/ui/Modal";
-import { BUDDY_BESIDE_CHECKS } from "@/lib/buddy";
+import { BUDDY_BESIDE_CHECKS, helplines, pictureOf } from "@/lib/buddy";
 import type { Place } from "@/lib/chips";
 import type { Moment } from "@/lib/lines";
 import { isWhole, skillIn } from "@/lib/places";
@@ -79,9 +79,13 @@ export function BuddyDock({ step, room = false }: { step?: StepKey; room?: boole
   const [open, setOpen] = useState(false);
   const [visit, setVisit] = useState(0);
   const [from, setFrom] = useState(0);
+  // With a number to call waiting, what was said is open with it, as on its page.
+  const [before, setBefore] = useState(false);
   const [heard, setHeard] = useState(asked);
+  const numbers = helplines(chat, dangerToday);
   const openIt = () => {
     setFrom(chat.length);
+    setBefore(numbers.length > 0);
     setVisit(visit + 1);
     setOpen(true);
   };
@@ -100,6 +104,7 @@ export function BuddyDock({ step, room = false }: { step?: StepKey; room?: boole
   if (!withBuddy) return <TalkButton room={room} startOpen={talking && (dangerToday || unanswered)} />;
   if (!here) return null;
 
+  const picture = pictureOf(numbers, mode === "check", chat.length > from);
   const starts = (...prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(`${p}/`));
   const place: Place =
     mode === "check" ? "check" : onStep && openQuestion ? (openQuestion.step === "start" ? "start" : "question") : onStep && step !== "learn" ? "step" : starts("/today", "/plan") ? "today" : starts("/learn", "/skill", "/lesson", "/recovery", "/step") ? "learn" : starts("/progress", "/proof") ? "progress" : "any";
@@ -122,27 +127,45 @@ export function BuddyDock({ step, room = false }: { step?: StepKey; room?: boole
       >
         <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className={cn("h-9 w-9", room ? null : isWhole(path) ? "min-[92rem]:h-12 min-[92rem]:w-12" : "xl:h-12 xl:w-12")} />
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Krama Buddy" size="sm">
-        <Panel key={visit} place={place} from={from} visit={visit} onLeave={() => setOpen(false)} />
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        look="side"
+        title={
+          <span className="flex items-center gap-3">
+            {picture === "small" ? <BuddyFace mood={mode === "check" ? "waiting" : "ready"} className="-my-1 h-14 w-14 sm:h-18 sm:w-18" /> : null}
+            Krama Buddy
+          </span>
+        }
+      >
+        <Panel key={visit} place={place} from={from} visit={visit} before={before} large={picture === "large"} onLeave={() => setOpen(false)} />
       </Modal>
     </>
   );
 }
 
-function Panel({ place, from, visit, onLeave }: { place: Place; from: number; visit: number; onLeave: () => void }) {
+const FACES: readonly LargeMood[] = ["ready"];
+
+function Panel({ place, from, visit, before, large, onLeave }: { place: Place; from: number; visit: number; before: boolean; large: boolean; onLeave: () => void }) {
   const { mode, chat } = useHome();
   const path = usePathname();
   const hello = useLine(HELLO[place], `panel:${path}:${visit}`, { name: CHILD.firstName });
   return (
-    <>
-      <BuddyTalk place={place} hello={hello} from={from} canAsk={findSkill(skillIn(path) ?? "")?.skill.content?.canAsk} sticky="-bottom-6 -mx-2 bg-surface px-2 pb-5 sm:-bottom-7" />
-      {mode !== "check" && chat.length > 0 ? (
-        <p className="text-center text-sm">
-          <Link href="/buddy#before" onClick={onLeave} className="inline-flex min-h-11 items-center font-semibold text-content-brand underline-offset-4 hover:underline">
+    <BuddyTalk
+      place={place}
+      hello={hello}
+      from={from}
+      before={before}
+      canAsk={findSkill(skillIn(path) ?? "")?.skill.content?.canAsk}
+      inWindow
+      picture={large ? <BuddyLarge mood="ready" moods={FACES} className="k-window-face" /> : null}
+      foot={
+        mode !== "check" && chat.length > 0 ? (
+          <Link href="/buddy#before" onClick={onLeave} className="k-window-all">
             See All Our Messages
           </Link>
-        </p>
-      ) : null}
-    </>
+        ) : null
+      }
+    />
   );
 }

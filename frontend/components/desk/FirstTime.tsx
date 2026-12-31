@@ -62,15 +62,15 @@ export function FirstTime() {
           if (answer?.ok) setSquare(answer.data);
         }}
       >
-        <Field label="Sign-In Name" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={100} value={name} onChange={setName} />
-        <Field label="Start Code" hint="Five groups of four, like ABCD-EFGH-JKMN-PQRS-TUVW." autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={60} value={startCode} onChange={setStartCode} />
-        <PasswordField label="Choose a Password" hint={PASSWORD_HINT} autoComplete="new-password" maxLength={1000} value={password} onChange={setPassword} />
+        <Field tall label="Sign-In Name" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={100} value={name} onChange={setName} />
+        <Field tall label="Start Code" hint="Five groups of four, like ABCD-EFGH-JKMN-PQRS-TUVW." autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={60} value={startCode} onChange={setStartCode} />
+        <PasswordField tall label="Choose a Password" hint={PASSWORD_HINT} autoComplete="new-password" maxLength={1000} value={password} onChange={setPassword} />
         <Refused refusal={refusal} />
-        <Button type="submit" size="lg" loading={busy} disabled={!name.trim() || !startCode.trim() || !password} className="w-full sm:w-fit">Next</Button>
+        <Button type="submit" size="xl" loading={busy} disabled={!name.trim() || !startCode.trim() || !password} className="w-full sm:w-fit">Next</Button>
       </form>
-      <div className="mt-7 border-t border-ink-200 pt-4 leading-relaxed text-content-muted">
+      <div className="kc-soft mt-6 border-t border-line pt-4 leading-normal">
         <p>Set up already?</p>
-        <Link href="/desk" className="inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Sign In</Link>
+        <Link href="/desk" className="kc-link">Sign In</Link>
       </div>
     </Outside>
   );

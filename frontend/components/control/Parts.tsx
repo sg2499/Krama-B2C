@@ -10,8 +10,9 @@ import { buddySwitch, hasReason, REASON_LENGTH, undo, type Entry } from "@/lib/c
 import { formatDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useControl } from "./ControlStore";
+import { Note } from "./Look";
 
-export { Empty, Head, panel, Section, Tag } from "./Look";
+export * from "./Look";
 
 /** For one thing on a page that another page links straight to: it takes the
  *  focus, once. After a decision the same thing may be drawn again elsewhere. */
@@ -32,12 +33,20 @@ export function BuddyIsOff({ children }: { children: string }) {
   const { choice, entry } = buddySwitch(control);
   if (choice === "on") return null;
   return (
-    <div className="mb-6 flex items-start gap-3 rounded-2xl border-2 border-ink-900 bg-surface px-5 py-3.5 leading-relaxed">
-      <MessageCircleOff className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
-      <div>
-        <p><strong className="font-semibold">The Buddy has been off for everyone since {formatDay(entry!.on)}.</strong> {children}</p>
-        <Link href="/control/settings/buddy" className="inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Open the Switch</Link>
-      </div>
+    <Note tone="night" icon={<MessageCircleOff className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />}>
+      <p><strong className="font-bold">The Buddy has been off for everyone since {formatDay(entry!.on)}.</strong> {children}</p>
+      <Link href="/control/settings/buddy" className="kc-link text-white">Open the Switch</Link>
+    </Note>
+  );
+}
+
+/** The sample child's record is damaged, so something may be missing here. */
+export function CantRead() {
+  const { view } = useControl();
+  if (view.childReadable) return null;
+  return (
+    <div role="alert">
+      <Note tone="night"><strong className="font-bold">The sample child’s record in this browser can’t be read.</strong> Anything written on those screens is missing from these pages.</Note>
     </div>
   );
 }
@@ -53,13 +62,13 @@ export function DoneNote({ done, onUndone }: { done: Done; onUndone: (d: Done) =
   }, [done]);
   if (!done) return null;
   return (
-    <div ref={box} tabIndex={-1} role="status" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-jade-300 bg-jade-50 py-2 pl-5 pr-2 outline-hidden">
-      <p className="flex min-h-11 flex-1 basis-60 items-center gap-2.5 font-semibold text-jade-900">
+    <div ref={box} tabIndex={-1} role="status" className="kc-done scroll-mt-24">
+      <p className="flex min-h-11 flex-1 basis-60 items-center gap-2.5">
         <Check className="h-5 w-5 shrink-0" aria-hidden />
         {done.text}
       </p>
       {done.entry ? (
-        <Button variant="secondary" leadingIcon={<Undo2 className="h-4 w-4" />} onClick={() => {
+        <Button variant="secondary" className="rounded-xl" leadingIcon={<Undo2 className="h-4 w-4" />} onClick={() => {
           const id = done.entry!.id;
           onUndone(act((c, today) => undo(c, id, today)) ? { text: "Undone. It is as it was before." } : { text: "That was already undone, in another tab or in Change History." });
         }}>
@@ -85,7 +94,7 @@ export function Lines({ label, hint, value, onChange, problem }: { label: string
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={problem ? true : undefined}
         aria-describedby={[hint ? `${id}-hint` : "", problem ? `${id}-problem` : ""].join(" ").trim() || undefined}
-        className={cn("mt-2 block w-full rounded-2xl border bg-surface px-4 py-3 text-base leading-relaxed", problem ? "border-coral-600" : "border-line-field")}
+        className={cn("mt-2 block w-full rounded-2xl border bg-surface px-4 py-3 text-[1.0625rem] leading-normal", problem ? "border-coral-600" : "border-line-field")}
       />
       <Problem id={`${id}-problem`}>{problem}</Problem>
     </div>
@@ -108,11 +117,11 @@ export function ReasonDialog({ title, children, label, hint = NO_NAMES, action, 
   const [reason, setReason] = useState("");
   const { form, problems, clear, check } = useProblems<"reason">();
   return (
-    <Modal open onClose={onClose} title={title} size="sm">
+    <Modal open onClose={onClose} title={title} look="home">
       <form
         ref={form}
         noValidate
-        className="grid gap-5"
+        className="mt-1.5 grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           if (check({ reason: reasonProblem(reason) })) onDone(reason);
@@ -131,11 +140,12 @@ export function ReasonDialog({ title, children, label, hint = NO_NAMES, action, 
 
 export const reasonProblem = (reason: string) => (hasReason(reason) ? null : "Please write a few words here. It can’t be left out.");
 
+/** On a low window they stay in view while the rest goes by above them. */
 export function Buttons({ action, onClose }: { action: string; onClose: () => void }) {
   return (
-    <div className="flex flex-wrap gap-3">
-      <Button type="submit">{action}</Button>
-      <Button variant="ghost" onClick={onClose}>Cancel</Button>
+    <div className="sticky -bottom-7 -mb-7 flex flex-wrap gap-3 bg-surface pb-7 pt-2 sm:-bottom-9 sm:-mb-9 sm:pb-9">
+      <Button type="submit" size="desk">{action}</Button>
+      <Button variant="ghost" size="desk" onClick={onClose}>Cancel</Button>
     </div>
   );
 }

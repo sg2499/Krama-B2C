@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Flag } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { ChevronRight, Flag } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { useHome } from "@/lib/store";
 
@@ -28,23 +27,23 @@ export function ReportQuestion({ questionId, given, className }: { questionId: s
           This Doesn’t Look Right
         </button>
       )}
-      <Modal open={open} onClose={() => setOpen(false)} title="What Looks Wrong?" size="sm">
-        <div className="grid gap-2.5">
+      <Modal open={open} onClose={() => setOpen(false)} title="What Looks Wrong?" look="home">
+        <p className="leading-normal text-content-muted">Your mark does not change while Krama checks.</p>
+        <div className="k-choices">
           {REASONS.map((reason) => (
-            <Button
+            <button
               key={reason}
-              variant="secondary"
-              fullWidth
+              type="button"
               onClick={() => {
                 report(questionId, reason, given);
                 setOpen(false);
               }}
             >
               {reason}
-            </Button>
+              <ChevronRight className="h-5 w-5" aria-hidden />
+            </button>
           ))}
         </div>
-        <p className="mt-4 text-sm text-content-muted">Your mark does not change while Krama checks.</p>
       </Modal>
     </div>
   );

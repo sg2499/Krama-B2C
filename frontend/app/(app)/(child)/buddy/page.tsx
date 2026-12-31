@@ -67,8 +67,6 @@ function WithBuddy() {
             hello={hello}
             from={from}
             before={before}
-            onNight
-            sticky=""
             action={
               lock ? (
                 <ButtonLink href={`/step/${lock.skillId}`} variant={care ? "quiet" : "gold"} size="xl" className="mt-3 w-full sm:mt-6 sm:w-auto">

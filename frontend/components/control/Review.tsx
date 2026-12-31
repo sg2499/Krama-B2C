@@ -1,18 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LockKeyhole } from "lucide-react";
+import { ChevronLeft, ChevronRight, LockKeyhole } from "lucide-react";
 import { Maths } from "@/components/path/Maths";
 import { Button } from "@/components/ui/Button";
 import { formatDay } from "@/lib/dates";
+import { around, firstOpen, keyIn, type Reviewed } from "@/lib/control/oneOpen";
 import { openWords, QUESTION_BACK, QUESTION_RIGHT, judgeReply, noteWorry, readWorry, REPLY_RIGHT, REPLY_WORDS, settleQuestion } from "@/lib/control/record";
-import { dayAndAge, HIDDEN, hideNames, type Dispute, type Family, type Talk, type Words, type Worry } from "@/lib/control/view";
-import { cn } from "@/lib/utils";
+import { ago, dayAndAge, HIDDEN, hideNames, type Dispute, type Family, type Talk, type Words, type Worry } from "@/lib/control/view";
 import { answerText } from "@/lib/sampleMarking";
 import { useControl } from "./ControlStore";
-import { BuddyIsOff, DoneNote, Empty, Head, NO_NAMES, panel, ReasonDialog, Section, Tag, useArrive, type Done } from "./Parts";
-import { Undecided } from "@/components/public/Prose";
+import { Beside, BuddyIsOff, CantRead, DoneNote, NO_NAMES, Note, ReasonDialog, Tag, type Done } from "./Parts";
 
 // ------------------------------------------------------------- shared pieces
 /** Which items have been opened with a reason. It lasts only while this page is
@@ -22,22 +21,130 @@ function useOpened() {
   return { isOpen: (key: string) => opened.includes(key), open: (key: string) => setOpened((o) => [...o, key]), close: (key: string) => setOpened((o) => o.filter((k) => k !== key)) };
 }
 
-/** One thing to look at. Today links straight to it, so it takes the focus. */
-function Item({ id, label, dark, head, children }: { id: string; label: string; dark?: boolean; head: React.ReactNode; children: React.ReactNode }) {
-  const box = useArrive(id);
+/** Which one is open (lib/control/oneOpen.ts), and the way to it for a person who
+ *  uses the keyboard or hears the page. */
+function useOne<T extends Reviewed>(items: readonly T[]) {
+  const [key, setKey] = useState<string | null>(() => firstOpen(items));
+  const [asked, setAsked] = useState(0);
+  const box = useRef<HTMLElement>(null);
+  // Before anything is painted, so no other child's words flash by first.
+  useLayoutEffect(() => {
+    const to = keyIn(window.location.hash);
+    if (!to) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    setKey(to);
+    setAsked((n) => n + 1);
+  }, []);
+  useEffect(() => {
+    if (!asked) return;
+    box.current?.focus({ preventScroll: true });
+    const top = box.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0 || top > window.innerHeight / 2) box.current?.scrollIntoView();
+  }, [asked]);
+  return {
+    key,
+    box,
+    now: around(items, key),
+    /** Moves the reader to it, unless they are pressing through with the arrows. */
+    choose: (to: string, stay = false) => {
+      setKey(to);
+      if (!stay) setAsked(asked + 1);
+    },
+  };
+}
+
+type Says<T> = {
+  /** What waits, and what is done: the two lists' names. */
+  waitingName: string;
+  doneName: string;
+  /** Said when nothing waits, and when the one a link led to isn't there. */
+  none: string;
+  gone: string;
+  before: string;
+  next: string;
+  /** What a person who hears the page is told is open. */
+  label: (item: T) => string;
+  /** Two lines in a list. Names Krama knows are never in them. */
+  short: (item: T) => { words: string; line: string };
+};
+
+/** A page of things to look at: the lists in the night, and one of them open. */
+function Review<T extends Reviewed>({ says, one, title, lead, first, after, notes, onChoose, children }: {
+  says: Says<T>;
+  one: ReturnType<typeof useOne<T>>;
+  title: string;
+  lead: string;
+  /** Between the title and what waits. */
+  first?: React.ReactNode;
+  after?: React.ReactNode;
+  notes: React.ReactNode;
+  onChoose: () => void;
+  /** `onward`: the button to the next one that waits, once this one is done. */
+  children: (item: T, onward: React.ReactNode) => React.ReactNode;
+}) {
+  const choose = (key: string, stay?: boolean) => {
+    onChoose();
+    one.choose(key, stay);
+  };
+  const { waiting, done, item, group, at, before, next } = one.now;
+  const list = (name: string, of: readonly T[]) => (
+    <>
+      <h2 className="kc-h2 mt-6">{name}{" "}<span className="kc-count">{of.length}</span></h2>
+      {of.length ? (
+        <ul aria-label={name} className="kc-queue">
+          {of.map((i) => {
+            const { words, line } = says.short(i);
+            return (
+              <li key={i.key}>
+                <button type="button" aria-current={i.key === one.key ? "true" : undefined} onClick={() => choose(i.key)}>
+                  <strong className="line-clamp-2">{words}</strong>
+                  <span className="kc-queue-line">{line}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </>
+  );
+  const onward = one.now.onward ? (
+    <Button size="desk" variant={item ? "secondary" : "primary"} onClick={() => choose(one.now.onward!)}>Open the Next One</Button>
+  ) : null;
   return (
-    <article ref={box} id={id} tabIndex={-1} aria-label={label} className={cn(panel, "scroll-mt-20 overflow-hidden lg:scroll-mt-6", dark && "border-2 border-ink-900")}>
-      <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-2.5 text-sm font-semibold", dark ? "bg-ink-900 text-white" : "border-b border-ink-200 text-content-muted")}>{head}</div>
-      <div className="grid gap-5 p-5">{children}</div>
-    </article>
+    <Beside
+      title={title}
+      lead={lead}
+      notes={notes}
+      side={<>{first}<div className="kc-waiting">{list(says.waitingName, waiting)}</div></>}
+      after={done.length || after ? <>{done.length ? <div className="-mt-6 mb-7">{list(says.doneName, done)}</div> : null}{after}</> : null}
+    >
+      {item ? (
+        <>
+          {/* On a narrow window, in place of the list. */}
+          <div className="kc-pager">
+            <button type="button" aria-label={says.before} aria-disabled={!before} onClick={() => before && choose(before, true)}><ChevronLeft className="h-5 w-5" aria-hidden /></button>
+            <p role="status" className="font-bold">{item.done ? says.doneName : says.waitingName}, {at + 1} of {group.length}</p>
+            <button type="button" aria-label={says.next} aria-disabled={!next} onClick={() => next && choose(next, true)}><ChevronRight className="h-5 w-5" aria-hidden /></button>
+          </div>
+          <article key={item.key} ref={one.box} tabIndex={-1} aria-label={says.label(item)} className="kc-item">
+            {children(item, onward)}
+          </article>
+        </>
+      ) : (
+        <article ref={one.box} tabIndex={-1} className="kc-item pt-7">
+          <p className="kc-h2">{one.key === null ? (waiting.length ? `${says.waitingName}: ${waiting.length}` : says.none) : says.gone}</p>
+          {onward ? <div className="mt-5">{onward}</div> : null}
+        </article>
+      )}
+    </Beside>
   );
 }
 
-function Said({ who, children, strong }: { who: string; children: React.ReactNode; strong?: boolean }) {
+function Said({ who, children, size = "middle" }: { who: string; children: React.ReactNode; size?: "large" | "middle" | "plain" }) {
   return (
-    <div>
-      <p className="text-sm text-content-muted">{who}</p>
-      <div className={cn("mt-1 leading-relaxed [overflow-wrap:anywhere]", strong ? "text-lg font-semibold" : "")}>{children}</div>
+    <div className="kc-said">
+      <p className="kc-who">{who}</p>
+      <div className={size === "large" ? "kc-large" : size === "middle" ? "kc-middle" : "kc-plain"}>{children}</div>
     </div>
   );
 }
@@ -49,22 +156,22 @@ function words(text: string, family: Family, open: boolean): string {
 
 function Whose({ family, talk, onHide }: { family: Family; talk?: Talk; onHide: () => void }) {
   return (
-    <div className="rounded-xl border border-line-brand bg-surface-brand p-4 sm:p-5">
+    <div className="kc-whose">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="leading-relaxed"><strong className="font-semibold">{family.child}</strong>, whose parent is {family.parent}</p>
-        <Link href={`/control/families/${family.id}`} className="inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Open the Family</Link>
+        <p className="leading-relaxed"><strong className="font-bold">{family.child}</strong>, whose parent is {family.parent}</p>
+        <Link href={`/control/families/${family.id}`} className="kc-link">Open the Family</Link>
       </div>
       {talk ? (
-        <ol aria-label="The Conversation" className="mt-3 grid gap-2.5 border-t border-line-brand pt-4">
+        <ol aria-label="The Conversation" className="kc-talk">
           {talk.map((line, i) => (
-            <li key={i} className="grid gap-0.5 leading-relaxed [overflow-wrap:anywhere] sm:grid-cols-[6.5rem_1fr] sm:gap-3">
-              <span className="text-sm font-semibold text-content-muted sm:pt-0.5">{line.from === "child" ? family.child : "The Buddy"}</span>
+            <li key={i}>
+              <span>{line.from === "child" ? family.child : "The Buddy"}</span>
               <span>{line.text}</span>
             </li>
           ))}
         </ol>
       ) : null}
-      <Button variant="secondary" className="mt-4" onClick={onHide}>Hide Again</Button>
+      <Button variant="secondary" size="desk" className="mt-4" onClick={onHide}>Hide Again</Button>
     </div>
   );
 }
@@ -91,47 +198,65 @@ export function WorryingMessages() {
   const [done, setDone] = useState<Done>(null);
   const [asking, setAsking] = useState<{ what: "read" | "note" | "open"; item: Worry } | null>(null);
   const opened = useOpened();
-  const waiting = view.worries.filter((w) => !w.done);
-  const read = view.worries.filter((w) => w.done);
+  const one = useOne(view.worries);
   const close = () => setAsking(null);
-  const item = (w: Worry) => (
-    <li key={w.key}>
-      <Item id={w.key} label={`Worrying message, ${dayAndAge(w.on, view.today)}`} dark={!w.done} head={<><span>{w.done ? "Read by Krama" : "Not Read Yet"}</span><span className={w.done ? "" : "text-white/80"}>Written {dayAndAge(w.on, view.today)}</span></>}>
-        <Said who="The Child Wrote" strong>{words(w.wrote, w.family, opened.isOpen(w.key))}</Said>
-        <Said who="The Buddy Answered">{words(w.said, w.family, opened.isOpen(w.key))}</Said>
-        {opened.isOpen(w.key) ? <Whose family={w.family} talk={w.talk} onHide={() => opened.close(w.key)} /> : null}
-        {w.done ? (
-          <div className="border-t border-ink-200 pt-4">
-            <p className="font-semibold">What Was Done</p>
-            <ul className="mt-2 grid gap-2">
-              {[w.done, ...w.notes].map((n) => (
-                <li key={n.id} className="leading-relaxed [overflow-wrap:anywhere]"><span className="text-content-muted">{formatDay(n.on)}:</span> {n.reason}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        <div className="flex flex-wrap gap-3">
-          {w.done ? <Button variant="secondary" onClick={() => setAsking({ what: "note", item: w })}>Add a Note</Button> : <Button onClick={() => setAsking({ what: "read", item: w })}>I Have Read This</Button>}
-          {opened.isOpen(w.key) ? null : <Button variant="secondary" leadingIcon={lock} onClick={() => setAsking({ what: "open", item: w })}>See the Conversation</Button>}
-        </div>
-      </Item>
-    </li>
-  );
   return (
     <>
-      <Head title="Worrying Messages">What a child wrote when the Buddy heard that they may be hurt or in danger. These come before everything else.</Head>
-      {view.childReadable ? null : <CantRead />}
-      <BuddyIsOff>Nothing new can come in here while it is off. What came before stays.</BuddyIsOff>
-      <DoneNote done={done} onUndone={setDone} />
-      <Undecided>
-        <p>Who at Krama must act, how fast, whether a parent is told, and when the law asks us to report it. Our lawyer will settle this before any child joins.</p>
-        <p className="font-semibold text-content">Until then, don’t contact the family from here.</p>
-      </Undecided>
-      <Section title="To Read" count={waiting.length}>
-        {waiting.length ? <ul className="grid gap-5">{waiting.map(item)}</ul> : <Empty>Nothing is waiting to be read.</Empty>}
-      </Section>
-      <p className="mt-5 leading-relaxed text-content-muted">The Buddy listens with a list of words, and the list misses things. <strong className="font-semibold text-content">An empty page doesn’t mean that every child is safe.</strong> In this outline the messages come only from what is typed on the sample child’s screens in this browser. None is invented.</p>
-      {read.length ? <Section title="Read" count={read.length}><ul className="grid gap-5">{read.map(item)}</ul></Section> : null}
+      <Review
+        one={one}
+        onChoose={() => setDone(null)}
+        title="Worrying Messages"
+        lead="What a child wrote when the Buddy heard that they may be hurt or in danger. These come before everything else."
+        says={{
+          waitingName: "To Read",
+          doneName: "Read",
+          none: "Nothing is waiting to be read.",
+          gone: "This message isn’t in this browser’s record any more.",
+          before: "The Message Before",
+          next: "The Next Message",
+          label: (w) => `Worrying message, ${dayAndAge(w.on, view.today)}`,
+          short: (w) => ({ words: words(w.wrote, w.family, false), line: `Written ${dayAndAge(w.on, view.today)}` }),
+        }}
+        first={
+          <div className="kc-undecided">
+            <p className="font-bold">Not Decided Yet</p>
+            <p className="mt-1">Who at Krama must act, how fast, whether a parent is told, and when the law asks us to report it. Our lawyer will settle this before any child joins.</p>
+            <p className="mt-1.5 font-bold text-saffron-200">Until then, don’t contact the family from here.</p>
+          </div>
+        }
+        after={<p>The Buddy listens with a list of words, and the list misses things. <strong className="font-bold">An empty page doesn’t mean that every child is safe.</strong> In this outline the messages come only from what is typed on the sample child’s screens in this browser. None is invented.</p>}
+        notes={
+          <>
+            <CantRead />
+            <BuddyIsOff>Nothing new can come in here while it is off. What came before stays.</BuddyIsOff>
+            <DoneNote done={done} onUndone={setDone} />
+          </>
+        }
+      >
+        {(w, onward) => (
+          <>
+            <div className={w.done ? "kc-item-head" : "on-ink kc-item-head kc-item-unread"}><strong>{w.done ? "Read by Krama" : "Not Read Yet"}</strong><span>Written {dayAndAge(w.on, view.today)}</span></div>
+            <Said who="The Child Wrote" size="large">{words(w.wrote, w.family, opened.isOpen(w.key))}</Said>
+            <Said who="The Buddy Answered">{words(w.said, w.family, opened.isOpen(w.key))}</Said>
+            {opened.isOpen(w.key) ? <Whose family={w.family} talk={w.talk} onHide={() => opened.close(w.key)} /> : null}
+            {w.done ? (
+              <div className="kc-said">
+                <p className="font-bold">What Was Done</p>
+                <ul className="mt-1 grid gap-1.5">
+                  {[w.done, ...w.notes].map((n) => (
+                    <li key={n.id}><span className="kc-soft">{formatDay(n.on)}:</span> {n.reason}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <div className="kc-actions">
+              {w.done ? <Button size="desk" variant="secondary" onClick={() => setAsking({ what: "note", item: w })}>Add a Note</Button> : <Button size="desk" onClick={() => setAsking({ what: "read", item: w })}>I Have Read This</Button>}
+              {opened.isOpen(w.key) ? null : <Button size="desk" variant="secondary" leadingIcon={lock} onClick={() => setAsking({ what: "open", item: w })}>See the Conversation</Button>}
+              {onward}
+            </div>
+          </>
+        )}
+      </Review>
 
       {asking?.what === "open" ? <OpenDialog item={asking.item} shown="Name and Conversation Shown" onOpened={opened.open} onClose={close} /> : null}
       {asking?.what === "read" ? (
@@ -154,53 +279,60 @@ export function WorryingMessages() {
   );
 }
 
-export function CantRead() {
-  return (
-    <p role="alert" className="mb-6 rounded-2xl border-2 border-ink-900 bg-surface px-5 py-4 leading-relaxed">
-      <strong className="font-semibold">The sample child’s record in this browser can’t be read.</strong> Anything written on those screens is missing from these pages.
-    </p>
-  );
-}
-
 // ------------------------------------------------------------ flagged replies
 export function FlaggedReplies() {
   const { view, act } = useControl();
   const [done, setDone] = useState<Done>(null);
   const [asking, setAsking] = useState<{ what: "words" | "open"; item: Words } | null>(null);
   const opened = useOpened();
-  const waiting = view.replies.filter((r) => !r.done);
-  const judged = view.replies.filter((r) => r.done);
+  const one = useOne(view.replies);
   const close = () => setAsking(null);
   const ended = (entry: ReturnType<typeof act>, text: string) => setDone(entry ? { text, entry } : { text: "This was already judged, in another tab." });
-  const item = (r: Words) => (
-    <li key={r.key}>
-      <Item id={r.key} label={`Flagged reply, ${dayAndAge(r.on, view.today)}`} head={<>{r.done ? <Tag>{r.done.after}</Tag> : null}<span>Written {dayAndAge(r.on, view.today)}</span></>}>
-        <Said who="The Child Wrote">{words(r.wrote, r.family, opened.isOpen(r.key))}</Said>
-        <Said who="The Buddy Answered, and the Child Flagged It" strong>{words(r.said, r.family, opened.isOpen(r.key))}</Said>
-        {r.done?.reason ? <Said who="What Should Change">{r.done.reason}</Said> : null}
-        {opened.isOpen(r.key) ? <Whose family={r.family} talk={r.talk} onHide={() => opened.close(r.key)} /> : null}
-        <div className="flex flex-wrap gap-3">
-          {r.done ? null : (
-            <>
-              <Button variant="secondary" onClick={() => ended(act((c, today) => judgeReply(c, r.key, REPLY_RIGHT, "", today)), "Recorded: The Reply Was Right.")}>The Reply Was Right</Button>
-              <Button variant="secondary" onClick={() => setAsking({ what: "words", item: r })}>The Words Need Changing</Button>
-            </>
-          )}
-          {opened.isOpen(r.key) ? null : <Button variant="ghost" leadingIcon={lock} onClick={() => setAsking({ what: "open", item: r })}>See the Conversation</Button>}
-        </div>
-      </Item>
-    </li>
-  );
   return (
     <>
-      <Head title="Flagged Replies">Replies of the Buddy’s that a child or a parent said don’t look right. The words that need changing go to the academic reviewer. Nobody edits a child’s record.</Head>
-      {view.childReadable ? null : <CantRead />}
-      <DoneNote done={done} onUndone={setDone} />
-      <Section title="To Judge" count={waiting.length} className="mt-0">
-        {waiting.length ? <ul className="grid gap-5">{waiting.map(item)}</ul> : <Empty>No flagged reply is waiting.</Empty>}
-      </Section>
-      <Hidden />
-      {judged.length ? <Section title="Judged" count={judged.length}><ul className="grid gap-5">{judged.map(item)}</ul></Section> : null}
+      <Review
+        one={one}
+        onChoose={() => setDone(null)}
+        title="Flagged Replies"
+        lead="Replies of the Buddy’s that a child or a parent said don’t look right. The words that need changing go to the academic reviewer. Nobody edits a child’s record."
+        says={{
+          waitingName: "To Judge",
+          doneName: "Judged",
+          none: "No flagged reply is waiting.",
+          gone: "This reply isn’t in this browser’s record any more.",
+          before: "The Reply Before",
+          next: "The Next Reply",
+          label: (r) => `Flagged reply, ${dayAndAge(r.on, view.today)}`,
+          short: (r) => ({ words: words(r.wrote, r.family, false), line: r.done ? r.done.after : `Written ${dayAndAge(r.on, view.today)}` }),
+        }}
+        after={<p>Where you see {HIDDEN}, Krama took out a name it knows. A child may still have written another one.</p>}
+        notes={
+          <>
+            <CantRead />
+            <DoneNote done={done} onUndone={setDone} />
+          </>
+        }
+      >
+        {(r, onward) => (
+          <>
+            <div className="kc-item-head"><span>Written {dayAndAge(r.on, view.today)}</span>{r.done ? <Tag>{r.done.after}</Tag> : null}</div>
+            <Said who="The Child Wrote">{words(r.wrote, r.family, opened.isOpen(r.key))}</Said>
+            <Said who="The Buddy Answered, and the Child Flagged It" size="large">{words(r.said, r.family, opened.isOpen(r.key))}</Said>
+            {r.done?.reason ? <Said who="What Should Change">{r.done.reason}</Said> : null}
+            {opened.isOpen(r.key) ? <Whose family={r.family} talk={r.talk} onHide={() => opened.close(r.key)} /> : null}
+            <div className="kc-actions">
+              {r.done ? null : (
+                <>
+                  <Button size="desk" variant="secondary" onClick={() => ended(act((c, today) => judgeReply(c, r.key, REPLY_RIGHT, "", today)), "Recorded: The Reply Was Right.")}>The Reply Was Right</Button>
+                  <Button size="desk" variant="secondary" onClick={() => setAsking({ what: "words", item: r })}>The Words Need Changing</Button>
+                </>
+              )}
+              {onward}
+              {opened.isOpen(r.key) ? null : <Button size="desk" variant="ghost" leadingIcon={lock} onClick={() => setAsking({ what: "open", item: r })}>See the Conversation</Button>}
+            </div>
+          </>
+        )}
+      </Review>
       {asking?.what === "open" ? <OpenDialog item={asking.item} shown="Name and Conversation Shown" onOpened={opened.open} onClose={close} /> : null}
       {asking?.what === "words" ? (
         <ReasonDialog title="Change These Words" label="What Should Change?" action="Record It" onClose={close} onDone={(note) => {
@@ -214,54 +346,65 @@ export function FlaggedReplies() {
   );
 }
 
-function Hidden() {
-  return <p className="mt-5 text-sm leading-relaxed text-content-muted">Where you see {HIDDEN}, Krama took out a name it knows. A child may still have written another one.</p>;
-}
-
 // ---------------------------------------------------------- disputed questions
 export function DisputedQuestions() {
   const { view, act } = useControl();
   const [done, setDone] = useState<Done>(null);
   const [asking, setAsking] = useState<{ what: "back" | "open"; item: Dispute } | null>(null);
   const opened = useOpened();
-  const waiting = view.disputes.filter((d) => !d.done);
-  const settled = view.disputes.filter((d) => d.done);
+  const one = useOne(view.disputes);
   const close = () => setAsking(null);
   const ended = (entry: ReturnType<typeof act>, text: string) => setDone(entry ? { text, entry } : { text: "This was already settled, in another tab." });
-  const item = (d: Dispute) => (
-    <li key={d.key}>
-      <Item id={d.key} label={`Disputed question, ${dayAndAge(d.on, view.today)}`} head={<>{d.done ? <Tag>{d.done.after}</Tag> : null}<span>Reported {dayAndAge(d.on, view.today)}</span><span>{d.skill}</span></>}>
-        <Said who="The Question" strong>{d.question ? <Maths>{d.question.prompt}</Maths> : "This question is no longer in the course."}</Said>
-        <div className="grid gap-5 sm:grid-cols-3">
-          <Said who="The Child Says"><span className="font-semibold">{d.reason}</span></Said>
-          <Said who="The Child’s Answer Then"><Maths>{d.given === null ? "None yet" : d.question ? answerText(d.question, d.given) : d.given}</Maths></Said>
-          {d.question ? <Said who="Our Answer"><Maths>{answerText(d.question, d.question.answer)}</Maths></Said> : null}
-        </div>
-        {d.question ? <Said who="Our Working"><Maths>{d.question.working}</Maths></Said> : null}
-        {d.alsoBy ? <p className="font-semibold">{d.alsoBy === 1 ? "One other child has" : `${d.alsoBy} other children have`} reported this question too.</p> : null}
-        {d.done?.reason ? <Said who="What Is Wrong With It">{d.done.reason}</Said> : null}
-        {opened.isOpen(d.key) ? <Whose family={d.family} onHide={() => opened.close(d.key)} /> : null}
-        <div className="flex flex-wrap gap-3">
-          {d.done ? null : (
-            <>
-              <Button variant="secondary" onClick={() => ended(act((c, today) => settleQuestion(c, d.key, QUESTION_RIGHT, "", today)), "Recorded: The Question Is Right.")}>The Question Is Right</Button>
-              <Button variant="secondary" onClick={() => setAsking({ what: "back", item: d })}>Send It Back</Button>
-            </>
-          )}
-          {opened.isOpen(d.key) ? null : <Button variant="ghost" leadingIcon={lock} onClick={() => setAsking({ what: "open", item: d })}>See Whose It Is</Button>}
-        </div>
-      </Item>
-    </li>
-  );
   return (
     <>
-      <Head title="Disputed Questions">Questions a child said look wrong. A child’s mark never changes here: fixed rules mark every answer, and a question that is wrong is taken out for everyone.</Head>
-      {view.childReadable ? null : <CantRead />}
-      <DoneNote done={done} onUndone={setDone} />
-      <Section title="To Settle" count={waiting.length} className="mt-0">
-        {waiting.length ? <ul className="grid gap-5">{waiting.map(item)}</ul> : <Empty>No disputed question is waiting.</Empty>}
-      </Section>
-      {settled.length ? <Section title="Settled" count={settled.length}><ul className="grid gap-5">{settled.map(item)}</ul></Section> : null}
+      <Review
+        one={one}
+        onChoose={() => setDone(null)}
+        title="Disputed Questions"
+        lead="Questions a child said look wrong. A child’s mark never changes here: fixed rules mark every answer, and a question that is wrong is taken out for everyone."
+        says={{
+          waitingName: "To Settle",
+          doneName: "Settled",
+          none: "No disputed question is waiting.",
+          gone: "This question isn’t in this browser’s record any more.",
+          before: "The Question Before",
+          next: "The Next Question",
+          label: (d) => `Disputed question, ${dayAndAge(d.on, view.today)}`,
+          short: (d) => ({ words: d.reason, line: [d.skill, d.done ? d.done.after : ago(d.on, view.today)].filter(Boolean).join(", ") }),
+        }}
+        notes={
+          <>
+            <CantRead />
+            <DoneNote done={done} onUndone={setDone} />
+          </>
+        }
+      >
+        {(d, onward) => (
+          <>
+            <div className="kc-item-head"><span>Reported {dayAndAge(d.on, view.today)}</span><span>{d.skill}</span>{d.done ? <Tag>{d.done.after}</Tag> : null}</div>
+            <Said who="The Question" size="large">{d.question ? <Maths>{d.question.prompt}</Maths> : "This question is no longer in the course."}</Said>
+            <Said who="The Child Says"><span className="font-bold">{d.reason}</span></Said>
+            <dl className="kc-two">
+              <div><dt className="kc-who">The Child’s Answer Then</dt><dd><Maths>{d.given === null ? "None yet" : d.question ? answerText(d.question, d.given) : d.given}</Maths></dd></div>
+              {d.question ? <div className="kc-ours"><dt className="kc-who">Our Answer</dt><dd><Maths>{answerText(d.question, d.question.answer)}</Maths></dd></div> : null}
+            </dl>
+            {d.question ? <Said who="Our Working" size="plain"><Maths>{d.question.working}</Maths></Said> : null}
+            {d.alsoBy ? <p className="kc-said font-bold">{d.alsoBy === 1 ? "One other child has" : `${d.alsoBy} other children have`} reported this question too.</p> : null}
+            {d.done?.reason ? <Said who="What Is Wrong With It">{d.done.reason}</Said> : null}
+            {opened.isOpen(d.key) ? <Whose family={d.family} onHide={() => opened.close(d.key)} /> : null}
+            <div className="kc-actions">
+              {d.done ? null : (
+                <>
+                  <Button size="desk" variant="secondary" onClick={() => ended(act((c, today) => settleQuestion(c, d.key, QUESTION_RIGHT, "", today)), "Recorded: The Question Is Right.")}>The Question Is Right</Button>
+                  <Button size="desk" variant="secondary" onClick={() => setAsking({ what: "back", item: d })}>Send It Back</Button>
+                </>
+              )}
+              {onward}
+              {opened.isOpen(d.key) ? null : <Button size="desk" variant="ghost" leadingIcon={lock} onClick={() => setAsking({ what: "open", item: d })}>See Whose It Is</Button>}
+            </div>
+          </>
+        )}
+      </Review>
       {asking?.what === "open" ? <OpenDialog item={asking.item} shown="Name Shown" onOpened={opened.open} onClose={close} /> : null}
       {asking?.what === "back" ? (
         <ReasonDialog title="Send It Back" label="What Is Wrong With It?" action="Send It Back" onClose={close} onDone={(note) => {
@@ -269,7 +412,7 @@ export function DisputedQuestions() {
           close();
         }}>
           <p>In the finished product no child is asked this question again until the reviewer has approved it, and the answers to it stop counting.</p>
-          <p className="rounded-2xl bg-saffron-100 px-4 py-3 text-sm text-saffron-900">In this outline your decision is kept, and the child’s screens don’t change.</p>
+          <Note>In this outline your decision is kept, and the child’s screens don’t change.</Note>
         </ReasonDialog>
       ) : null}
     </>

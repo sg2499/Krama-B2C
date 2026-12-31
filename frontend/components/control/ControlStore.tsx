@@ -86,8 +86,8 @@ export function ControlProvider({ children, unreadable }: { children: React.Reac
 
   if (ownRaw === NOT_YET)
     return (
-      <div className="flex min-h-dvh items-center justify-center p-6" role="status">
-        <p className="font-display text-xl text-content-muted">Opening Krama Control</p>
+      <div className="flex min-h-dvh items-center justify-center bg-brand-950 p-6" role="status">
+        <p className="font-display text-xl text-white/85">Opening Krama Control</p>
       </div>
     );
   if (!store) return unreadable(startOver);

@@ -37,6 +37,12 @@ export function helplines(chat: readonly { from: "child" | "buddy"; text: string
 /** Three exchanges: the child's message and the Buddy's reply, three times. */
 export const HELPLINE_LINES = 6;
 
+/** Which picture of the Buddy belongs beside a talk. None from the moment a
+ *  number to call is waiting: a smile has no place there. Small, with its eyes
+ *  closed, while a check is open. Large only until the child has written. */
+export const pictureOf = (numbers: readonly string[], inCheck: boolean, written: boolean): "none" | "small" | "large" =>
+  numbers.length ? "none" : inCheck || written ? "small" : "large";
+
 /** One switch: false takes the Buddy off the screen while a check is open. */
 export const BUDDY_BESIDE_CHECKS = true;
 

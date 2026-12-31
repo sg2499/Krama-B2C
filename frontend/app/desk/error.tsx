@@ -11,8 +11,8 @@ export default function DeskDoorError({ error, reset }: { error: Error & { diges
   return (
     <Outside title="This Page Didn’t Open" line="The fault was reported to Krama’s own server. If you were using a start code, you can use it again unless your back-up codes were shown.">
       <div className="flex flex-wrap gap-3">
-        <Button onClick={reset}>Try Again</Button>
-        <ButtonLink href="/desk" variant="secondary">Open Krama Control</ButtonLink>
+        <Button size="xl" onClick={reset}>Try Again</Button>
+        <ButtonLink href="/desk" size="xl" variant="secondary">Open Krama Control</ButtonLink>
       </div>
     </Outside>
   );

@@ -12,12 +12,14 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const files = (dir) => readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : [join(ROOT, dir, f.name)]));
 const ALL = ["app", "components", "lib"].flatMap(files).filter((f) => /\.(css|tsx?)$/.test(f)).map((f) => ({ name: relative(ROOT, f).replaceAll("\\", "/"), text: readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "") }));
 const CODE = ALL.filter((f) => f.name.endsWith(".tsx"));
-const LOOK = ALL.find((f) => f.name === "app/look.css").text;
+const STYLES = ALL.filter((f) => f.name.endsWith(".css"));
+const LOOK = STYLES.map((f) => f.text).join("\n");
 const having = (list, what) => list.filter((f) => what.test(f.text)).map((f) => f.name);
 
 describe("a line is full before the next one begins", () => {
   test("the files are really read", () => {
     assert.ok(ALL.length > 150, String(ALL.length));
+    assert.deepEqual(STYLES.map((f) => f.name).sort(), ["app/control.css", "app/globals.css", "app/look.css"]);
     assert.ok(LOOK.length > 50000);
   });
   test("nothing evens lines out", () => assert.deepEqual(having(ALL, /text-wrap|text-balance|text-pretty/), []));
@@ -30,11 +32,14 @@ describe("a line is full before the next one begins", () => {
   test("no text is kept narrower than its place", () => {
     assert.deepEqual(having(ALL, /max-w-prose|max-w-\[[\d.]+(?:em|ch|px)\]|max-width:\s*[\d.]+(?:em|ch)\b/), []);
     const inPx = [...LOOK.matchAll(/([^{}]+)\{[^{}]*max-width:\s*[\d.]+px[^{}]*\}/g)].map((m) => m[1].trim());
-    assert.deepEqual(inPx, [".k-seven"], "seven small marks on a printed page, and no text");
-    // A bubble in a talk is a box of its own, so it may be narrower than the talk.
-    const kept = having(CODE, /<(?:p|h[1-6]|li|blockquote|StartLine)\b[^>]*\bmax-w-/);
-    assert.deepEqual(kept, ["components/buddy/BuddyTalk.tsx"]);
-    assert.equal(CODE.find((f) => f.name === kept[0]).text.match(/max-w-/g).length, 1);
+    assert.deepEqual(inPx.sort(), [".k-seven", ".kc-pips i"], "small marks, and no text");
+    assert.deepEqual(having(CODE, /<(?:p|h[1-6]|li|blockquote|StartLine)\b[^>]*\bmax-w-/), []);
+  });
+  test("a column of a table may have a width, and no other text of Control's", () => {
+    const css = STYLES.find((f) => f.name === "app/control.css").text;
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /(?<![-\w])width:\s*[\d.]+(?:rem|%|px|ch|em)/.test(body)).map(([, name, body]) => `${name.trim()} ${/(?<![-\w])width:\s*([^;]+)/.exec(body)[1]}`);
+    const text = rules.filter((r) => !/::(?:before|after) |^\.kc-table 100%$/.test(r)).sort();
+    assert.deepEqual(text, [".kc-chapter 32%", ".kc-find 25rem", ".kc-long 100%", ".kc-measured 27%", ".kc-open 100%", ".kc-pager button 48px", ".kc-queue button 100%", ".kc-rail 258px", ".kc-when 8.5rem", ".kc-when-who 13rem", ":is(.kc-when, .kc-when-who) + th 33%"].map((x) => (x === ".kc-find 25rem" ? ".kc-finder:has(.kc-find) 25rem" : x)).sort());
   });
   test("the few things that stay on one line are short, and each has its reason", () => {
     const why = {
@@ -48,6 +53,21 @@ describe("a line is full before the next one begins", () => {
     };
     assert.deepEqual(having(CODE, /whitespace-nowrap/).sort(), Object.keys(why).sort());
     const rules = [...LOOK.matchAll(/([^{}]+)\{[^{}]*white-space:\s*nowrap[^{}]*\}/g)].map((m) => m[1].trim());
-    assert.deepEqual(rules.sort(), [".k-badge", ".k-chosen > a", ".k-mastered-day", ".k-sunday-see", ".k-tower-number", ".k-ways button"]);
+    assert.deepEqual(rules.sort(), [".k-badge", ".k-chosen > a", ".k-mastered-day", ".k-sunday-see", ".k-tower-number", ".k-ways button", ".kc-named-numbers thead th", ".kc-table thead th"]);
+  });
+  test("a column's head is never on two lines beside empty space (the real course, 30 Dec)", () => {
+    const css = STYLES.find((f) => f.name === "app/control.css").text;
+    assert.match(css, /@media \(width >= 60rem\) \{\s*\.kc-table thead th \{\s*white-space: nowrap;/);
+    const courses = ALL.find((f) => f.name === "components/desk/Courses.tsx").text;
+    assert.match(courses, /<div className="kc-named-numbers">\s*<Table label=\{title\}/);
+    assert.match(courses, /<div className="kc-chapters">\s*<Table label=\{name\}/);
+    assert.match(css, /@container \(width < 43rem\) \{\s*\.kc-named-numbers/);
+    assert.match(css, /@container \(width < 53\.5rem\) \{\s*\.kc-chapters/);
+  });
+  test("a change that waits has the whole line for its words, not the strip beside its button", () => {
+    assert.match(STYLES.find((f) => f.name === "app/control.css").text, /\.kc-fact-acts:has\(dd > p\) \{\s*grid-template-columns: 116px minmax\(0, 1fr\);/);
+  });
+  test("a short tag of our own is never broken in the middle of a word", () => {
+    assert.match(STYLES.find((f) => f.name === "app/control.css").text, /\.kc-tag \{[^}]*overflow-wrap: normal;/);
   });
 });
