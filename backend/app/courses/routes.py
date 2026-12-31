@@ -7,8 +7,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.courses import load as loading
-from app.courses.steps import ALL_NEEDED, Step, has_enough
-from app.courses.tables import Chapter, Course, Load, Placement, Question, Skill, Withdrawal
+from app.courses.sets import loaded, short_of, signed, since, with_enough
+from app.courses.steps import ALL_NEEDED
+from app.courses.tables import Chapter, Course, Load, Skill
 from app.database import get_db
 from app.errors import refuse
 from app.staff import Here, Role, staff_only
@@ -39,57 +40,40 @@ def _load(load: Load) -> dict[str, Any]:
 
 
 def _chapters(db: Session, course: Course) -> list[dict[str, Any]]:
-    """What each chapter holds now, counted from the questions themselves: one ask
-    for all of them, however many chapters there are (R2)."""
-    skills: dict[int, list[tuple[Step, str, bool]]] = {}
-    questions: dict[int, int] = {}
-    taken_back: dict[int, int] = {}
-    in_chapter: dict[int, int] = {}
+    """What each chapter holds now and what of it is signed off: the same few asks for
+    all of them, however many chapters there are (R2)."""
     chapters = db.scalars(select(Chapter).where(Chapter.course_id == course.id).order_by(Chapter.number)).all()
-    for skill, chapter in db.execute(
-        select(Skill.id, Skill.chapter_id).where(Skill.chapter_id.in_([c.id for c in chapters]))
+    ids = [c.id for c in chapters]
+    here, done = loaded(db, ids), signed(db, ids)
+    skills: dict[int, set[int]] = {}
+    for skill, chapter, in_file in db.execute(
+        select(Skill.id, Skill.chapter_id, Skill.in_file).where(Skill.chapter_id.in_(ids))
     ):
-        skills[skill] = []
-        in_chapter[skill] = chapter
-    found = db.execute(
-        select(
-            Question.skill_id,
-            Placement.step,
-            Placement.written_for,
-            Placement.kind,
-            Placement.repeat_of_id,
-            Withdrawal.id,
+        if in_file:
+            skills.setdefault(chapter, set()).add(skill)
+    found = []
+    for c in chapters:
+        items, its = here[c.id], skills.get(c.id, set())
+        last = done.get(c.id)
+        found.append(
+            {
+                "id": c.id,
+                "code": c.code,
+                "number": c.number,
+                "title": c.title,
+                "questions": len(items),
+                "takenBack": sum(i.out for i in items),
+                "skills": len(its),
+                "enough": len(with_enough(items) & its),
+                "enoughAsWritten": len(with_enough(items, moved=False) & its),
+                "isOpen": c.opened_at is not None,
+                "signedOffAt": last.sign_off.at if last else None,
+                # Not with children yet, in an open chapter or in one that will be.
+                "changes": len(since(items, last.items)) if last else 0,
+                "short": len(short_of(its, last.items)) if last else 0,
+            }
         )
-        .join(Placement, Placement.question_id == Question.id)
-        .outerjoin(Withdrawal, (Withdrawal.question_id == Question.id) & Withdrawal.back_at.is_(None))
-        .where(Question.skill_id.in_(skills), Question.current_version_id.is_not(None))
-    )
-    for skill, step, written_for, kind, repeat_of, withdrawn in found:
-        chapter = in_chapter[skill]
-        questions[chapter] = questions.get(chapter, 0) + 1
-        if withdrawn:
-            taken_back[chapter] = taken_back.get(chapter, 0) + 1
-        elif not repeat_of:
-            skills[skill].append((Step(step), kind, step == written_for))
-    return [
-        {
-            "code": c.code,
-            "number": c.number,
-            "title": c.title,
-            "questions": questions.get(c.id, 0),
-            "takenBack": taken_back.get(c.id, 0),
-            "skills": sum(chapter == c.id for chapter in in_chapter.values()),
-            "enough": _enough([skills[s] for s, chapter in in_chapter.items() if chapter == c.id], moved=True),
-            "enoughAsWritten": _enough(
-                [skills[s] for s, chapter in in_chapter.items() if chapter == c.id], moved=False
-            ),
-        }
-        for c in chapters
-    ]
-
-
-def _enough(skills: list[list[tuple[Step, str, bool]]], *, moved: bool) -> int:
-    return sum(has_enough([(step, kind) for step, kind, stays in s if moved or stays], unlike=True) for s in skills)
+    return found
 
 
 @router.get("", dependencies=[Depends(sees)])

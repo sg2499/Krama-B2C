@@ -58,6 +58,8 @@ class Database:
     elsewhere: frozenset[str]
     # Chapters by "CH01" and skills by "CH01 S01", each with its number and title.
     outline: dict[str, tuple[int, str]]
+    # The skills the last file had. One that has left stays in the outline.
+    in_file: frozenset[str]
     links: frozenset[tuple[str, str]]
 
 
@@ -131,6 +133,7 @@ def _read_database(db: Session, file: File) -> Database:
         elsewhere=frozenset(code for _, code, _, _, _, its_course in found if its_course != course),
         outline={c.code: (c.number, c.title) for c in chapters.values()}
         | {named[id]: (s.number, s.title) for id, s in skills.items()},
+        in_file=frozenset(named[id] for id, s in skills.items() if s.in_file),
         links=frozenset((named[link.skill_id], named[link.rests_on_id]) for link in links),
     )
 
@@ -285,14 +288,9 @@ def work_out(db: Session, file: File) -> Changes:
             lines["same as one sent back"].append([code, f"Asks the same as {twin}"])
         if p.repeat_of:
             lines["repeat"].append([code, f"Asks the same as {p.repeat_of}"])
-        if wording.label_of(q.content["stem"]):
-            lines["label"].append([code, words])
-        if wording.answer_in_question(q.content):
-            lines["answer in question"].append([code, words])
-        if wording.answer_in_hint(q.content):
-            lines["answer in hint"].append([code, f"{words} Hint: {q.content['hint']}"])
-        if wording.not_simplest(q.content):
-            lines["not simplest"].append([code, words])
+        for name in wording.worth_a_look(q.content):
+            hint = f" Hint: {q.content['hint']}" if name == "answer in hint" else ""
+            lines[name].append([code, words + hint])
         if q.media and not q.media.lower().startswith("none") and not q.content["figure"]:
             lines["no picture"].append([code, words])
 
@@ -344,6 +342,7 @@ def work_out(db: Session, file: File) -> Changes:
             or lines["in use again"]
             or links != now.links
             or any(now.outline.get(name) != said for name, said in outline.items())
+            or now.in_file != {f"{c.code} {s.code}" for c in file.chapters for s in c.skills}
         ),
         "skills": sum(len(c.skills) for c in file.chapters),
         "enough": {

@@ -38,13 +38,19 @@ class Course(Base):
 
 class Chapter(Base):
     __tablename__ = "chapters"
-    __table_args__ = (Index(None, "course_id", "code", unique=True),)
+    __table_args__ = (
+        Index(None, "course_id", "code", unique=True),
+        CheckConstraint("(opened_at is null) = (opened_by is null)", name="opened"),
+    )
 
     id: Mapped[int] = _id()
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"))
     code: Mapped[str] = mapped_column(String(40))
     number: Mapped[int]
     title: Mapped[str] = mapped_column(String(200))
+    # An open chapter is in every child's course. None: it is closed.
+    opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    opened_by: Mapped[str | None] = mapped_column(String(80))
 
 
 class Skill(Base):
@@ -56,6 +62,9 @@ class Skill(Base):
     code: Mapped[str] = mapped_column(String(40))
     number: Mapped[int]
     title: Mapped[str] = mapped_column(String(200))
+    # Whether the last file loaded still has it. One that has left is never deleted,
+    # and it doesn't keep its chapter shut for want of questions.
+    in_file: Mapped[bool] = mapped_column(default=True)
 
 
 class SkillLink(Base):
@@ -112,11 +121,16 @@ class Placement(Base):
 
 
 class Withdrawal(Base):
-    """A question that was taken back. No load brings it back."""
+    """A question that was taken back. No load brings it back: a person does, for the
+    wording that person saw. The server may fill in the four back_ columns, and can
+    change nothing else of it."""
 
     __tablename__ = "withdrawals"
     __table_args__ = (
         CheckConstraint("source in ('Krama', 'Curriculum Studio')", name="source"),
+        # Those from before this column was there were made by a load.
+        CheckConstraint("taken_by is not null or source = 'Curriculum Studio'", name="taken_by"),
+        CheckConstraint("num_nonnulls(back_at, back_by, back_why, back_version_id) in (0, 4)", name="brought_back"),
         Index("one_open_withdrawal", "question_id", unique=True, postgresql_where=text("back_at is null")),
     )
 
@@ -125,7 +139,69 @@ class Withdrawal(Base):
     source: Mapped[str] = mapped_column(String(20))
     why: Mapped[str] = mapped_column(String(300))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    taken_by: Mapped[str | None] = mapped_column(String(80))
     back_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    back_by: Mapped[str | None] = mapped_column(String(80))
+    back_why: Mapped[str | None] = mapped_column(String(300))
+    back_version_id: Mapped[int | None] = mapped_column(ForeignKey("question_versions.id"))
+
+
+class SkillRead(Base):
+    """Somebody has read every question of a skill, as they were then. Only added.
+    `skill_mark` is the mark of what was read (sets.py): another question, another
+    wording or another step makes another mark, and the skill has to be read again."""
+
+    __tablename__ = "skill_reads"
+
+    id: Mapped[int] = _id()
+    skill_id: Mapped[int] = mapped_column(ForeignKey("skills.id"), index=True)
+    skill_mark: Mapped[str] = mapped_column(String(64))
+    questions: Mapped[int]
+    staff_id: Mapped[str] = mapped_column(ForeignKey("staff.id"))
+    # As they were on that day, like a line of Change History.
+    who: Mapped[str] = mapped_column(String(80))
+    roles: Mapped[str] = mapped_column(String(80))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SignOff(Base):
+    """A chapter's questions, signed off as they were at that moment. Only added: the
+    newest one of a chapter is the one that counts (given.py)."""
+
+    __tablename__ = "sign_offs"
+
+    id: Mapped[int] = _id()
+    chapter_id: Mapped[int] = mapped_column(ForeignKey("chapters.id"), index=True)
+    set_mark: Mapped[str] = mapped_column(String(64))
+    questions: Mapped[int]
+    # What the person was told before signing: how many had left the step they were
+    # written for, and how many were worth a look.
+    moved: Mapped[int]
+    worth_a_look: Mapped[int]
+    # The marking they were signed off with (marking/SOURCE.json).
+    marker_commit: Mapped[str] = mapped_column(String(40))
+    staff_id: Mapped[str] = mapped_column(ForeignKey("staff.id"))
+    who: Mapped[str] = mapped_column(String(80))
+    roles: Mapped[str] = mapped_column(String(80))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SignOffItem(Base):
+    """One question of a sign-off: the wording, and everything about its place. What a
+    later file says about any of it changes nothing here."""
+
+    __tablename__ = "sign_off_items"
+    __table_args__ = (
+        CheckConstraint(_one_of("step", Step), name="step"),
+        Index(None, "skill_id", "sign_off_id", "step"),
+    )
+
+    sign_off_id: Mapped[int] = mapped_column(ForeignKey("sign_offs.id"), primary_key=True)
+    version_id: Mapped[int] = mapped_column(ForeignKey("question_versions.id"), primary_key=True)
+    skill_id: Mapped[int] = mapped_column(ForeignKey("skills.id"))
+    step: Mapped[str] = mapped_column(String(10))
+    kind: Mapped[str] = mapped_column(String(16))
+    repeat_of_id: Mapped[int | None] = mapped_column(ForeignKey("questions.id"))
 
 
 class Load(Base):

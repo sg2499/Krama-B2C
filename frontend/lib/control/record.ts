@@ -1,5 +1,6 @@
 import type { Day } from "../dates";
 import { SWITCH, buddyIn, lastStanding, parseLines, type Line } from "../forEveryone";
+import { hasReason } from "../reason";
 import type { BuddyChoice } from "../types";
 
 export const REPLY_RIGHT = "The Reply Was Right";
@@ -93,8 +94,6 @@ export type Setting = {
   start: string;
   /** What else says the old value, and has to change with it. */
   also?: readonly string[];
-  /** Why this one can't be chosen now, if it can't. */
-  refuse?: (option: string) => string | null;
 };
 
 const isStep = (e: Entry) => e.what === "try-change" || e.what === "use-change";
@@ -115,15 +114,13 @@ export function trialOf(c: Control, s: Setting): Entry | undefined {
   // A choice that is no longer on the list can't be used, so it isn't on trial.
   return last?.what === "try-change" && s.options.includes(last.after) ? last : undefined;
 }
-const mayBe = (s: Setting, option: string) => s.options.includes(option) && !s.refuse?.(option);
-
 /** First on Krama's own test families. One change at a time for each setting. */
 export const tryChange = (c: Control, s: Setting, to: string, reason: string, today: Day): Control =>
-  hasReason(reason) && mayBe(s, to) && to !== forEveryone(c, s) && !trialOf(c, s) ? add(c, today, { what: "try-change", about: s.id, before: forEveryone(c, s), after: to, reason }) : c;
+  hasReason(reason) && s.options.includes(to) && to !== forEveryone(c, s) && !trialOf(c, s) ? add(c, today, { what: "try-change", about: s.id, before: forEveryone(c, s), after: to, reason }) : c;
 /** Then for everyone: only the very change that was tried, and still is. */
 export function applyChange(c: Control, s: Setting, trial: number, reason: string, today: Day): Control {
   const e = trialOf(c, s);
-  return e && e.id === trial && hasReason(reason) && mayBe(s, e.after) ? add(c, today, { what: "use-change", about: s.id, before: forEveryone(c, s), after: e.after, reason }) : c;
+  return e && e.id === trial && hasReason(reason) && s.options.includes(e.after) ? add(c, today, { what: "use-change", about: s.id, before: forEveryone(c, s), after: e.after, reason }) : c;
 }
 
 /** Puts a change back in one step, and says so in the same list. */
@@ -133,8 +130,6 @@ export function undo(c: Control, id: number, today: Day): Control {
 }
 
 // ---------------------------------------------------------------- a reason
-export const REASON_LENGTH = 300;
-export const hasReason = (typed: string): boolean => (typed.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 8;
 
 // ----------------------------------------------------- part-hidden addresses
 export function hideEmail(email: string): string {

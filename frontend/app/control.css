@@ -1231,6 +1231,10 @@
     .kc-fact-strong {
       grid-template-columns: 230px minmax(0, 1fr);
     }
+    .kc-fact-strong.kc-fact-acts {
+      grid-template-columns: 230px minmax(0, 1fr) auto;
+      align-items: center;
+    }
     .kc-figures {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -1561,6 +1565,21 @@
     color: var(--kc-soft);
     font-weight: 600;
   }
+  .kc-is-open {
+    color: var(--color-jade-700);
+  }
+  /* A name that opens its own page. */
+  .kc-name-link {
+    padding-block: 12px;
+    color: var(--color-content-brand);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+  }
+  .kc-name-link:hover {
+    text-decoration-color: currentColor;
+  }
   .kc-chapter-number {
     display: inline-block;
     min-width: 2rem;
@@ -1579,6 +1598,13 @@
   }
   .kc-notes:not(:empty) + .kc-course {
     margin-top: 24px;
+  }
+  .kc-course-below {
+    margin-top: 14px;
+    border-top: 1px solid var(--kc-line);
+  }
+  .kc-sheet:has(> .kc-course-below:last-child) {
+    padding-bottom: 0;
   }
   .kc-course-name {
     padding: 24px var(--kc-in) 0;
@@ -1715,6 +1741,140 @@
       padding: 0 16px 22px var(--kc-in);
       font-size: 26px;
       line-height: 32px;
+    }
+  }
+
+  /* One question as its reader sees it: what the child gets, and beside it the rest. */
+  .kc-q {
+    padding-block: 22px 26px;
+    border-top: 1px solid var(--kc-line);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    outline-offset: 6px;
+    scroll-margin-top: 90px;
+  }
+  .kc-part > .kc-q:first-of-type,
+  .kc-part > ul > .kc-q:first-child {
+    margin-top: 16px;
+  }
+  .kc-q-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .kc-q-head > button {
+    margin-left: auto;
+  }
+  .kc-q-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .kc-q-code {
+    margin-right: 6px;
+    color: var(--kc-soft);
+    font: 500 14.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .kc-q-line {
+    margin-top: 6px;
+    color: var(--kc-soft);
+  }
+  .kc-q-line strong {
+    color: var(--color-content);
+  }
+  .kc-q-both {
+    display: grid;
+    gap: 18px 40px;
+    margin-top: 12px;
+  }
+  .kc-q-both > * {
+    min-width: 0;
+  }
+  .kc-q-stem {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  .kc-q-picture {
+    max-width: 100%;
+    height: auto;
+    margin-top: 14px;
+  }
+  .kc-q-options {
+    margin-top: 12px;
+  }
+  .kc-q-options > li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 9px 14px;
+    border-radius: 10px;
+  }
+  .kc-q-options > li > :first-child {
+    flex: 0 0 0.875rem;
+  }
+  .kc-q-right {
+    background: #e7f6ee;
+    font-weight: 700;
+  }
+  .kc-q-tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-jade-700);
+    font-size: 15px;
+  }
+  .kc-q-both dl > div + div {
+    margin-top: 12px;
+  }
+  .kc-q-both dt {
+    color: var(--kc-soft);
+    font-size: 15px;
+  }
+  .kc-q-old {
+    margin-top: 20px;
+    padding: 16px 20px 20px;
+    border-radius: 14px;
+    background: var(--kc-pale);
+  }
+  .kc-read-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin: 12px calc(var(--kc-in) * -1) 0;
+    padding: 22px var(--kc-in);
+    border-top: 1px solid var(--kc-line);
+    background: var(--kc-pale);
+    line-height: 1.5;
+  }
+  .kc-read-foot > [role="alert"] {
+    flex: 1 0 100%;
+  }
+  .kc-sheet:has(> .kc-read-foot:last-child) {
+    padding-bottom: 0;
+  }
+  /* On a phone the button keeps its place beside the code, and the tags go under. */
+  @media (width < 48rem) {
+    .kc-q-tags {
+      flex-basis: 100%;
+      order: 1;
+    }
+  }
+  @media (width >= 60rem) {
+    .kc-q-both {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  /* Four short choices, two by two. */
+  @media (width >= 84rem) {
+    .kc-q-short {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 10px;
     }
   }
 

@@ -89,3 +89,14 @@ def not_simplest(content: dict[str, Any]) -> bool:
         if fraction and gcd(int(fraction[1]), int(fraction[2])) > 1:
             return True
     return False
+
+
+def worth_a_look(content: dict[str, Any]) -> list[str]:
+    """What a script can see. None of it stops anything: a person decides."""
+    found = {
+        "label": bool(label_of(content["stem"])),
+        "answer in question": answer_in_question(content),
+        "answer in hint": answer_in_hint(content),
+        "not simplest": not_simplest(content),
+    }
+    return [name for name, is_so in found.items() if is_so]

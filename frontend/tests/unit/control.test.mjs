@@ -41,7 +41,7 @@ describe("Krama's own record", () => {
       assert.equal(R.sendCode(none, "f02", "f•••••@example.com", bad, T), none, bad);
       assert.equal(R.correctContact(none, "f02", "email", "a", "b", bad, T), none, bad);
     }
-    assert.ok(R.hasReason("उत्तर ठीक नहीं है"), "a reason may be written in Hindi");
+    assert.notEqual(R.readWorry(none, "m-abc-1", "उत्तर ठीक नहीं है", T), none, "a reason may be written in Hindi");
   });
   test("a second tab can't decide the same thing again", () => {
     const first = R.judgeReply(none, "r-1", R.REPLY_RIGHT, "", T);

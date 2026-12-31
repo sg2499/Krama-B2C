@@ -1,5 +1,6 @@
 """Every route says who may call it, and the server holds it to that (F4, F5)."""
 
+import re
 import subprocess
 import sys
 
@@ -43,6 +44,14 @@ SHOULD_BE = {
     ("POST", "/api/control/courses/file/{load_id}/dry-run"): OWNERS,
     ("POST", "/api/control/courses/file/{load_id}/load"): OWNERS,
     ("POST", "/api/control/courses/file/{load_id}/drop"): OWNERS,
+    ("GET", "/api/control/courses/chapters/{chapter_id}"): REVIEWERS,
+    ("GET", "/api/control/courses/chapters/{chapter_id}/skills/{skill_id}"): REVIEWERS,
+    ("POST", "/api/control/courses/chapters/{chapter_id}/skills/{skill_id}/read"): REVIEWERS,
+    ("POST", "/api/control/courses/chapters/{chapter_id}/sign-off"): REVIEWERS,
+    ("POST", "/api/control/courses/chapters/{chapter_id}/open"): OWNERS,
+    ("POST", "/api/control/courses/chapters/{chapter_id}/close"): OWNERS,
+    ("POST", "/api/control/courses/questions/{code}/take-back"): REVIEWERS,
+    ("POST", "/api/control/courses/questions/{code}/bring-back"): REVIEWERS,
 }
 
 
@@ -121,7 +130,9 @@ def one_of_each(add_person, monkeypatch):
 
 def an_address(path: str) -> str:
     """The route with nothing real in it."""
-    return path.replace("{device_id}", "none").replace("{load_id}", "1").replace("{name}", "none")
+    return re.sub(
+        r"\{(\w+)\}", lambda part: "1" if part[1].endswith(("load_id", "chapter_id", "skill_id")) else "none", path
+    )
 
 
 def test_every_staff_route_is_refused_to_each_wrong_role_and_open_to_each_right_one(one_of_each):
@@ -140,7 +151,7 @@ def test_every_staff_route_is_refused_to_each_wrong_role_and_open_to_each_right_
         nobody = person.another()
         said(nobody.request(method, an_address(path), json={}), 401, "SIGNED_OUT")
     # Every route but the open ones and signing out, once for each role.
-    assert asked == 3 * (len(RULES) - len(ANYONE) - len(AT_THE_DOOR) - 1) == 48
+    assert asked == 3 * (len(RULES) - len(ANYONE) - len(AT_THE_DOOR) - 1) == 72
 
 
 def test_a_person_with_two_roles_may_do_what_either_may(add_person):

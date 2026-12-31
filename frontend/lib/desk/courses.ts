@@ -32,6 +32,7 @@ export type Load = {
   report: Report;
 };
 export type ChapterRow = {
+  id: number;
   code: string;
   number: number;
   title: string;
@@ -40,6 +41,12 @@ export type ChapterRow = {
   skills: number;
   enough: number;
   enoughAsWritten: number;
+  isOpen: boolean;
+  signedOffAt: string | null;
+  /** Different in the last file from what is signed off. */
+  changes: number;
+  /** Skills without enough signed-off questions. */
+  short: number;
 };
 export type CoursesPage = {
   courses: { id: number; name: string; chapters: ChapterRow[] }[];

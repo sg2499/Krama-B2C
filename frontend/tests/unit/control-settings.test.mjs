@@ -98,35 +98,31 @@ describe("what it says now is what a child's screens use", () => {
   });
 });
 
-describe("a chapter opens only with all three", () => {
+describe("a chapter opens only with all three, and never in this outline", () => {
   const full = { approved: { done: 30, of: 30 }, signedOffOn: "2026-12-18", skills: { done: 2, of: 2 } };
-  const chapter = (facts) => C.chapterSetting({ id: "x", name: "X", facts });
-  const opens = (facts) => R.tryChange(none, chapter(facts), C.OPEN, WHY, T) !== none;
-  test("each one missing keeps it shut, whoever asks, and it says which", () => {
-    assert.ok(opens(full));
+  test("each one missing is named", () => {
+    assert.deepEqual(C.missing(full), []);
     const lacks = [[{ approved: { done: 29, of: 30 } }, /every question approved/], [{ signedOffOn: null }, /the sign-off, with its date/], [{ skills: { done: 1, of: 2 } }, /enough questions in every skill/]];
     for (const [less, says] of lacks) {
-      const facts = { ...full, ...less };
-      assert.equal(opens(facts), false);
-      assert.deepEqual(C.missing(facts).length, 1);
-      assert.match(chapter(facts).refuse(C.OPEN), says);
+      const gaps = C.missing({ ...full, ...less });
+      assert.equal(gaps.length, 1);
+      assert.match(gaps[0], says);
     }
+    assert.equal(C.missing({ approved: { done: 0, of: 0 }, signedOffOn: "2026-12-18", skills: { done: 0, of: 0 } }).length, 2, "nothing loaded is never all of it done");
   });
-  test("nothing loaded is never all of it done", () => {
-    assert.equal(opens({ approved: { done: 0, of: 0 }, signedOffOn: "2026-12-18", skills: { done: 0, of: 0 } }), false);
-  });
-  test("one that lost a fact while it was being tried can't go to everyone", () => {
-    const c = R.tryChange(none, chapter(full), C.OPEN, WHY, T);
-    assert.equal(R.applyChange(c, chapter({ ...full, signedOffOn: null }), 1, SAW, T), c);
-  });
-  test("no real chapter has a pretend approval, and none can be opened", () => {
+  test("no chapter has a pretend approval, and nothing here opens one", () => {
     const rows = C.realChapters(STEP_SIZE.practise);
     assert.deepEqual(rows.map((r) => r.name), CHAPTERS.map((c) => `${c.number}. ${c.title}`));
-    for (const r of rows) assert.ok(r.facts.approved.done === 0 && r.facts.signedOffOn === null && !opens(r.facts), r.name);
+    for (const r of rows) assert.ok(r.facts.approved.done === 0 && r.facts.signedOffOn === null, r.name);
+    assert.ok(all.every((s) => !/chapter/i.test(`${s.id} ${s.name}`)));
+    assert.doesNotMatch(src("components/control/Learning.tsx") + src("lib/control/course.ts"), /[Ii]nvented/);
   });
-  test("the two invented ones say so, and are in no course", () => {
-    assert.deepEqual(C.INVENTED_CHAPTERS.map((c) => opens(c.facts)), [true, false]);
-    for (const c of C.INVENTED_CHAPTERS) assert.ok(/^Invented/.test(c.name) && !CHAPTERS.some((x) => x.id === c.id));
+  test("a browser that once tried an invented chapter still reads its record, and may undo it", () => {
+    const old = { id: 1, on: T, who: "Krama", what: "try-change", about: "chapter-invented-a", before: "Closed", after: "Open", reason: WHY };
+    const record = R.parseControl(JSON.stringify({ entries: [old] }));
+    assert.equal(record?.entries.length, 1);
+    assert.deepEqual(S.trials(record), []);
+    assert.equal(R.undo(record, 1, T).entries.length, 2);
   });
   test("enough is counted from the steps: every one of them, and two more for a fresh check", () => {
     assert.equal(C.questionsNeeded(STEP_SIZE.practise), 2 + 3 + 1 + 1 + 2 + 2 + 2);

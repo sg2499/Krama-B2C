@@ -69,7 +69,7 @@ def test_a_code_with_no_words_for_a_family_is_used_only_where_no_family_can_be()
     for file in Path("app").rglob("*.py"):
         if file.name in ("staff.py", "staff_sign_in.py", "passwords.py", "errors.py"):
             continue
-        if file.parent.name == "courses" and file.name in ("load.py", "routes.py"):
+        if file.parent.name == "courses" and file.name in ("load.py", "routes.py", "sign_off.py", "chapter_routes.py"):
             continue
         used = set(re.findall(r"\"([A-Z_]{4,})\"", file.read_text(encoding="utf-8")))
         assert not used & only_staff, file

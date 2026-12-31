@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app import control, faults, staff_sign_in
 from app.config import settings
+from app.courses import chapter_routes
 from app.courses import routes as courses
 from app.database import get_db
 from app.front_door import install_front_door
@@ -21,6 +22,7 @@ app.include_router(faults.router)
 app.include_router(staff_sign_in.router)
 app.include_router(control.router)
 app.include_router(courses.router)
+app.include_router(chapter_routes.router)
 
 
 @app.api_route("/api/health", methods=["GET", "HEAD"])

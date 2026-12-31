@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight, X } from "lucide-react";
-import { INVENTED_CHAPTERS, chapterSetting, missing, questionsNeeded, realChapters, type Facts } from "@/lib/control/course";
+import { missing, questionsNeeded, realChapters, type Facts } from "@/lib/control/course";
 import { mostDisputed, mostMissed } from "@/lib/control/insights";
 import { FIXED_RULES, PATH_SETTINGS, practiceNow } from "@/lib/control/settings";
 import { formatDay } from "@/lib/dates";
@@ -37,13 +37,12 @@ function ThreeFacts({ facts }: { facts: Facts }) {
 
 export function Courses() {
   const { control } = useControl();
-  const [done, setDone] = useState<Done>(null);
   const practice = practiceNow(control);
   const chapters = realChapters(practice);
   const loaded = chapters.filter((c) => c.facts.approved.of > 0);
   const empty = chapters.filter((c) => c.facts.approved.of === 0);
   return (
-    <Wide title="Courses" lead="A chapter opens only when it is approved, signed off, and has enough questions in every skill." notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
+    <Wide title="Courses" lead="A chapter opens only when it is approved, signed off, and has enough questions in every skill.">
       <Part title={COURSE_NAME} line={`None of these ${chapters.length} chapters can be opened yet. The academic reviewer signs each one off, on a date. What is loaded is a draft for this outline. Enough means ${questionsNeeded(practice)} different questions in a skill: every step once, and two more for a fresh check.`}>
         <ul className="mt-4">
           {loaded.map((c) => (
@@ -57,15 +56,6 @@ export function Courses() {
         <div className="border-t border-line pt-5">
           <h3 className="text-[1.0625rem] font-bold">Nothing Loaded Yet</h3>
           <ul className="kc-soft mt-2 grid gap-x-6 gap-y-1 leading-normal sm:grid-cols-2 xl:grid-cols-3">{empty.map((c) => <li key={c.id}>{c.name}</li>)}</ul>
-        </div>
-      </Part>
-      <Part title="Two Invented Chapters" line="These show how opening works. They are not part of any course, and no child will ever see them.">
-        <div className="kc-settings mt-2">
-          {INVENTED_CHAPTERS.map((c) => (
-            <SettingCard key={c.id} setting={chapterSetting(c)} onDone={setDone}>
-              <div className="mt-3"><ThreeFacts facts={c.facts} /></div>
-            </SettingCard>
-          ))}
         </div>
       </Part>
     </Wide>

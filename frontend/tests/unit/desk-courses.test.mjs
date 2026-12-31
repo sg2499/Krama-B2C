@@ -53,6 +53,8 @@ describe("the file, before it is sent", () => {
 describe("the page and the server say the same", () => {
   test("every list the server can send has a title and a line, and no other has (T9)", () => {
     const sends = new Set([...server("courses/report.py").matchAll(/lines\["([^"]+)"\]/g)].map(([, name]) => name));
+    // The ones a wording tells by itself are named where they are found.
+    for (const [, name] of /def worth_a_look[^]*?found = \{([^]*?)\}/.exec(server("courses/wording.py"))[1].matchAll(/"([^"]+)":/g)) sends.add(name);
     const said = [...CHANGES, ...WORTH_A_LOOK].map((l) => l.name);
     assert.ok(sends.size > 10);
     assert.deepEqual([...sends].sort(), [...said].sort());

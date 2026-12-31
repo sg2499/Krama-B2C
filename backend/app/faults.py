@@ -91,6 +91,8 @@ CONTROL_PAGES = frozenset(
         "/desk/your-sign-in",
         "/desk/pages-that-broke",
         "/desk/courses",
+        "/desk/courses/[chapter]",
+        "/desk/courses/[chapter]/[skill]",
         "/desk/people",
     ]
 )

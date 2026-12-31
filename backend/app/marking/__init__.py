@@ -4,6 +4,9 @@ scripts/copy_marker.py, and this is the only way in to them.
 No AI marks a child's answer, and nothing here knows who the child is.
 """
 
+import json
+from pathlib import Path
+
 from app.limits import LONGEST_ANSWER
 from app.marking.figures import svg_for
 from app.marking.marker import (
@@ -21,6 +24,7 @@ from app.marking.question import Question
 from app.marking.units import unit_code
 
 __all__ = (
+    "COMMIT",
     "UNIT_RULES",
     "GradeResult",
     "Question",
@@ -35,6 +39,10 @@ __all__ = (
     "svg_for",
     "unit_code",
 )
+
+
+# Which marking this is: the school version's commit it was copied from.
+COMMIT: str = json.loads(Path(__file__).with_name("SOURCE.json").read_text("utf-8"))["commit"]
 
 
 class TooLong(ValueError):

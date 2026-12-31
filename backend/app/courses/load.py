@@ -2,7 +2,7 @@
 
 One file waits at a time. It is read (nothing changes), tried (everything is done
 and then undone), and loaded. A child sees nothing of it: that takes a sign-off and
-an open chapter, and neither is made here.
+an open chapter, and neither is made here (sign_off.py).
 """
 
 import logging
@@ -105,7 +105,7 @@ def waiting(db: Session, load_id: int) -> File:
     return _read(found.packed)
 
 
-def _put_in(db: Session, load_id: int, file: File) -> tuple[Load, Changes]:
+def _put_in(db: Session, load_id: int, file: File, who: str) -> tuple[Load, Changes]:
     """Does everything, and leaves the commit to the caller."""
     hold_courses(db)
     load = db.scalar(select(Load).where(Load.id == load_id).with_for_update())
@@ -120,13 +120,13 @@ def _put_in(db: Session, load_id: int, file: File) -> tuple[Load, Changes]:
         refuse("FILE_NOTHING_NEW")
     if changes.mark != load.changes_mark:
         refuse("FILE_OLD_REPORT")
-    course = _write(db, changes)
+    course = _write(db, changes, who)
     _look_again(db, changes, course)
     return load, changes
 
 
 def try_out(db: Session, load_id: int, file: File) -> None:
-    _put_in(db, load_id, file)
+    _put_in(db, load_id, file, "A dry run")
     db.rollback()
     # Only now is it known that it can be done.
     db.execute(update(Load).where(Load.id == load_id, Load.state == "read").values(state="tried"))
@@ -136,7 +136,7 @@ def try_out(db: Session, load_id: int, file: File) -> None:
 def put_in(db: Session, load_id: int, file: File, who: Staff) -> None:
     if db.scalar(select(Load.state).where(Load.id == load_id)) == "read":
         refuse("FILE_NOT_TRIED")
-    load, changes = _put_in(db, load_id, file)
+    load, changes = _put_in(db, load_id, file, who.name)
     load.state, load.loaded_at, load.loaded_by, load.packed = "loaded", clock.now(), who.name, None
     report = changes.report
     write(
@@ -162,7 +162,7 @@ def drop(db: Session, load_id: int) -> None:
 # --- the writing ------------------------------------------------------------------
 
 
-def _write(db: Session, changes: Changes) -> int:
+def _write(db: Session, changes: Changes, who: str) -> int:
     course, skills = _outline(db, changes)
     now = changes.now
     at = clock.now()
@@ -220,7 +220,7 @@ def _write(db: Session, changes: Changes) -> int:
         db.execute(
             insert(Withdrawal),
             [
-                {"question_id": ids[code], "source": "Curriculum Studio", "why": SENT_BACK, "at": at}
+                {"question_id": ids[code], "source": "Curriculum Studio", "why": SENT_BACK, "at": at, "taken_by": who}
                 for code in changes.take_back
             ],
         )
@@ -265,10 +265,12 @@ def _outline(db: Session, changes: Changes) -> tuple[int, dict[str, int]]:
     skills = {
         f"{named[s.chapter_id]} {s.code}": s for s in db.scalars(select(Skill).where(Skill.chapter_id.in_(named)))
     }
+    for skill in skills.values():
+        skill.in_file = False
     for c in file.chapters:
         for s in c.skills:
             skill = skills.setdefault(f"{c.code} {s.code}", Skill(chapter_id=chapters[c.code].id, code=s.code))
-            skill.number, skill.title = s.sequence, s.title
+            skill.number, skill.title, skill.in_file = s.sequence, s.title, True
             db.add(skill)
     db.flush()
     ids = {name: s.id for name, s in skills.items()}
