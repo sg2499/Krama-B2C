@@ -81,7 +81,7 @@ export function ChangeHistory() {
   const { control } = useControl();
   const [done, setDone] = useState<Done>(null);
   return (
-    <Wide title="Change History" lead="Everything done in Krama Control, newest first. Nothing can be taken out of it. An undone change stays, with a new line that says so." notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
+    <Wide title="Change History" lead="Everything done here, newest first. Nothing can be taken out, and an undone change stays." notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
       <HistoryList entries={control.entries} empty="Nothing has been done yet. Every decision, correction and code sent will be listed here." onDone={setDone} places />
     </Wide>
   );

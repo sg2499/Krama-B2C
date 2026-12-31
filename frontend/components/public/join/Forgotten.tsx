@@ -127,7 +127,7 @@ export function ForgottenNew() {
         />
         <Button type="submit" size="xl" fullWidth>Save the New Password</Button>
       </form>
-      <OutlineNote className="mt-5">the box is filled in already, so you can walk straight through.</OutlineNote>
+      <OutlineNote className="mt-5">the box is filled in already, so you can go straight on.</OutlineNote>
     </SignInStage>
   );
 }

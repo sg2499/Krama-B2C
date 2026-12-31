@@ -34,14 +34,14 @@ describe("a page to read", () => {
   });
   test("what waits for the lawyer says so, and what isn't settled is still said", () => {
     for (const name of ["safety", "privacy", "terms", "refunds"]) assert.match(page(name), /draft=\{LAWYER\}/, name);
-    assert.match(page("money-promise"), /draft="Draft\. These become promises only when the price and the refund rule are settled\."/);
+    assert.match(page("money-promise"), /draft="Draft, until the price and the refund rule are settled"/);
     for (const name of [...READING, "what-you-get"]) assert.match(page(name), /<Undecided>/, name);
     assert.match(PROSE, /Not Decided Yet/);
   });
   test("printed, it is dark words on white", () => {
     const print = css.slice(css.lastIndexOf("@media print"));
     assert.match(print, /\.k-read \{[^}]*background: none;[^}]*color: #000;/);
-    assert.match(print, /\.k-read \.k-night-soft \{[^}]*color: #000;/);
+    assert.match(print, /\.k-read :is\(\.k-night-soft, a, \.k-draft\) \{[^}]*color: #000;/);
   });
 });
 
@@ -59,7 +59,7 @@ describe("How It Works and What You Get", () => {
     assert.match(page("how-it-works"), /STEPS_FOR_PARENTS\.map/);
     assert.match(page("how-it-works"), /ALONE: readonly StepKey\[\] = \["check", "followup"\]/);
   });
-  test("what is open is read from its one list", () => assert.match(page("what-you-get"), /<strong>\{openNow\(\)\}\.<\/strong>/));
+  test("what is open is read from its one list", () => assert.match(page("what-you-get"), /<strong>\{openNow\(\)\}<\/strong>/));
 });
 
 describe("Try One Skill", () => {

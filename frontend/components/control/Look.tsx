@@ -1,72 +1,81 @@
 import { useId } from "react";
+import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { Back } from "@/components/ui/Back";
 import { cn } from "@/lib/utils";
 
 /**
  * What every page of Krama Control is made of, the outline's and the real one
- * (app/control.css). The night holds where you are and what is waiting. One
- * white block holds the work.
+ * (app/control.css). The night holds the page's name, one line about it and its
+ * one button. One white sheet holds everything else, a list beside the work too.
  */
 
-/** The white block. What was just done, and what changes the meaning of the
+/** The white sheet. What was just done, and what changes the meaning of the
  *  whole page, is said at its head: `notes`. */
 export function Sheet({ label, notes, className, children }: { label?: string; notes?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
-    <div role={label ? "region" : undefined} aria-label={label} className={cn("on-paper k-stand kc-sheet", className)}>
+    <div role={label ? "region" : undefined} aria-label={label} className={cn("on-paper kc-sheet", className)}>
       {notes ? <div className="kc-notes">{notes}</div> : null}
       {children}
-      <span aria-hidden className="k-stand-end" />
     </div>
   );
 }
 
-/** A page whose work needs the whole width: a table, or two columns of facts. */
-export function Wide({ title, lead, up, beside, notes, label, children }: {
+type Heading = {
   title: string;
+  /** One line about the page. More than that belongs on the sheet. */
   lead?: React.ReactNode;
   /** The way back up. */
   up?: { href: string; name: string };
   /** A box or a button at the end of the title's line. */
   beside?: React.ReactNode;
+};
+function Top({ title, lead, up, beside }: Heading) {
+  return (
+    <div className="on-ink kc-top">
+      {up ? <div className="kc-up"><Back href={up.href} onNight>{up.name}</Back></div> : null}
+      <h1 className="kc-title">{title}</h1>
+      {lead ? <div className="kc-lead">{lead}</div> : null}
+      {beside ? <div className="kc-finder">{beside}</div> : null}
+    </div>
+  );
+}
+
+/** A page whose work needs the whole sheet: a table, or two columns of facts. */
+export function Wide({ notes, label, below, children, ...top }: Heading & {
+  notes?: React.ReactNode;
+  label?: string;
+  /** A second sheet, for what is only to read. */
+  below?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="kc-page">
+      <Top {...top} />
+      <Sheet label={label} notes={notes}>{children}</Sheet>
+      {below ? <Sheet>{below}</Sheet> : null}
+    </section>
+  );
+}
+
+/** A page with a pale pane beside its work: a list to choose from, or what
+ *  can't be changed. Both stand on the one sheet. */
+export function Beside({ side, after, notes, label, children, ...top }: Heading & {
+  side?: React.ReactNode;
+  /** Read after the work, and on a wide window at the foot of the pane. */
+  after?: React.ReactNode;
   notes?: React.ReactNode;
   label?: string;
   children: React.ReactNode;
 }) {
   return (
     <section className="kc-page">
-      <div className="on-ink kc-top">
-        {up ? <div className="kc-up"><Back href={up.href} onNight>{up.name}</Back></div> : null}
-        <h1 className="kc-title">{title}</h1>
-        {lead ? <div className="kc-lead">{lead}</div> : null}
-        {beside ? <div className="kc-finder">{beside}</div> : null}
-      </div>
-      <Sheet label={label} notes={notes}>{children}</Sheet>
-    </section>
-  );
-}
-
-/** A page with something in the night beside its white block. */
-export function Beside({ title, lead, side, after, notes, label, children, className }: {
-  title: string;
-  lead?: React.ReactNode;
-  side?: React.ReactNode;
-  /** Read after the block, and on a wide window under `side`. */
-  after?: React.ReactNode;
-  notes?: React.ReactNode;
-  label?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <section className={cn("kc-page kc-beside", className)}>
-      <div className="on-ink kc-side">
-        <h1 className="kc-title">{title}</h1>
-        {lead ? <div className="kc-lead">{lead}</div> : null}
-        {side}
-      </div>
-      <Sheet label={label} notes={notes}>{children}</Sheet>
-      {after ? <div className="on-ink kc-after">{after}</div> : null}
+      <Top {...top} />
+      <Sheet label={label} notes={notes} className="kc-panes">
+        {side ? <div className="kc-pane">{side}</div> : null}
+        <div className="kc-work">{children}</div>
+        {after ? <div className="kc-pane kc-pane-foot">{after}</div> : null}
+      </Sheet>
     </section>
   );
 }
@@ -84,7 +93,23 @@ export function Alone({ title, children, ways }: { title: string; children: Reac
   );
 }
 
-/** One part of a white block, under its own name. */
+/** Several counts at the head of a sheet, side by side. Each opens what it counts. */
+export function Totals({ items }: { items: readonly { name: string; count: number; href: string; first?: boolean }[] }) {
+  return (
+    <ul className="kc-totals">
+      {items.map(({ name, count, href, first }) => (
+        <li key={name}>
+          <Link href={href} className={cn("kc-total", first && count > 0 && "on-ink kc-total-first")}>
+            <span className="kc-total-name">{name}</span>{" "}
+            <span className="kc-total-number">{count}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One part of a sheet, under its own name. */
 export function Part({ title, count, line, children, className }: { title: string; count?: number; line?: React.ReactNode; children: React.ReactNode; className?: string }) {
   const id = useId();
   return (
@@ -122,6 +147,12 @@ export function Pips({ done, of, missed = false }: { done: number; of: number; m
   );
 }
 
+/** So much of the whole, as one bar: gold once all of it is there. The number
+ *  beside it says it in words, so this is only for the eye. */
+export function Bar({ done, of }: { done: number; of: number }) {
+  return <span aria-hidden className={cn("kc-bar-of", of > 0 && done === of && "kc-bar-all")} style={{ "--kc-part": of ? done / of : 0 } as React.CSSProperties} />;
+}
+
 /** Rows of facts. */
 export function Facts({ children }: { children: React.ReactNode }) {
   return <dl className="kc-facts">{children}</dl>;
@@ -136,17 +167,27 @@ export function Fact({ name, action, strong = false, children }: { name: React.R
   );
 }
 
+/** A column's name, and what the whole column comes to. `unseen`: the name is
+ *  only heard, because something else stands in its place. */
+export type Head = string | { name: string; unseen?: boolean; end?: boolean; total?: React.ReactNode; of?: React.ReactNode };
+
 /** A real table on a wide window. On a phone each row is a small card, and each
  *  cell says its own name. The roles are written out, because a browser may
  *  forget what a table is once its rows are laid out another way. */
-export function Table({ label, heads, tall = false, children }: { label: string; heads: readonly (string | { name: string; end: true })[]; tall?: boolean; children: React.ReactNode }) {
+export function Table({ label, heads, tall = false, children }: { label: string; heads: readonly Head[]; tall?: boolean; children: React.ReactNode }) {
   return (
     <table role="table" aria-label={label} className={cn("kc-table", tall && "kc-table-tall")}>
       <thead role="rowgroup">
         <tr role="row">
           {heads.map((head, i) => {
-            const name = typeof head === "string" ? head : head.name;
-            return name ? <th key={i} role="columnheader" scope="col" className={typeof head === "string" ? undefined : "kc-to-end"}>{name}</th> : <td key={i} role="cell" />;
+            const { name, unseen, end, total, of } = typeof head === "string" ? { name: head } as Exclude<Head, string> : head;
+            if (!name) return <td key={i} role="cell" />;
+            return (
+              <th key={i} role="columnheader" scope="col" className={end ? "kc-to-end" : undefined}>
+                {unseen ? <span className="sr-only">{name}</span> : name}
+                {total === undefined ? null : <>{" "}<span className="kc-head-total">{total}{of === undefined ? null : <>{" "}<span className="kc-head-of">of {of}</span></>}</span></>}
+              </th>
+            );
           })}
         </tr>
       </thead>

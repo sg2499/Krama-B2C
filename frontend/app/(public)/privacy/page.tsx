@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacy Notice" };
 
 export default function Privacy() {
   return (
-    <Page title="Privacy Notice" lead="The formal page. The plain one is Safety and Your Child’s Data, and the two must always agree." draft={LAWYER} also={<Link href="/safety">Read the Plain Page</Link>}>
+    <Page title="Privacy Notice" lead={<>The formal page. The plain one is <Link href="/safety">Safety and Your Child’s Data</Link>, and the two must always agree.</>} draft={LAWYER}>
       <Part title="Who We Are">
         <p>Krama Home is made by {COMPANY_NAME}. The company’s full name, address and the person to write to will be here.</p>
       </Part>

@@ -22,14 +22,15 @@ export function BuddyWords() {
   return (
     <Wide
       title="What the Buddy Can Say"
-      lead="Every line in this outline, in English and Hinglish. All of them are drafts: the academic reviewer has not approved one yet. A hint is not here, because the Buddy reads it out from the course, word for word."
+      lead="Every line, in English and Hinglish. All of them are drafts."
       up={{ href: "/control/settings/buddy", name: "Buddy" }}
       beside={<Find label="Find a Line" hint="Any words in it, or when it is said" value={typed} onChange={(v) => {
         setTyped(v);
         setShown(AT_ONCE);
       }} maxLength={80} />}
     >
-      <div className="pt-6">
+      <p className="pt-6 leading-normal">The academic reviewer has not approved one yet. A hint is not here, because the Buddy reads it out from the course, word for word.</p>
+      <div className="pt-5">
         <ChoiceChips<WordGroup | "all"> legend="When It Is Said" name="when" options={[{ value: "all", label: "All" }, ...GROUPS.map((g) => ({ value: g.id, label: g.name }))]} selected={[group]} onToggle={(g) => {
           setGroup(g);
           setShown(AT_ONCE);

@@ -40,7 +40,7 @@ function WithBuddy() {
         <div className={cn("on-ink k-pal", care && "k-pal-quiet")}>
           {care ? null : <BuddyLarge mood={lock ? "waiting" : "ready"} moods={FACES} className="k-pal-face" />}
           <h1 className="k-pal-name">Krama Buddy</h1>
-          <p className="k-night-soft k-pal-line">An AI, with you at every step. Your parents can read this.</p>
+          <p className="k-night-soft k-pal-line">An AI. Your parents can read this.</p>
           <div className="k-pal-language">
             <ChoiceChips<Language>
               legend="Language the Buddy uses"

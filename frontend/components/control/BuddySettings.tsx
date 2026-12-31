@@ -10,7 +10,7 @@ import { countLines, everyWord } from "@/lib/control/words";
 import { formatDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useControl } from "./ControlStore";
-import { Beside, DoneNote, NO_NAMES, Part, ReasonDialog, Tag, type Done } from "./Parts";
+import { DoneNote, NO_NAMES, Part, ReasonDialog, Tag, Wide, type Done } from "./Parts";
 import { NotFollowedYet, SettingCard, Settled } from "./Settings";
 
 const POINTS = "grid list-disc gap-2 pl-5 marker:text-saffron-600";
@@ -21,7 +21,8 @@ export function BuddySettings() {
   const [done, setDone] = useState<Done>(null);
   const lines = useMemo(() => countLines(everyWord()), []);
   return (
-    <Beside title="Buddy" lead="What Krama sets for every child who has the Buddy." side={<Switch key={buddySwitch(control).choice} onDone={setDone} />} notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
+    <Wide title="Buddy" lead="What Krama sets for every child who has the Buddy." notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
+      <Switch key={buddySwitch(control).choice} onDone={setDone} />
       <Part title="Limits">
         <NotFollowedYet />
         <div className="kc-settings mt-1"><SettingCard setting={BUDDY_LIMIT} onDone={setDone} /></div>
@@ -39,7 +40,7 @@ export function BuddySettings() {
           <ChevronRight className="h-5 w-5 shrink-0 text-content-brand" aria-hidden />
         </Link>
       </Part>
-    </Beside>
+    </Wide>
   );
 }
 
@@ -51,16 +52,17 @@ function Switch({ onDone }: { onDone: (d: Done) => void }) {
   const yes = view.families.filter((f) => f.buddy === "on").length;
   return (
     <>
-      <section aria-labelledby="switch" className={cn("k-stand kc-switch", on ? "k-stand-gold" : "on-ink k-stand-ink")}>
-        <h2 id="switch" className="font-bold">The Buddy for Everyone</h2>
+      <section aria-labelledby="switch" className={cn("kc-switch", on ? "kc-switch-on" : "on-ink kc-switch-off")}>
+        <h2 id="switch" className="kc-switch-name">The Buddy for Everyone</h2>
         {/* The word stands large; a person who hears the page is told all of it. */}
         <p className="kc-switch-word"><span aria-hidden>{on ? "On" : "Off"}</span><span className="sr-only">{on ? "On" : "Off for Everyone"}</span></p>
-        <p className="mt-2.5 font-medium">
-          {on ? `${yes} of ${view.families.length} parents said yes. Turning it off is for emergencies, and works at once.` : `Since ${formatDay(entry!.on)}. No child can write to it, whatever their parent answered.`}
-        </p>
-        {on ? null : <p className="mt-2 [overflow-wrap:anywhere]">Written: {entry!.reason}</p>}
-        <Button variant="secondary" size="desk" className={cn("mt-5", on && "border-coral-600 text-coral-800 hover:border-coral-700 hover:bg-coral-50 hover:text-coral-800")} onClick={() => setAsking(true)}>{on ? "Turn It Off for Everyone" : "Turn It On Again"}</Button>
-        <span aria-hidden className="k-stand-end" />
+        <div className="kc-switch-words">
+          <p className="font-medium">
+            {on ? `${yes} of ${view.families.length} parents said yes. Turning it off is for emergencies, and works at once.` : `Since ${formatDay(entry!.on)}. No child can write to it, whatever their parent answered.`}
+          </p>
+          {on ? null : <p className="[overflow-wrap:anywhere]">Written: {entry!.reason}</p>}
+        </div>
+        <Button variant="secondary" size="desk" className={cn("kc-switch-act", on && "border-coral-600 text-coral-800 hover:border-coral-700 hover:bg-coral-50 hover:text-coral-800")} onClick={() => setAsking(true)}>{on ? "Turn It Off for Everyone" : "Turn It On Again"}</Button>
       </section>
       {asking ? (
         <ReasonDialog

@@ -26,21 +26,24 @@ function PeopleList() {
   const { me } = useDesk();
   const { answer, load } = useAnswer<Person[]>("/api/control/people");
   return (
-    <Wide title="People at Krama" lead="Everyone who can sign in to Krama Control. People are added, changed and switched off on the server, never from this page, so an open screen can’t let anybody in.">
+    <Wide title="People at Krama" lead="Everyone who can sign in here. They are added, changed and switched off only on the server.">
       {answer?.ok ? (
-        <Table tall label="People at Krama" heads={["Name", "Role", "Sign-In", { name: "Last Signed In", end: true }]}>
-          {answer.data.map((p) => (
-            <Row key={p.id}>
-              <Named>
-                <span className="block font-bold">{p.name}{p.signInName === me.signInName ? " (you)" : ""}</span>
-                <span className="kc-soft block">Signs in as {p.signInName}</span>
-              </Named>
-              <Cell>{rolesSaid(p.roles)}</Cell>
-              <Cell className="max-md:mt-1.5"><Tag tone={p.state === "off" ? "dark" : p.state === "ready" ? "plain" : "waiting"}>{STATES[p.state]}</Tag></Cell>
-              <Cell end label={p.lastSignedInAt ? "Last signed in" : undefined}>{p.lastSignedInAt ? formatMoment(p.lastSignedInAt) : "Never signed in"}</Cell>
-            </Row>
-          ))}
-        </Table>
+        <>
+          <Table tall label="People at Krama" heads={["Name", "Role", "Sign-In", { name: "Last Signed In", end: true }]}>
+            {answer.data.map((p) => (
+              <Row key={p.id}>
+                <Named>
+                  <span className="block font-bold">{p.name}{p.signInName === me.signInName ? " (you)" : ""}</span>
+                  <span className="kc-soft block">Signs in as {p.signInName}</span>
+                </Named>
+                <Cell>{rolesSaid(p.roles)}</Cell>
+                <Cell className="max-md:mt-1.5"><Tag tone={p.state === "off" ? "dark" : p.state === "ready" ? "plain" : "waiting"}>{STATES[p.state]}</Tag></Cell>
+                <Cell end label={p.lastSignedInAt ? "Last signed in" : undefined}>{p.lastSignedInAt ? formatMoment(p.lastSignedInAt) : "Never signed in"}</Cell>
+              </Row>
+            ))}
+          </Table>
+          <p className="kc-foot-note">Nobody is added or changed on this page, so an open screen can’t let anybody in.</p>
+        </>
       ) : (
         <Waiting refusal={answer ? answer.refusal : null} load={load} />
       )}
@@ -61,7 +64,7 @@ function HistoryLines() {
   const lines = answer?.ok ? [...answer.data.lines, ...(older?.lines ?? [])] : [];
   const more = answer?.ok ? (older ?? answer.data).more : false;
   return (
-    <Wide title="Change History" lead="Every change made to Krama Control, newest first. Nothing on these pages, and nothing the server does, changes a line or takes one out.">
+    <Wide title="Change History" lead="Every change, newest first. No page, and nothing the server does, changes a line or takes one out.">
       {answer?.ok ? (
         <>
           {lines.length ? (
@@ -114,7 +117,7 @@ const orNot = (part: string, otherwise: string) => (part === "other" ? otherwise
 function BrokenList() {
   const { answer, load } = useAnswer<Broken[]>("/api/control/faults");
   return (
-    <Wide title="Pages That Broke" lead="When a page of Krama Control breaks, it says so here: which page and which kind of fault, never who was using it. The families’ pages don’t report yet.">
+    <Wide title="Pages That Broke" lead="Which page of Krama Control broke, and how. Never who was using it. The families’ pages don’t report yet.">
       {answer?.ok ? (
         answer.data.length ? (
           <Table tall label="Pages That Broke" heads={["Page", "Fault", "Version", { name: "When", end: true }]}>

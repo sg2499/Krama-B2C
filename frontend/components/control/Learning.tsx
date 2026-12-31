@@ -43,8 +43,8 @@ export function Courses() {
   const loaded = chapters.filter((c) => c.facts.approved.of > 0);
   const empty = chapters.filter((c) => c.facts.approved.of === 0);
   return (
-    <Wide title="Courses" lead="A chapter opens to children only when all three are true: its questions are approved, the academic reviewer has signed it off on a date, and every skill has enough questions." notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
-      <Part title={COURSE_NAME} line={`None of these ${chapters.length} chapters can be opened yet. What is loaded is a draft for this outline. Enough means ${questionsNeeded(practice)} different questions in a skill: every step once, and two more for a fresh check.`}>
+    <Wide title="Courses" lead="A chapter opens only when it is approved, signed off, and has enough questions in every skill." notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
+      <Part title={COURSE_NAME} line={`None of these ${chapters.length} chapters can be opened yet. The academic reviewer signs each one off, on a date. What is loaded is a draft for this outline. Enough means ${questionsNeeded(practice)} different questions in a skill: every step once, and two more for a fresh check.`}>
         <ul className="mt-4">
           {loaded.map((c) => (
             <li key={c.id} className="border-t border-line py-5">
@@ -78,12 +78,12 @@ export function ThePath() {
   return (
     <Beside
       title="The Path"
-      lead="How a child moves through a skill. Some of it is a promise to parents, and some of it Krama may change."
+      lead="How a child moves through a skill. Some of it is a promise to parents. The rest Krama may change."
       notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}
       side={
         <>
-          <h2 className="kc-h2 mt-7">Fixed</h2>
-          <p className="kc-lead">These can’t be changed here. The public pages promise them, and every Proof Page rests on them.</p>
+          <h2 className="kc-h2">Fixed</h2>
+          <p className="kc-soft mt-1.5 leading-normal">These can’t be changed here. The public pages promise them, and every Proof Page rests on them.</p>
           <dl className="kc-fixed">{FIXED_RULES.map(({ name, line }) => <div key={name}><dt>{name}</dt><dd>{line}</dd></div>)}</dl>
         </>
       }

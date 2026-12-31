@@ -68,15 +68,16 @@ type Says<T> = {
   short: (item: T) => { words: string; line: string };
 };
 
-/** A page of things to look at: the lists in the night, and one of them open. */
+/** A page of things to look at: the lists in the pale pane, and one of them open. */
 function Review<T extends Reviewed>({ says, one, title, lead, first, after, notes, onChoose, children }: {
   says: Says<T>;
   one: ReturnType<typeof useOne<T>>;
   title: string;
   lead: string;
-  /** Between the title and what waits. */
+  /** Said before what waits. */
   first?: React.ReactNode;
-  after?: React.ReactNode;
+  /** What a person who works here has to know, at the foot of the pane. */
+  after: React.ReactNode;
   notes: React.ReactNode;
   onChoose: () => void;
   /** `onward`: the button to the next one that waits, once this one is done. */
@@ -89,7 +90,7 @@ function Review<T extends Reviewed>({ says, one, title, lead, first, after, note
   const { waiting, done, item, group, at, before, next } = one.now;
   const list = (name: string, of: readonly T[]) => (
     <>
-      <h2 className="kc-h2 mt-6">{name}{" "}<span className="kc-count">{of.length}</span></h2>
+      <h2 className="kc-h2">{name}{" "}<span className="kc-count">{of.length}</span></h2>
       {of.length ? (
         <ul aria-label={name} className="kc-queue">
           {of.map((i) => {
@@ -97,7 +98,7 @@ function Review<T extends Reviewed>({ says, one, title, lead, first, after, note
             return (
               <li key={i.key}>
                 <button type="button" aria-current={i.key === one.key ? "true" : undefined} onClick={() => choose(i.key)}>
-                  <strong className="line-clamp-2">{words}</strong>
+                  <strong className="line-clamp-1">{words}</strong>
                   <span className="kc-queue-line">{line}</span>
                 </button>
               </li>
@@ -115,8 +116,8 @@ function Review<T extends Reviewed>({ says, one, title, lead, first, after, note
       title={title}
       lead={lead}
       notes={notes}
-      side={<>{first}<div className="kc-waiting">{list(says.waitingName, waiting)}</div></>}
-      after={done.length || after ? <>{done.length ? <div className="-mt-6 mb-7">{list(says.doneName, done)}</div> : null}{after}</> : null}
+      side={<>{first}<div className={first ? "kc-waiting mt-6" : "kc-waiting"}>{list(says.waitingName, waiting)}</div></>}
+      after={<>{done.length ? <div className="kc-list">{list(says.doneName, done)}</div> : null}{after}</>}
     >
       {item ? (
         <>
@@ -206,7 +207,7 @@ export function WorryingMessages() {
         one={one}
         onChoose={() => setDone(null)}
         title="Worrying Messages"
-        lead="What a child wrote when the Buddy heard that they may be hurt or in danger. These come before everything else."
+        lead="What a child wrote when the Buddy heard they may be hurt or in danger. These come before everything else."
         says={{
           waitingName: "To Read",
           doneName: "Read",
@@ -221,7 +222,7 @@ export function WorryingMessages() {
           <div className="kc-undecided">
             <p className="font-bold">Not Decided Yet</p>
             <p className="mt-1">Who at Krama must act, how fast, whether a parent is told, and when the law asks us to report it. Our lawyer will settle this before any child joins.</p>
-            <p className="mt-1.5 font-bold text-saffron-200">Until then, don’t contact the family from here.</p>
+            <p className="mt-1.5 font-bold text-coral-800">Until then, don’t contact the family from here.</p>
           </div>
         }
         after={<p>The Buddy listens with a list of words, and the list misses things. <strong className="font-bold">An empty page doesn’t mean that every child is safe.</strong> In this outline the messages come only from what is typed on the sample child’s screens in this browser. None is invented.</p>}
@@ -294,7 +295,7 @@ export function FlaggedReplies() {
         one={one}
         onChoose={() => setDone(null)}
         title="Flagged Replies"
-        lead="Replies of the Buddy’s that a child or a parent said don’t look right. The words that need changing go to the academic reviewer. Nobody edits a child’s record."
+        lead="Replies of the Buddy’s that a child or a parent said don’t look right."
         says={{
           waitingName: "To Judge",
           doneName: "Judged",
@@ -305,7 +306,7 @@ export function FlaggedReplies() {
           label: (r) => `Flagged reply, ${dayAndAge(r.on, view.today)}`,
           short: (r) => ({ words: words(r.wrote, r.family, false), line: r.done ? r.done.after : `Written ${dayAndAge(r.on, view.today)}` }),
         }}
-        after={<p>Where you see {HIDDEN}, Krama took out a name it knows. A child may still have written another one.</p>}
+        after={<><p>The words that need changing go to the academic reviewer. Nobody edits a child’s record.</p><p>Where you see {HIDDEN}, Krama took out a name it knows. A child may still have written another one.</p></>}
         notes={
           <>
             <CantRead />
@@ -361,7 +362,7 @@ export function DisputedQuestions() {
         one={one}
         onChoose={() => setDone(null)}
         title="Disputed Questions"
-        lead="Questions a child said look wrong. A child’s mark never changes here: fixed rules mark every answer, and a question that is wrong is taken out for everyone."
+        lead="Questions a child said look wrong. A child’s mark never changes here."
         says={{
           waitingName: "To Settle",
           doneName: "Settled",
@@ -372,6 +373,7 @@ export function DisputedQuestions() {
           label: (d) => `Disputed question, ${dayAndAge(d.on, view.today)}`,
           short: (d) => ({ words: d.reason, line: [d.skill, d.done ? d.done.after : ago(d.on, view.today)].filter(Boolean).join(", ") }),
         }}
+        after={<p>Fixed rules mark every answer. A question that is wrong is taken out for everyone.</p>}
         notes={
           <>
             <CantRead />

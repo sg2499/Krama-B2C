@@ -76,12 +76,12 @@ export default function Account() {
             <Link href="/safety">Safety and Your Child’s Data</Link>
           </div>
         </div>
-        <section aria-labelledby="parents" className="k-gate">
+        <section aria-labelledby="parents" className="k-flat k-gate">
           <h2 id="parents" className="k-gate-title">
             <Lock className="h-6 w-6 shrink-0 text-content-brand" aria-hidden />
             For Parents
           </h2>
-          <p className="mt-2 leading-normal text-content-muted">These need a code sent to {PARENT.firstName}’s own email, so a child can’t do them alone.</p>
+          <p className="mt-2 leading-normal text-content-muted">A code goes to {PARENT.firstName}’s own email, so a child can’t do these alone.</p>
           <ul className="k-gate-list">
             {PARENT_ACTIONS.map((a) => (
               <li key={a.id}>
@@ -99,7 +99,6 @@ export default function Account() {
           {!withBuddy && chat.length ? (
             <Link href="/buddy" className="mt-2 inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Read the Old Messages</Link>
           ) : null}
-          <span aria-hidden className="k-gate-end" />
         </section>
       </div>
       {action ? <ParentCode key={action.id} action={action} onClose={() => setAction(null)} /> : null}

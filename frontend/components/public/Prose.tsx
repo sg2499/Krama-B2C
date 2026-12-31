@@ -7,18 +7,17 @@ import { Contents } from "./Contents";
 const idOf = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /**
- * A page of plain words: its name in the night on the left, and the words on one
- * white block. A page of four parts or more lists them beside the block. The
- * list is made from the parts themselves, so it can't name one that isn't there.
+ * A page of plain words: its name and one line about it, then the words on one
+ * white sheet with the same two edges. A page of four parts or more lists them in
+ * a pale pane of that sheet. The list is made from the parts themselves, so it
+ * can't name one that isn't there.
  */
-export function Page({ title, lead, draft, note, also, promises = false, children }: {
+export function Page({ title, lead, draft, note, promises = false, children }: {
   title: string;
-  lead: string;
+  lead: React.ReactNode;
   draft?: string;
-  /** Said first, on the head of the block, and not one of the parts. */
+  /** Said first, across the head of the sheet, and not one of the parts. */
   note?: React.ReactNode;
-  /** One way on, under the name of the page. */
-  also?: React.ReactNode;
   /** Few words in each part, so they are larger. */
   promises?: boolean;
   children: React.ReactNode;
@@ -27,23 +26,31 @@ export function Page({ title, lead, draft, note, also, promises = false, childre
     .filter((child) => isValidElement<{ title: string }>(child) && child.type === Part)
     .map((child) => (child as React.ReactElement<{ title: string }>).props.title)
     .map((name) => ({ id: idOf(name), title: name }));
+  const listed = parts.length > 3;
   return (
     <div className="on-ink k-night k-under-top k-read">
-      <div className="k-row">
-        <div className="k-read-side">
-          <h1 className="k-read-title">{title}</h1>
-          <p className="k-lead k-night-soft k-read-lead">{lead}</p>
-          {draft ? <DraftNote className="mt-5 text-[0.9375rem]">{draft}</DraftNote> : null}
-          {also ? <p className="k-read-also">{also}</p> : null}
-          {parts.length > 3 ? <Contents of={title} parts={parts} /> : null}
-        </div>
-        <div className={cn("on-paper k-stand k-read-sheet", promises && "k-read-promises")}>
+      <div className="k-edge">
+        <Heading title={title} lead={lead}>{draft ? <DraftNote>{draft}</DraftNote> : null}</Heading>
+        <div className={cn("on-paper k-flat", listed && "k-read-listed", promises && "k-read-promises")}>
           {note ? <div className="k-read-note">{note}</div> : null}
-          {children}
-          <span aria-hidden className="k-stand-end" />
+          {listed ? <Contents of={title} parts={parts} /> : null}
+          <div className="k-read-body">{children}</div>
         </div>
       </div>
     </div>
+  );
+}
+
+/** The name of a page and one line about it, over the sheet that holds the rest. */
+export function Heading({ title, lead, children }: { title: string; lead?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <header className="k-heading">
+      <div className="min-w-0">
+        <h1>{title}</h1>
+        {lead ? <p className="k-night-soft">{lead}</p> : null}
+      </div>
+      {children}
+    </header>
   );
 }
 
@@ -51,7 +58,7 @@ export const LAWYER = "Draft. Waiting for our lawyer.";
 
 export function DraftNote({ children, className }: { children: string; className?: string }) {
   return (
-    <p className={cn("flex w-fit items-start gap-2.5 rounded-2xl border border-saffron-300 bg-saffron-100 px-4 py-2.5 font-semibold text-saffron-900", className)}>
+    <p className={cn("k-draft", className)}>
       <FilePenLine className="mt-1 h-4 w-4 shrink-0" aria-hidden />
       <span>{children}</span>
     </p>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Refunds" };
 
 export default function Refunds() {
   return (
-    <Page title="Refunds" lead="How to ask for your money back, and what happens next." draft={LAWYER} also={<Link href="/money-promise">Read Our Money Promise</Link>}>
+    <Page title="Refunds" lead={<>How to ask for your money back, and what happens next. See also <Link href="/money-promise">Our Money Promise</Link>.</>} draft={LAWYER}>
       <Part title="How to Ask">
         <p>Open your child’s account, choose Plan and Payments, and press Ask for a Refund. A code comes to you, so a child can’t do it by accident. There is no phone call.</p>
       </Part>

@@ -12,7 +12,7 @@ import { NotFollowedYet, SettingCard, Settled } from "./Settings";
 export function Plans() {
   const { view } = useControl();
   return (
-    <Wide title="Plans" lead="What a family will pay for. Nothing can be sold until the price, the free period and the refund rule are decided.">
+    <Wide title="Plans" lead="Nothing can be sold until the price, the free period and the refund rule are decided.">
       <Part title="Not Decided Yet">
         <Settled rows={[
           { name: "The Price", line: "Decided when payments are built.", tag: "Not Decided" },
@@ -34,7 +34,7 @@ export function Plans() {
   );
 }
 
-/** Every notice in the night, and the open one on the white block. */
+/** Every notice in the pale pane, and the open one beside it. */
 export function Notices() {
   const { control } = useControl();
   const [done, setDone] = useState<Done>(null);
@@ -56,7 +56,7 @@ export function Notices() {
       lead="Everything Krama can tell a parent, and the words. By email first. WhatsApp comes later."
       notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}
       side={
-        <ul aria-label="Notices" className="kc-queue kc-waiting-list mt-6">
+        <ul aria-label="Notices" className="kc-queue kc-waiting-list">
           {NOTICES.map((x, i) => (
             <li key={x.id}>
               <button type="button" aria-current={i === open ? "true" : undefined} onClick={() => go(i)}>
