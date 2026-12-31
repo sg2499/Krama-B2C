@@ -25,7 +25,7 @@ function opens(host, path) {
 }
 const pages = readdirSync(join(ROOT, "app"), { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile() && e.name === "page.tsx")
-  .map((e) => `/${relative(join(ROOT, "app"), e.parentPath).split(sep).filter((p) => p && !p.startsWith("(")).join("/")}`.replace(/\[\.{3}\w+\]|\[\w+\]/g, "anything"));
+  .map((e) => `/${relative(join(ROOT, "app"), e.parentPath).split(sep).filter((p) => p && !p.startsWith("(")).join("/")}`.replace(/\[(?:chapter|skill)\]/g, "12").replace(/\[\.{3}\w+\]|\[\w+\]/g, "anything"));
 const isDesk = (p) => /^\/desk(\/|$)/.test(p);
 const isControl = (p) => /^\/control(\/|$)/.test(p);
 
@@ -39,6 +39,10 @@ describe("one website, three addresses", () => {
     for (const p of pages) assert.equal(opens(CONTROL, p), p === "/" ? "/desk" : isDesk(p) ? p : "/desk/not-here", p);
     for (const p of ["/deskx", "/desks/people", "/today/desk", "/xdesk", "/robots.txt", "/icon.svgx", "/nothing"]) assert.equal(opens(CONTROL, p), "/desk/not-here", p);
     for (const p of ["/_next/static/chunks/a.js", "/icon.svg", "/favicon.ico", "/apple-icon.png"]) assert.equal(opens(CONTROL, p), p, p);
+  });
+  test("one chapter and one skill have a number, and anything else is a real \"not here\"", () => {
+    for (const p of ["/desk/courses", "/desk/courses/7", "/desk/courses/7/225"]) assert.equal(opens(CONTROL, p), p);
+    for (const p of ["/desk/courses/CH01", "/desk/courses/7/x", "/desk/courses/7/225/1", "/desk/courses/1.5", "/desk/courses/1234567890", "/desk/courses/7x"]) assert.equal(opens(CONTROL, p), "/desk/not-here", p);
   });
   test("no other address opens the real Krama Control", () => {
     for (const host of [...OUTLINE, FAMILIES, ...STRANGERS])

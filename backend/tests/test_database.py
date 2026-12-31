@@ -58,6 +58,36 @@ def test_each_step_can_be_taken_back(from_nothing):
         command.upgrade(ALEMBIC, step)
 
 
+def test_the_sign_off_step_keeps_the_rows_it_finds(from_nothing):
+    command.upgrade(ALEMBIC, "0003")
+    run("insert into courses (board, class_level, subject, name) values ('ICSE', '3', 'M', 'A')")
+    run("insert into chapters (course_id, code, number, title) values (1, 'CH01', 1, 'A')")
+    run("insert into skills (chapter_id, code, number, title) values (1, 'S01', 1, 'A')")
+    run("insert into questions (code, skill_id) select 'Q' || n, 1 from generate_series(1, 3) n")
+    run(
+        "insert into question_versions (question_id, number, content, content_mark) "
+        "select id, n, '{}', 'x' from questions, generate_series(1, 2) n"
+    )
+    run(
+        "insert into withdrawals (question_id, source, why, at, back_at) values "
+        "(1, 'Curriculum Studio', 'a', now(), null), (2, 'Krama', 'b', now(), null), (3, 'Krama', 'c', now(), now())"
+    )
+    command.upgrade(ALEMBIC, "head")
+    found = run("select question_id, why, taken_by, back_by, back_version_id from withdrawals order by 1").all()
+    newest = run("select max(id) from question_versions where question_id = 3").scalar()
+    assert found == [
+        (1, "a", None, None, None),
+        (2, "b", "Not Known", None, None),
+        (3, "c", "Not Known", "Not Known", newest),
+    ]
+    assert run("select in_file from skills").all() == [(True,)]
+    assert run("select opened_at from chapters").all() == [(None,)]
+    command.downgrade(ALEMBIC, "0003")
+    assert run(f"select has_table_privilege('{APP_ROLE}', 'withdrawals', 'UPDATE')").scalar()
+    assert run("select count(*) from withdrawals").scalar() == 3
+    command.upgrade(ALEMBIC, "head")
+
+
 def test_the_migrations_make_what_the_code_expects():
     with owner_engine.connect() as db:
         assert compare_metadata(MigrationContext.configure(db, opts={"compare_type": True}), Base.metadata) == []
@@ -138,13 +168,18 @@ RIGHTS = {
     "question_versions": "INSERT SELECT",
     "questions": "INSERT SELECT UPDATE",
     "sign_in_failures": "DELETE INSERT SELECT UPDATE",
+    "sign_off_items": "INSERT SELECT",
+    "sign_offs": "INSERT SELECT",
     "skill_links": "DELETE INSERT SELECT",
+    "skill_reads": "INSERT SELECT",
     "skills": "INSERT SELECT UPDATE",
     "staff": "INSERT SELECT UPDATE",
     "staff_codes": "DELETE INSERT SELECT UPDATE",
     "staff_sessions": "DELETE INSERT SELECT UPDATE",
-    "withdrawals": "INSERT SELECT UPDATE",
+    "withdrawals": "INSERT SELECT",
 }
+# A right to a few columns only. It doesn't show above, so it is looked for by itself.
+MAY_FILL_IN = {("withdrawals", column) for column in ("back_at", "back_by", "back_why", "back_version_id")}
 
 
 def test_the_server_works_as_the_weaker_user_with_only_these_rights():
@@ -162,6 +197,17 @@ def test_the_server_works_as_the_weaker_user_with_only_these_rights():
             for table in tables()
         }
         assert has == RIGHTS
+        columns = db.execute(
+            text("select table_name, column_name from information_schema.columns where table_schema = 'public'")
+        ).all()
+        whole = {table for table, rights in RIGHTS.items() if "UPDATE" in rights}
+        fills_in = {
+            (table, column)
+            for table, column in columns
+            if table not in whole
+            and db.scalar(text("select has_column_privilege(:t, :c, 'UPDATE')"), {"t": table, "c": column})
+        }
+        assert fills_in == MAY_FILL_IN
         assert not db.scalar(text("select has_schema_privilege('public', 'CREATE')"))
 
 

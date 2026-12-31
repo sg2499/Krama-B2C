@@ -18,7 +18,7 @@ export const rolesSaid = (roles: Role[]): string => roles.map((r) => ROLE_NAMES[
 export const ROLE_LINES: Record<Role, string> = {
   owner: "May do everything in Krama Control.",
   "message reader": "Will read worrying messages and flagged replies. No family is here yet, so there is nothing to read.",
-  "academic reviewer": "Sees on Courses what is loaded and what is worth correcting. Will sign off questions, lessons and wording.",
+  "academic reviewer": "Reads each chapter’s questions on Courses, signs a chapter off, and takes a faulty question back. Will sign off lessons and wording later.",
 };
 
 /** Where a person starts. */

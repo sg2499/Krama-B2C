@@ -28,6 +28,8 @@ export const redirects = [{ source: "/", has: [control], destination: "/desk", p
 export const rewrites = {
   beforeFiles: [
     { source: "/:path((?!desk(?:/|$)|_next/|favicon\\.ico$|icon\\.svg$|apple-icon\\.png$).+)", has: [control], destination: NOT_IN_CONTROL },
+    // One chapter and one skill have a number. Anything else is a real "not here".
+    { source: "/desk/courses/:odd((?!\\d{1,9}(?:/\\d{1,9})?$).+)", has: [control], destination: NOT_IN_CONTROL },
     { source: "/desk/:path*", missing: [control], destination: NOT_IN_KRAMA_HOME },
     { source: "/control/:path*", missing: [outline], destination: NOT_IN_KRAMA_HOME },
   ],

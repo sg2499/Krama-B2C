@@ -120,9 +120,9 @@ WORDS: dict[str, Words] = {
     "PASSWORD_SAME": Words(400, None, "That is the password you have now. Choose a new one."),
     # --- being signed in: only these five are a 401, so the page can tell ---
     "SIGNED_OUT": Words(401, None, "You are not signed in to Krama Control. Sign in to go on."),
-    "IDLE": Words(401, None, "You were signed out after 30 minutes without use. Sign in again to go on."),
-    "TWELVE_HOURS": Words(401, None, "A sign-in lasts 12 hours at most, and yours is over. Sign in again to go on."),
-    "ENDED": Words(401, None, "This sign-in was ended, here or on another device. Sign in again to go on."),
+    "IDLE": Words(401, None, "You were signed out after 30 minutes without use. Sign in again."),
+    "TWELVE_HOURS": Words(401, None, "A sign-in lasts 12 hours at most, and yours is over. Sign in again."),
+    "ENDED": Words(401, None, "This sign-in was ended, here or on another device. Sign in again."),
     "SWITCHED_OFF": Words(401, None, "Your sign-in to Krama Control is switched off. Ask an Owner about it."),
     "NOT_YOURS": Words(403, None, "This part of Krama Control is not in your role. Ask an Owner if you need it."),
     # --- loading questions ---
@@ -151,6 +151,40 @@ WORDS: dict[str, Words] = {
         None,
         "The questions didn’t come out as the report said, so all of it was undone. Nothing was loaded. "
         "The reference below is in the server’s log.",
+    ),
+    # --- a chapter and its questions ---
+    "REASON_SHORT": Words(400, None, "Write in a few words why. Change History keeps it. Nothing was changed."),
+    "SEEN_CHANGED": Words(
+        409,
+        None,
+        "This has changed since your page was opened, so nothing was done. Look at what is here now, then decide.",
+    ),
+    "SIGN_OFF_EMPTY": Words(409, None, "This chapter has no question that could be signed off. Nothing was done."),
+    "SIGN_OFF_SAME": Words(409, None, "These very questions are signed off already, so nothing was done."),
+    "SIGN_OFF_NOT_READ": Words(
+        409,
+        None,
+        "Some skills of this chapter are not ticked as read, or have changed since they were. Nothing was signed off.",
+    ),
+    "SIGN_OFF_SHORT": Words(
+        409,
+        None,
+        "This chapter is open, and one of its skills would no longer have enough questions. Nothing was signed off. "
+        "Close the chapter first, or load more questions.",
+    ),
+    "CHAPTER_NOT_SIGNED": Words(409, None, "This chapter isn’t signed off yet, so it can’t be opened."),
+    "CHAPTER_SHORT": Words(
+        409, None, "This chapter can’t be opened: some of its skills don’t have enough signed-off questions."
+    ),
+    "CHAPTER_OPEN": Words(409, None, "This chapter is open already. Nothing was done a second time."),
+    "CHAPTER_CLOSED": Words(409, None, "This chapter is closed already. Nothing was done a second time."),
+    "QUESTION_OUT": Words(409, None, "That question is taken back already. Nothing was done a second time."),
+    "QUESTION_IN": Words(409, None, "That question isn’t taken back, so there was nothing to bring back."),
+    "QUESTION_NOT_READY": Words(
+        409,
+        None,
+        "Curriculum Studio hasn’t approved that question again, or it can’t be used as it is. Put it right there, "
+        "then load a new file.",
     ),
 }
 

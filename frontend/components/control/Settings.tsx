@@ -37,19 +37,15 @@ export function SettingCard({ setting, onDone, title = true, children }: { setti
   const box = useArrive(setting.id);
   const now = forEveryone(control, setting);
   const trial = trialOf(control, setting);
-  // Nothing here can be chosen, and here is why.
-  const others = setting.options.filter((o) => o !== now);
-  const refused = others.length > 0 && others.every((o) => setting.refuse?.(o)) ? setting.refuse!(others[0]!) : null;
   const close = () => setAsking(null);
   return (
     <article ref={box} id={setting.id} tabIndex={-1} aria-label={setting.name} className={cn("kc-setting", !title && "kc-setting-alone")}>
       <div className="kc-setting-words">
         {title ? <h3>{setting.name}</h3> : null}
         <p>{setting.line}</p>
-        {refused ? <p className="mt-1.5 text-content">{refused}</p> : null}
       </div>
-      <p className={cn("kc-now", (trial || refused) && "kc-now-fixed")}><span className="sr-only">Now: </span>{now}</p>
-      {trial || refused ? null : <Button variant="secondary" size="desk" aria-label={`Change: ${setting.name}`} onClick={() => setAsking("change")}>Change</Button>}
+      <p className={cn("kc-now", trial && "kc-now-fixed")}><span className="sr-only">Now: </span>{now}</p>
+      {trial ? null : <Button variant="secondary" size="desk" aria-label={`Change: ${setting.name}`} onClick={() => setAsking("change")}>Change</Button>}
       {children ? <div className="kc-wide">{children}</div> : null}
       {trial ? (
         <div className="kc-trying">
@@ -95,7 +91,7 @@ function Also({ setting }: { setting: Setting }) {
 }
 
 function ChangeDialog({ setting, now, onDone, onClose }: { setting: Setting; now: string; onDone: (to: string, reason: string) => void; onClose: () => void }) {
-  const options = setting.options.filter((o) => o !== now && !setting.refuse?.(o));
+  const options = setting.options.filter((o) => o !== now);
   // With one other choice there is nothing to choose.
   const [to, setTo] = useState<string | null>(options.length === 1 ? options[0]! : null);
   const [reason, setReason] = useState("");

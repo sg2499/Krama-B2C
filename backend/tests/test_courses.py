@@ -33,6 +33,7 @@ from tests.conftest import said
 AT = "/api/control/courses"
 GZIP = {"Content-Type": "application/gzip"}
 COURSE = made_up()
+TAKEN = "MADE-C3-CH01-S01-Q01"
 
 
 @pytest.fixture(autouse=True)
@@ -510,8 +511,8 @@ def test_what_came_out_is_counted_before_it_is_kept(owner, monkeypatch):
     waiting = report(owner, COURSE)
     real = loading._write
 
-    def loses_one(db, changes):
-        course = real(db, changes)
+    def loses_one(db, changes, who):
+        course = real(db, changes, who)
         db.execute(text("update questions set current_version_id = null where code like '%CH01-S01-Q01'"))
         return course
 
@@ -533,14 +534,8 @@ def test_a_report_that_is_no_longer_true_is_not_acted_on(owner):
     load_it(owner, COURSE)
     waiting = report(owner, changed(COURSE, "CH01-S01-Q02", stem="Add 4 to 3."))
     assert owner.browser.post(f"{AT}/file/{waiting['id']}/dry-run").status_code == 200
-    with SessionLocal() as db:
-        db.execute(
-            text(
-                "insert into withdrawals (question_id, source, why, at) "
-                "select id, 'Krama', 'Wrong picture', now() from questions where code like '%CH01-S01-Q01'"
-            )
-        )
-        db.commit()
+    taken = owner.browser.post(f"/api/control/courses/questions/{TAKEN}/take-back", json={"why": "Wrong picture."})
+    assert taken.status_code == 204, taken.text
     before = everything_here()
     for step in ("dry-run", "load"):
         said(owner.browser.post(f"{AT}/file/{waiting['id']}/{step}"), 409, "FILE_OLD_REPORT")
@@ -566,7 +561,7 @@ def test_a_second_server_could_not_load_it_twice(owner, db):
     """One process looks before it reads the file. Two would both have looked."""
     load = load_it(owner, COURSE)
     with pytest.raises(Refused) as no:
-        loading._put_in(db, load["id"], read(packed(COURSE)))
+        loading._put_in(db, load["id"], read(packed(COURSE)), "Nila")
     assert no.value.code == "FILE_LOADED"
 
 
@@ -689,14 +684,28 @@ def test_no_word_of_a_question_is_ever_in_the_log(owner, caplog, monkeypatch):
 
 
 def test_these_tables_hold_nobody(owner):
-    """Two names of Krama's own people, and no other person."""
+    """Names of Krama's own people, and no other person."""
     columns = {
         f"{t.name}.{c.name}"
         for t in Base.metadata.sorted_tables
         if t.name
-        in ("courses", "chapters", "skills", "questions", "question_versions", "placements", "withdrawals", "loads")
+        in (
+            "courses",
+            "chapters",
+            "skills",
+            "questions",
+            "question_versions",
+            "placements",
+            "withdrawals",
+            "loads",
+            "skill_reads",
+            "sign_offs",
+            "sign_off_items",
+        )
         for c in t.columns
-        if c.name.endswith("_by") or "name" in c.name or "staff" in c.name
+        if c.name.endswith("_by") or "name" in c.name or "staff" in c.name or "who" in c.name
     }
-    assert columns == {"courses.name", "loads.read_by", "loads.loaded_by"}
+    people = {"loads.read_by", "loads.loaded_by", "chapters.opened_by", "withdrawals.taken_by", "withdrawals.back_by"}
+    signers = {f"{table}.{name}" for table in ("skill_reads", "sign_offs") for name in ("staff_id", "who")}
+    assert columns == {"courses.name"} | people | signers
     assert json.dumps(COURSE)

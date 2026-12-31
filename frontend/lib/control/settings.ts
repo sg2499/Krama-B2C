@@ -1,7 +1,6 @@
 import { FOLLOW_UP_DAYS, MINUTES, QUIET_MINUTES, STEP_SIZE } from "../path";
 import { CHILD } from "../sample/family";
 import { AWAY } from "../today";
-import { INVENTED_CHAPTERS, chapterSetting, realChapters } from "./course";
 import { forEveryone, trialOf, type Control, type Entry, type Setting } from "./record";
 
 /**
@@ -88,7 +87,6 @@ export const LATER_ON_WHATSAPP: readonly { name: string; line: string }[] = [
 export function everySetting(): { setting: Setting; href: string }[] {
   const on = (page: string) => (setting: Setting) => ({ setting, href: `/control/${page}#${setting.id}` });
   return [
-    ...[...realChapters(STEP_SIZE.practise), ...INVENTED_CHAPTERS].map(chapterSetting).map(on("learning/courses")),
     ...PATH_SETTINGS.map(on("learning/path")),
     on("settings/buddy")(BUDDY_LIMIT),
     ...NOTICES.flatMap((n) => (n.setting ? [on("settings/notices")(n.setting)] : [])),

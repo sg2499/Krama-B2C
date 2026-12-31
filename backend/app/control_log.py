@@ -31,6 +31,11 @@ class What(StrEnum):
     NEW_CODES = "New Back-Up Codes Made"
     DEVICE_ENDED = "Device Signed Out"
     QUESTIONS_LOADED = "Questions Loaded"
+    SIGNED_OFF = "Chapter Signed Off"
+    OPENED = "Chapter Opened"
+    CLOSED = "Chapter Closed"
+    TAKEN_BACK = "Question Taken Back"
+    BROUGHT_BACK = "Question Brought Back"
 
 
 # Who a line names when nobody was signed in: the script was run on the server.

@@ -46,5 +46,5 @@ describe("one line about a page, and it is under the title", () => {
 test("the real course: both numbers stand in their own columns, and the totals over them", () => {
   const page = read("components/desk/Courses.tsx");
   for (const name of ["Skills With Enough Questions", "Without Moving a Question", "Questions in Use", "Chapters Open"]) assert.match(page, new RegExp(`name: "${name}", total:`), name);
-  assert.match(page, /name: "Chapters Open", total: 0, of: count\(chapters\.length\)/);
+  assert.match(page, /name: "Chapters Open", total: count\(chapters\.filter\(\(c\) => c\.isOpen\)\.length\), of: count\(chapters\.length\)/, "counted, never written");
 });

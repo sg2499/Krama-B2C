@@ -2,12 +2,13 @@ import type { Day } from "../dates";
 import { STEPS, STEP_SIZE } from "../path";
 import { CHAPTERS } from "../sample/course";
 import type { Skill } from "../types";
-import type { Setting } from "./record";
 
 /**
  * When a chapter may be opened to children. Three separate facts, and all three
  * are needed: its questions are approved, the academic reviewer has signed it
- * off on a known day, and every skill has enough questions for its whole path.
+ * off on a known day, and every skill has enough questions for its whole path. The
+ * real Krama Control opens them (components/desk/Chapter.tsx); this outline only shows
+ * what is missing.
  */
 export type Facts = {
   approved: { done: number; of: number };
@@ -42,29 +43,8 @@ export function realChapters(practice: number): ChapterRow[] {
   }));
 }
 
-/** Two invented chapters, to show how opening works. A pretend approval on a
- *  real chapter could be believed. */
-export const INVENTED_CHAPTERS: readonly ChapterRow[] = [
-  { id: "invented-a", name: "Invented Chapter A", facts: { approved: { done: 30, of: 30 }, signedOffOn: "2026-12-18", skills: { done: 2, of: 2 } } },
-  { id: "invented-b", name: "Invented Chapter B", facts: { approved: { done: 28, of: 30 }, signedOffOn: null, skills: { done: 2, of: 2 } } },
-];
-
 /** What is still missing, in words. Nothing loaded is never "all of it done". */
 export function missing(f: Facts): string[] {
   const all = (x: { done: number; of: number }) => x.of > 0 && x.done >= x.of;
   return [...(all(f.approved) ? [] : ["every question approved"]), ...(f.signedOffOn ? [] : ["the sign-off, with its date"]), ...(all(f.skills) ? [] : ["enough questions in every skill"])];
-}
-
-export const OPEN = "Open";
-export const CLOSED = "Closed";
-export function chapterSetting(row: ChapterRow): Setting {
-  const gaps = missing(row.facts);
-  return {
-    id: `chapter-${row.id}`,
-    name: row.name,
-    line: "An open chapter is in every child’s course. A closed one is not shown.",
-    options: [CLOSED, OPEN],
-    start: CLOSED,
-    refuse: (option) => (option === OPEN && gaps.length ? `It can’t be opened yet. Missing: ${gaps.join("; ")}.` : null),
-  };
 }

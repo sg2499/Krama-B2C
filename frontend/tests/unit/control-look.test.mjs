@@ -107,7 +107,8 @@ describe("the menu", () => {
   });
   test("the real Control shows each role its own places, and no other", () => {
     const of = (...roles) => lines(placesFor({ roles })).map((p) => p.href);
-    const all = DESK_PAGES.filter((p) => !["/desk", "/desk/first-time"].includes(p));
+    // One chapter and one skill are opened from Courses, not from the menu.
+    const all = DESK_PAGES.filter((p) => !["/desk", "/desk/first-time"].includes(p) && !p.includes("["));
     assert.deepEqual([...new Set(of("owner"))].sort(), [...all].sort());
     assert.deepEqual([...new Set(of("academic reviewer"))], ["/desk/courses", "/desk/your-sign-in"]);
     assert.deepEqual(of("message reader"), ["/desk/your-sign-in"]);
