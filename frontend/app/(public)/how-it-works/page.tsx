@@ -71,10 +71,9 @@ export default function HowItWorks() {
 
       <div className="k-yours">
         <div className="k-row">
-          <section aria-labelledby="you" className="k-stand k-stand-gold k-yours-block">
+          <section aria-labelledby="you" className="k-yours-block">
             <h2 id="you" className="k-yours-title">What You Do</h2>
             <p>About two minutes on Sunday. Read the Sunday Page, ask the question it gives you at dinner, and listen to how your child explains it.</p>
-            <span aria-hidden className="k-stand-end" />
           </section>
           <div className="k-yours-words">
             <section aria-labelledby="wrong">

@@ -45,7 +45,7 @@ export function You() {
             <Link href="/privacy" className="font-semibold text-content-brand underline underline-offset-4">Privacy Notice</Link>.
           </p>
           {j.another ? null : <p>Already joined? <TextLink href="/sign-in">Sign In</TextLink></p>}
-          <OutlineNote>the boxes hold an invented parent, so you can walk straight through.</OutlineNote>
+          <OutlineNote>the boxes hold an invented parent, so you can go straight on.</OutlineNote>
         </>
       }
     >
@@ -69,7 +69,7 @@ export function You() {
       >
         <Field tall label="Your Name" autoComplete="name" value={j.parent.name} onChange={set("name")} problem={problems.name} />
         <Field tall label="Your Email" hint="For codes, and the Sunday Page about your child’s week." type="email" inputMode="email" autoComplete="email" value={j.parent.email} onChange={set("email")} problem={problems.email} />
-        <Field tall label="Your Mobile" hint="For codes by text message, once we can send them. We never make sales calls." type="tel" inputMode="tel" autoComplete="tel" value={j.parent.mobile} onChange={set("mobile")} problem={problems.mobile} />
+        <Field tall label="Your Mobile" hint="For codes by text, once we can send them. We never make sales calls." type="tel" inputMode="tel" autoComplete="tel" value={j.parent.mobile} onChange={set("mobile")} problem={problems.mobile} />
         <div className="k-go">
           <Button type="submit" size="xl">Send Me a Code</Button>
         </div>

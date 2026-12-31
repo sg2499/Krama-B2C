@@ -151,10 +151,10 @@ describe("its styles", () => {
   });
 });
 
-test("a tower is never drawn smaller because another is higher", () => {
+test("the totals on Today are the same list that is under them, and none is hidden at nought", () => {
   const today = read("components/control/ControlToday.tsx");
-  assert.match(today, /const HIGHEST = 6;/);
-  assert.match(today, /Math\.min\(count, HIGHEST\)/);
-  assert.match(today, /<span className="kc-tower-number">\{count\}<\/span>/);
+  assert.match(today, /const list = needs\(view\);\s*const kinds = KINDS\.map\(\(k\) => \(\{ \.\.\.k, waiting: list\.filter\(\(n\) => n\.kind === k\.kind\) \}\)\);/);
+  assert.match(today, /count: waiting\.length, first: kind === "worry"/);
+  assert.match(read("components/control/Look.tsx"), /<span className="kc-total-number">\{count\}<\/span>/);
   assert.match(today, /doesn’t mean that every child is safe/);
 });

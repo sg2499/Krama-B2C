@@ -102,7 +102,7 @@ export function SignIn({ why, onIn }: { why: string | null; onIn: (me: Me) => vo
 function NoPhone() {
   return (
     <div className="kc-soft mt-6 border-t border-line pt-4 leading-normal">
-      <p>New here, or lost your phone or password? Ask an Owner for a start code.</p>
+      <p>New here? Lost your phone or password? Ask an Owner for a start code.</p>
       <Link href="/desk/first-time" className="kc-link">Use a Start Code</Link>
     </div>
   );

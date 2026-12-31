@@ -25,12 +25,12 @@ export function FamilyList() {
   return (
     <Wide
       title="Families"
-      lead="Each family has one account: the child’s. The parent has no separate sign-in."
+      lead="Each family has one account, the child’s. A parent has no other one."
       beside={<Find label="Find a Family" hint="A child’s or parent’s first name" value={typed} onChange={setTyped} maxLength={60} />}
     >
-      <p role="status" className="kc-soft pt-5 font-bold">{typed.trim() ? `${found.length} of ${view.families.length} families` : `${view.families.length} families`}</p>
+      <p role="status" className="sr-only">{typed.trim() ? `${found.length} of ${view.families.length} families` : `${view.families.length} families`}</p>
       {found.length ? (
-        <Table label="Families" heads={["Child", "Parent", "Joined", "Last Practised", ""]}>
+        <Table label="Families" heads={[{ name: "Child", total: found.length, of: typed.trim() ? view.families.length : undefined }, "Parent", "Joined", "Last Practised", ""]}>
           {found.map((f) => (
             <Row key={f.id}>
               <Named>
@@ -47,7 +47,7 @@ export function FamilyList() {
             </Row>
           ))}
         </Table>
-      ) : <Empty>No family has a child or parent by that name. Try fewer letters.</Empty>}
+      ) : <Empty className="pt-4">No family has a child or parent by that name. Try fewer letters.</Empty>}
       <Part title="Deleted">
         <ul className="mt-2 grid gap-2 leading-normal">
           {view.deleted.map((d) => (

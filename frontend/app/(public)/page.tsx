@@ -51,7 +51,7 @@ export default function Home() {
               See what your child can do <span className="k-goldword">alone.</span>
             </h1>
             <p className="k-lead k-night-soft mt-4 md:mt-6">
-              Short practice at home, on the days you choose. When a skill is learnt, you see what your child did with no help, and again a week later.
+              Short practice at home. Then you see what your child did with no help.
             </p>
             <WayIn other={{ href: "/sign-in", label: "Sign In" }} className="k-hero-ways md:mt-8" />
           </div>

@@ -98,7 +98,7 @@ export function TryRunner({ skill }: { skill: Skill }) {
         <div className="on-ink k-night k-under-top k-tried">
           <div className="k-row">
             <h1 className="k-tried-title">That Was One Skill</h1>
-            <div className="on-paper k-stand k-tried-list">
+            <div className="on-paper k-flat k-tried-list">
               <ol>
                 {questions.map((q, i) => (
                   <li key={q.id}>
@@ -107,7 +107,6 @@ export function TryRunner({ skill }: { skill: Skill }) {
                   </li>
                 ))}
               </ol>
-              <span aria-hidden className="k-stand-end" />
             </div>
             <h2 className="k-h2 k-tried-after">What Comes After This in Krama Home</h2>
             <ul className="k-three k-three-told">

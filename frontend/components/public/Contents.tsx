@@ -17,7 +17,10 @@ export function Contents({ of, parts }: { of: string; parts: { id: string; title
       const ended = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
       const pressed = parts.findIndex(({ id }) => `#${id}` === window.location.hash);
       const inView = pressed >= 0 && tops[pressed]! >= 0 && tops[pressed]! < window.innerHeight;
-      setAt(ended ? (inView ? pressed : parts.length - 1) : Math.max(0, tops.findLastIndex((top) => top <= 160)));
+      // A short part can stand at the head together with the one after it. The one
+      // that was pressed is the one being read, until it has gone past.
+      const atHead = inView && tops[pressed]! <= 160;
+      setAt(ended ? (inView ? pressed : parts.length - 1) : atHead ? pressed : Math.max(0, tops.findLastIndex((top) => top <= 160)));
     };
     const soon = () => {
       frame ||= requestAnimationFrame(look);

@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ChevronDown, FileUp } from "lucide-react";
+import { ChevronDown, FileUp, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Alone, Beside, Cell, Empty, Named, Part, Pips, Row, Sheet, Table, Tag, Wide } from "@/components/control/Look";
+import { Alone, Bar, Cell, Empty, Named, Part, Row, Table, Tag, Wide } from "@/components/control/Look";
 import { formatMoment } from "@/lib/dates";
 import type { Answer, Refusal } from "@/lib/desk/ask";
 import { CHANGES, FILE_AT, WORTH_A_LOOK, count, numbersOf, packToSend, questions, stepsOf, type ChapterRow, type CoursesPage, type Load, type Report } from "@/lib/desk/courses";
@@ -23,7 +23,8 @@ export function Courses() {
   return <Alone title="Only for an Owner or an Academic Reviewer">Your role is {rolesSaid(me.roles)}. Ask an Owner if you need something on this page.</Alone>;
 }
 
-const LEAD = "Questions are written and approved in Curriculum Studio, and loaded here. Loading shows nothing to a child: a chapter stays closed until it is signed off and opened.";
+const LEAD = "From Curriculum Studio. A chapter is closed until signed off and opened.";
+const HOW = "Choose the file the export wrote. It is read and reported first, and nothing changes until you load it.";
 
 function CoursesInside() {
   const { me } = useDesk();
@@ -42,32 +43,19 @@ function CoursesInside() {
   const here = (
     <>
       {now.courses.length ? now.courses.map((c) => <CourseSection key={c.id} name={c.name} chapters={c.chapters} needed={now.needed} />) : (
-        <Part title="Loaded Courses"><Empty>No course is loaded yet.</Empty></Part>
+        <Part title="Loaded Courses"><Empty>No course is loaded yet.{isOwner(me) ? ` ${HOW}` : ""}</Empty></Part>
       )}
-      {now.last ? <LastLoad load={now.last} /> : null}
+      {now.last ? <LastLoad load={now.last} how={isOwner(me)} /> : null}
     </>
   );
   if (isOwner(me) && now.waiting)
     return (
-      <>
-        <WaitingFile file={now.waiting} at={file} notes={notes} />
-        <section className="kc-page">
-          <Sheet label="Courses">
-            <p className="kc-soft pt-6 leading-normal">{LEAD}</p>
-            {here}
-          </Sheet>
-        </section>
-      </>
+      <WaitingFile file={now.waiting} at={file} notes={notes} below={here} />
     );
   return (
     <Wide
       title="Courses"
-      lead={
-        <>
-          <p>{LEAD}</p>
-          {isOwner(me) ? <p className="mt-2">Choose the file the export wrote. It is read and reported first, and nothing changes until you load it.</p> : null}
-        </>
-      }
+      lead={LEAD}
       beside={isOwner(me) ? file.choose("gold", "Choose a Question File") : null}
       notes={notes || file.refusal ? <>{notes}<Refused refusal={file.refusal} /></> : null}
     >
@@ -146,28 +134,27 @@ function useFile(waiting: Load | null, setNow: (p: CoursesPage) => void, setDone
   return { call, step, doing, busy, refusal, choose };
 }
 
-function WaitingFile({ file, at, notes }: { file: Load; at: ReturnType<typeof useFile>; notes: React.ReactNode }) {
+function WaitingFile({ file, at, notes, below }: { file: Load; at: ReturnType<typeof useFile>; notes: React.ReactNode; below: React.ReactNode }) {
   const { call, step, doing, busy, refusal, choose } = at;
   const { report } = file;
   const ready = !report.stops.length && report.changes;
   const place = `${FILE_AT}/${file.id}`;
   return (
-    <Beside
+    <Wide
       title="A File Is Waiting"
       lead={<>{file.course}. Read by {file.readBy}, {formatMoment(file.readAt)}. The file’s name ends in <span className="font-mono">{file.file}</span>.</>}
       label="A File Is Waiting"
       notes={notes}
-      side={
-        <ol aria-label="The Three Steps" className="kc-steps">
-          {stepsOf(file).map(({ name, line, is }, i) => (
-            <li key={name} aria-current={is === "next" ? "step" : undefined} className={cn("kc-step", is === "done" && "kc-step-done", is === "stopped" && "kc-step-stopped")} style={{ "--kc-at": i } as React.CSSProperties}>
-              {name}
-              {line ? <>{" "}<span className="kc-step-line">{line}</span></> : null}
-            </li>
-          ))}
-        </ol>
-      }
+      below={below}
     >
+      <ol aria-label="The Three Steps" className="kc-steps">
+        {stepsOf(file).map(({ name, line, is }) => (
+          <li key={name} aria-current={is === "next" ? "step" : undefined} className={cn("kc-step", is === "done" && "kc-step-done", is === "next" && "kc-step-next", is === "stopped" && "kc-step-stopped")}>
+            {name}
+            {line ? <>{" "}<span className="kc-step-line">{line}</span></> : null}
+          </li>
+        ))}
+      </ol>
       <div className="kc-item-head">
         <Tag tone={report.stops.length ? "dark" : "waiting"}>{report.stops.length ? "Can’t Be Loaded" : !report.changes ? "Nothing New" : file.state === "tried" ? "Ready to Load" : "Not Loaded Yet"}</Tag>
         <span>Nothing has changed yet</span>
@@ -199,7 +186,7 @@ function WaitingFile({ file, at, notes }: { file: Load; at: ReturnType<typeof us
       </div>
       <Refused refusal={refusal} className="mt-4" />
       {report.stops.length ? null : <Findings load={file} />}
-    </Beside>
+    </Wide>
   );
 }
 
@@ -319,37 +306,52 @@ function OneList({ load, list }: { load: Load; list: (typeof CHANGES)[number] })
 }
 
 // ------------------------------------------------------------ what is here now
+const sum = (of: number[]) => of.reduce((a, b) => a + b, 0);
+
+/** Every chapter, with what each column comes to at its head. The strict number,
+ *  with no question moved, stands beside the other one: which of the two counts
+ *  is the academic reviewer's to say. */
 function CourseSection({ name, chapters, needed }: { name: string; chapters: ChapterRow[]; needed: number }) {
-  const [used, enough, still] = ["Questions in use", "Skills with enough questions", "Without moving a question"];
+  const [enough, still, used] = ["Skills with enough questions", "Without moving a question", "Questions in use"];
+  const skills = count(sum(chapters.map((c) => c.skills)));
   return (
-    <Part title={name} line={`Every chapter is closed. A skill has enough when a child can go the whole way with ${needed} different questions: every step once, and two more for a fresh check, with no two checks alike.`}>
+    <section aria-label={name} className="kc-course">
+      <h2 className="kc-h2 kc-course-name">{name}</h2>
       <div className="kc-chapters">
-        <Table label={name} heads={["Chapter", { name: "Questions in Use", end: true }, "Skills With Enough Questions", { name: "Without Moving a Question", end: true }, { name: "Now", end: true }]}>
+        <Table label={name} heads={[
+          { name: "Chapter", unseen: true },
+          { name: "Skills With Enough Questions", total: count(sum(chapters.map((c) => c.enough))), of: skills },
+          { name: "Without Moving a Question", total: count(sum(chapters.map((c) => c.enoughAsWritten))), of: skills },
+          { name: "Questions in Use", total: count(sum(chapters.map((c) => c.questions))) },
+          { name: "Chapters Open", total: 0, of: count(chapters.length) },
+        ]}>
           {chapters.map((c) => (
             <Row key={c.code}>
-              <Named className="kc-chapter font-bold">{c.number}. {c.title}</Named>
-              <Cell end label={used} className="kc-used"><span className="tabular-nums">{count(c.questions)}</span>{c.takenBack ? `, ${count(c.takenBack)} of them taken back` : ""}</Cell>
+              <Named className="kc-chapter"><span className="kc-chapter-number">{c.number}.</span> <span className="font-bold">{c.title}</span></Named>
               <Cell label={enough} className="kc-measured">
                 <span className="kc-enough">
-                  <strong className="font-bold tabular-nums">{c.enough} of {c.skills}</strong>
-                  <span className="block"><Pips done={c.enough} of={c.skills} /></span>
+                  <span className="tabular-nums"><strong className="font-bold">{c.enough}</strong> of {c.skills}</span>
+                  <Bar done={c.enough} of={c.skills} />
                 </span>
               </Cell>
-              <Cell end label={still}><span className="tabular-nums">{c.enoughAsWritten}</span></Cell>
-              <Cell end className="kc-now-closed"><Tag>Closed</Tag></Cell>
+              <Cell label={still}><span className="tabular-nums">{c.enoughAsWritten}</span></Cell>
+              <Cell label={used}><span className="tabular-nums">{count(c.questions)}</span>{c.takenBack ? <>{" "}<span className="kc-soft kc-small block">{count(c.takenBack)} are taken back</span></> : null}</Cell>
+              <Cell className="kc-now-closed"><span className="kc-closed"><LockKeyhole className="h-4 w-4" aria-hidden />Closed</span></Cell>
             </Row>
           ))}
         </Table>
       </div>
-    </Part>
+      <p className="kc-foot-note">A skill has enough when a child can go the whole way with {needed} different questions: every step once, and two more for a fresh check, with no two checks alike. Questions are written and approved in Curriculum Studio, and loading them shows nothing to a child.</p>
+    </section>
   );
 }
 
-function LastLoad({ load }: { load: Load }) {
+function LastLoad({ load, how }: { load: Load; how: boolean }) {
   return (
     <Part title="The Last Load" line={<><strong className="font-bold text-content">{load.course}</strong>. Loaded by {load.loadedBy}, {formatMoment(load.loadedAt!)}. The file’s name ended in <span className="font-mono">{load.file}</span>.</>}>
       <Figures report={load.report} />
       <Findings load={load} />
+      {how ? <p className="kc-soft mt-7 leading-normal"><strong className="font-bold text-content">To load another file:</strong> choose the one the export wrote. It is read and reported first, and nothing changes until you load it.</p> : null}
     </Part>
   );
 }

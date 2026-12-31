@@ -39,7 +39,7 @@ describe("a line is full before the next one begins", () => {
     const css = STYLES.find((f) => f.name === "app/control.css").text;
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /(?<![-\w])width:\s*[\d.]+(?:rem|%|px|ch|em)/.test(body)).map(([, name, body]) => `${name.trim()} ${/(?<![-\w])width:\s*([^;]+)/.exec(body)[1]}`);
     const text = rules.filter((r) => !/::(?:before|after) |^\.kc-table 100%$/.test(r)).sort();
-    assert.deepEqual(text, [".kc-chapter 32%", ".kc-find 25rem", ".kc-long 100%", ".kc-measured 27%", ".kc-open 100%", ".kc-pager button 48px", ".kc-queue button 100%", ".kc-rail 258px", ".kc-when 8.5rem", ".kc-when-who 13rem", ":is(.kc-when, .kc-when-who) + th 33%"].map((x) => (x === ".kc-find 25rem" ? ".kc-finder:has(.kc-find) 25rem" : x)).sort());
+    assert.deepEqual(text, [".kc-chapters .kc-chapter 32%", ".kc-chapters .kc-measured 26%", ".kc-course .kc-table 100%", ".kc-course-name 32%", ".kc-finder:has(.kc-find) 25rem", ".kc-long 100%", ".kc-open 100%", ".kc-pager button 48px", ".kc-queue button 100%", ".kc-rail 258px", ".kc-when 10rem", ".kc-when-who 14.5rem", ":is(.kc-when, .kc-when-who) + th 33%"].sort());
   });
   test("the few things that stay on one line are short, and each has its reason", () => {
     const why = {
@@ -53,7 +53,7 @@ describe("a line is full before the next one begins", () => {
     };
     assert.deepEqual(having(CODE, /whitespace-nowrap/).sort(), Object.keys(why).sort());
     const rules = [...LOOK.matchAll(/([^{}]+)\{[^{}]*white-space:\s*nowrap[^{}]*\}/g)].map((m) => m[1].trim());
-    assert.deepEqual(rules.sort(), [".k-badge", ".k-chosen > a", ".k-mastered-day", ".k-sunday-see", ".k-tower-number", ".k-ways button", ".kc-named-numbers thead th", ".kc-table thead th"]);
+    assert.deepEqual(rules.sort(), [".k-badge", ".k-chosen > a", ".k-mastered-day", ".k-sunday-see", ".k-tower-number", ".k-ways button", ".kc-named-numbers thead th", ".kc-table thead th", ".kc-when-who > p:first-child"]);
   });
   test("a column's head is never on two lines beside empty space (the real course, 30 Dec)", () => {
     const css = STYLES.find((f) => f.name === "app/control.css").text;
@@ -61,8 +61,8 @@ describe("a line is full before the next one begins", () => {
     const courses = ALL.find((f) => f.name === "components/desk/Courses.tsx").text;
     assert.match(courses, /<div className="kc-named-numbers">\s*<Table label=\{title\}/);
     assert.match(courses, /<div className="kc-chapters">\s*<Table label=\{name\}/);
-    assert.match(css, /@container \(width < 43rem\) \{\s*\.kc-named-numbers/);
-    assert.match(css, /@container \(width < 53\.5rem\) \{\s*\.kc-chapters/);
+    assert.match(css, /@container \(width < 48rem\) \{\s*\.kc-named-numbers/);
+    assert.match(css, /@container \(width < 62rem\) \{\s*\.kc-chapters/);
   });
   test("a change that waits has the whole line for its words, not the strip beside its button", () => {
     assert.match(STYLES.find((f) => f.name === "app/control.css").text, /\.kc-fact-acts:has\(dd > p\) \{\s*grid-template-columns: 116px minmax\(0, 1fr\);/);
