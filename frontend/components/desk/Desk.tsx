@@ -2,10 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { LogOut } from "lucide-react";
-import { Rail, type Group } from "@/components/control/Rail";
+import { Rail } from "@/components/control/Rail";
 import { Button } from "@/components/ui/Button";
 import { ask, isSignedOut, type Answer } from "@/lib/desk/ask";
-import { isOwner, rolesSaid, secondsLeft, seesCourses, type Me } from "@/lib/desk/staff";
+import { placesFor, rolesSaid, secondsLeft, type Me } from "@/lib/desk/staff";
 import { Outside } from "./Parts";
 import { SignIn } from "./SignIn";
 
@@ -151,24 +151,6 @@ export function DeskGate({ children }: { children: React.ReactNode }) {
   );
 }
 
-function groupsFor(me: Me): Group[] {
-  const mine = { places: [{ href: "/desk/your-sign-in", label: "Your Sign-In" }] };
-  const learning = { name: "Learning", places: [{ href: "/desk/courses", label: "Courses" }] };
-  if (!isOwner(me)) return seesCourses(me) ? [learning, mine] : [mine];
-  return [
-    learning,
-    {
-      name: "Krama’s Side",
-      places: [
-        { href: "/desk/people", label: "People at Krama" },
-        { href: "/desk/history", label: "Change History" },
-        { href: "/desk/pages-that-broke", label: "Pages That Broke" },
-      ],
-    },
-    mine,
-  ];
-}
-
 function DeskFrame({ covered, children }: { covered: boolean; children: React.ReactNode }) {
   const { me, signOut } = useDesk();
   const [failed, setFailed] = useState<string | null>(null);
@@ -176,12 +158,12 @@ function DeskFrame({ covered, children }: { covered: boolean; children: React.Re
     <Rail
       home="/desk"
       homeLabel="Krama Control, First Page"
-      groups={groupsFor(me)}
+      places={placesFor(me)}
       closed={covered}
       foot={
-        <div className="px-3">
-          <p className="font-semibold [overflow-wrap:anywhere]">{me.name}</p>
-          <p className="text-sm text-white/70">{rolesSaid(me.roles)}</p>
+        <>
+          <p className="font-bold [overflow-wrap:anywhere]">{me.name}</p>
+          <p className="kc-foot-line">{rolesSaid(me.roles)}</p>
           <button
             type="button"
             onClick={async () => {
@@ -189,13 +171,12 @@ function DeskFrame({ covered, children }: { covered: boolean; children: React.Re
               const answer = await signOut();
               if (!answer.ok) setFailed(answer.refusal.message);
             }}
-            className="mt-1 inline-flex min-h-11 items-center gap-2 font-semibold text-white/90 underline underline-offset-4 hover:text-white"
           >
             <LogOut className="h-4 w-4" aria-hidden />
             Sign Out
           </button>
           <p role="alert" className="text-sm leading-relaxed text-saffron-200 empty:hidden">{failed}</p>
-        </div>
+        </>
       }
     >
       {children}

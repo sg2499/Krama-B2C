@@ -3,10 +3,10 @@
 import { useId, useRef, useState } from "react";
 import { ChevronDown, FileUp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Empty, Head, panel, Section, Tag } from "@/components/control/Look";
+import { Alone, Beside, Cell, Empty, Named, Part, Pips, Row, Sheet, Table, Tag, Wide } from "@/components/control/Look";
 import { formatMoment } from "@/lib/dates";
 import type { Answer, Refusal } from "@/lib/desk/ask";
-import { CHANGES, FILE_AT, WORTH_A_LOOK, count, numbersOf, packToSend, questions, type ChapterRow, type CoursesPage, type Load, type Report } from "@/lib/desk/courses";
+import { CHANGES, FILE_AT, WORTH_A_LOOK, count, numbersOf, packToSend, questions, stepsOf, type ChapterRow, type CoursesPage, type Load, type Report } from "@/lib/desk/courses";
 import { isOwner, rolesSaid, seesCourses } from "@/lib/desk/staff";
 import { cn } from "@/lib/utils";
 import { useAnswer, Waiting } from "./Asking";
@@ -20,8 +20,10 @@ const NOT_SO_FAR: Refusal = { code: "NO_ANSWER", message: "No answer came back, 
 export function Courses() {
   const { me } = useDesk();
   if (seesCourses(me)) return <CoursesInside />;
-  return <Head title="Only for an Owner or an Academic Reviewer">Your role is {rolesSaid(me.roles)}. Ask an Owner if you need something on this page.</Head>;
+  return <Alone title="Only for an Owner or an Academic Reviewer">Your role is {rolesSaid(me.roles)}. Ask an Owner if you need something on this page.</Alone>;
 }
+
+const LEAD = "Questions are written and approved in Curriculum Studio, and loaded here. Loading shows nothing to a child: a chapter stays closed until it is signed off and opened.";
 
 function CoursesInside() {
   const { me } = useDesk();
@@ -29,33 +31,60 @@ function CoursesInside() {
   const [page, setPage] = useState<CoursesPage | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const now = page ?? (answer?.ok ? answer.data : null);
-  return (
-    <>
-      <Head title="Courses">Questions are written and approved in Curriculum Studio, and loaded here. Loading shows nothing to a child: a chapter stays closed until it is signed off and opened.</Head>
-      {done ? <Done key={done}>{done}</Done> : null}
-      {now ? (
-        <>
-          {isOwner(me) ? <FileSection now={now} setNow={setPage} setDone={setDone} /> : null}
-          {now.courses.length ? now.courses.map((c) => <CourseSection key={c.id} name={c.name} chapters={c.chapters} needed={now.needed} />) : (
-            <Section title="Loaded Courses"><Empty>No course is loaded yet.</Empty></Section>
-          )}
-          {now.last ? <LastLoad load={now.last} /> : null}
-        </>
-      ) : (
+  const file = useFile(now?.waiting ?? null, setPage, setDone);
+  const notes = done ? <Done key={done}>{done}</Done> : null;
+  if (!now)
+    return (
+      <Wide title="Courses" lead={LEAD}>
         <Waiting refusal={answer && !answer.ok ? answer.refusal : null} load={again} />
+      </Wide>
+    );
+  const here = (
+    <>
+      {now.courses.length ? now.courses.map((c) => <CourseSection key={c.id} name={c.name} chapters={c.chapters} needed={now.needed} />) : (
+        <Part title="Loaded Courses"><Empty>No course is loaded yet.</Empty></Part>
       )}
+      {now.last ? <LastLoad load={now.last} /> : null}
     </>
+  );
+  if (isOwner(me) && now.waiting)
+    return (
+      <>
+        <WaitingFile file={now.waiting} at={file} notes={notes} />
+        <section className="kc-page">
+          <Sheet label="Courses">
+            <p className="kc-soft pt-6 leading-normal">{LEAD}</p>
+            {here}
+          </Sheet>
+        </section>
+      </>
+    );
+  return (
+    <Wide
+      title="Courses"
+      lead={
+        <>
+          <p>{LEAD}</p>
+          {isOwner(me) ? <p className="mt-2">Choose the file the export wrote. It is read and reported first, and nothing changes until you load it.</p> : null}
+        </>
+      }
+      beside={isOwner(me) ? file.choose("gold", "Choose a Question File") : null}
+      notes={notes || file.refusal ? <>{notes}<Refused refusal={file.refusal} /></> : null}
+    >
+      {here}
+    </Wide>
   );
 }
 
 // ------------------------------------------------------------------- the file
-function FileSection({ now, setNow, setDone }: { now: CoursesPage; setNow: (p: CoursesPage) => void; setDone: (d: string | null) => void }) {
+/** Everything that can be done with a question file. It lives on the page, not
+ *  in one part of it, so a file being read is not forgotten when the page is
+ *  laid out another way. */
+function useFile(waiting: Load | null, setNow: (p: CoursesPage) => void, setDone: (d: string | null) => void) {
   const { call } = useDesk();
   const { busy, refusal, setRefusal, send } = useSending();
   const [doing, setDoing] = useState<"read" | "dry-run" | "load" | "drop" | null>(null);
   const input = useRef<HTMLInputElement>(null);
-
-  const { waiting } = now;
 
   /** What the page shows is always asked for again, never worked out here. */
   const fresh = async (): Promise<CoursesPage | null> => {
@@ -94,8 +123,7 @@ function FileSection({ now, setNow, setDone }: { now: CoursesPage; setNow: (p: C
     );
     if (refused) setRefusal(refused);
   };
-  const at = `${FILE_AT}/${waiting?.id}`;
-  const choose = (
+  const choose = (variant: "gold" | "secondary", name: string) => (
     <>
       <input
         ref={input}
@@ -110,81 +138,90 @@ function FileSection({ now, setNow, setDone }: { now: CoursesPage; setNow: (p: C
           if (file) void read(file);
         }}
       />
-      <Button variant={waiting ? "secondary" : "primary"} size="lg" leadingIcon={<FileUp className="h-4 w-4" />} loading={doing === "read"} loadingLabel="Reading the File" disabled={busy} onClick={() => input.current?.click()}>
-        {waiting ? "Choose Another File" : "Choose the File"}
+      <Button variant={variant} size="desk" leadingIcon={<FileUp className="h-4 w-4" />} loading={doing === "read"} loadingLabel="Reading the File" disabled={busy} onClick={() => input.current?.click()}>
+        {name}
       </Button>
     </>
   );
-  if (!waiting) {
-    return (
-      <Section title="Load a Question File" className="mt-0">
-        <p className="mb-4 leading-relaxed text-content-muted">Choose the file the export wrote. It is read and reported first, and nothing changes until you load it.</p>
-        {choose}
-        <Refused refusal={refusal} className="mt-4" />
-      </Section>
-    );
-  }
-  const { report } = waiting;
+  return { call, step, doing, busy, refusal, choose };
+}
+
+function WaitingFile({ file, at, notes }: { file: Load; at: ReturnType<typeof useFile>; notes: React.ReactNode }) {
+  const { call, step, doing, busy, refusal, choose } = at;
+  const { report } = file;
   const ready = !report.stops.length && report.changes;
+  const place = `${FILE_AT}/${file.id}`;
   return (
-    <Section title="A File Is Waiting" className="mt-0">
-      <div className={cn(panel, "px-5 py-5 sm:px-6")}>
-        <div className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2">
-          <div className="min-w-0">
-            <h3 className="font-semibold">{waiting.course}</h3>
-            <p className="text-sm text-content-muted">Read by {waiting.readBy}, {formatMoment(waiting.readAt)}. The file’s name ends in <span className="font-mono">{waiting.file}</span>.</p>
-          </div>
-          <Tag tone={report.stops.length ? "dark" : "waiting"}>{report.stops.length ? "Can’t Be Loaded" : !report.changes ? "Nothing New" : waiting.state === "tried" ? "Ready to Load" : "Not Loaded Yet"}</Tag>
-        </div>
-        {report.stops.length ? (
-          <div className="mt-4 rounded-2xl border border-coral-200 bg-coral-50 px-4 py-3 leading-relaxed text-coral-800">
-            <p className="font-semibold">This file can’t be loaded, so nothing here has changed. Correct this in Curriculum Studio, then run the export again.</p>
-            <ul className="mt-1.5 list-disc pl-5 [overflow-wrap:anywhere]">{report.stops.map((s) => <li key={s}>{s}</li>)}</ul>
-          </div>
-        ) : (
-          <ReportBody load={waiting} />
-        )}
-        <div className="mt-6 border-t border-ink-200 pt-5">
-          <p className="mb-4 leading-relaxed">
-            {report.stops.length
-              ? "Put it away, or choose another file."
-              : !report.changes
-                ? "Everything in this file is here already. There is nothing to load."
-                : waiting.state === "tried"
-                  ? "The dry run did everything and then undid it, and all of it fitted. Loading does the same and keeps it: all of it or none of it."
-                  : "First a dry run: everything is done, checked, and undone again. Then you can load it."}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            {ready && waiting.state === "read" ? (
-              <Button size="lg" loading={doing === "dry-run"} loadingLabel="Trying It" disabled={busy} onClick={() => void step("dry-run", () => call("POST", `${at}/dry-run`, undefined, "file"), (p) => (p.waiting?.id === waiting.id && p.waiting.state === "tried" ? "The dry run went well. Nothing was changed." : null))}>Dry Run</Button>
-            ) : null}
-            {ready && waiting.state === "tried" ? (
-              <Button size="lg" loading={doing === "load"} loadingLabel="Loading" disabled={busy} onClick={() => void step("load", () => call("POST", `${at}/load`, undefined, "file"), (p) => (p.last?.id === waiting.id ? `${waiting.course} is loaded: ${questions(report.usable)} in use. No child sees them yet.` : null))}>Load {questions(report.usable).replace("q", "Q")}</Button>
-            ) : null}
-            {choose}
-            <Button size="lg" variant="ghost" loading={doing === "drop"} disabled={busy} onClick={() => void step("drop", () => call("POST", `${at}/drop`), (p) => (p.waiting?.id === waiting.id ? null : "The file is put away. Nothing was changed."))}>Put It Away</Button>
-          </div>
-          <Refused refusal={refusal} className="mt-4" />
-        </div>
+    <Beside
+      title="A File Is Waiting"
+      lead={<>{file.course}. Read by {file.readBy}, {formatMoment(file.readAt)}. The file’s name ends in <span className="font-mono">{file.file}</span>.</>}
+      label="A File Is Waiting"
+      notes={notes}
+      side={
+        <ol aria-label="The Three Steps" className="kc-steps">
+          {stepsOf(file).map(({ name, line, is }, i) => (
+            <li key={name} aria-current={is === "next" ? "step" : undefined} className={cn("kc-step", is === "done" && "kc-step-done", is === "stopped" && "kc-step-stopped")} style={{ "--kc-at": i } as React.CSSProperties}>
+              {name}
+              {line ? <>{" "}<span className="kc-step-line">{line}</span></> : null}
+            </li>
+          ))}
+        </ol>
+      }
+    >
+      <div className="kc-item-head">
+        <Tag tone={report.stops.length ? "dark" : "waiting"}>{report.stops.length ? "Can’t Be Loaded" : !report.changes ? "Nothing New" : file.state === "tried" ? "Ready to Load" : "Not Loaded Yet"}</Tag>
+        <span>Nothing has changed yet</span>
       </div>
-    </Section>
+      {report.stops.length ? (
+        <div className="mt-5 rounded-2xl border border-coral-200 bg-coral-50 px-4 py-3 leading-normal text-coral-800">
+          <p className="font-bold">This file can’t be loaded, so nothing here has changed. Correct this in Curriculum Studio, then run the export again.</p>
+          <ul className="mt-1.5 list-disc pl-5 [overflow-wrap:anywhere]">{report.stops.map((s) => <li key={s}>{s}</li>)}</ul>
+        </div>
+      ) : <Figures report={report} />}
+      <p className="mt-5 leading-normal">
+        {report.stops.length
+          ? "Put it away, or choose another file."
+          : !report.changes
+            ? "Everything in this file is here already. There is nothing to load."
+            : file.state === "tried"
+              ? "The dry run did everything and then undid it, and all of it fitted. Loading does the same and keeps it: all of it or none of it."
+              : "First a dry run: everything is done, checked, and undone again. Then you can load it."}
+      </p>
+      <div className="kc-actions mt-5">
+        {ready && file.state === "read" ? (
+          <Button size="desk" loading={doing === "dry-run"} loadingLabel="Trying It" disabled={busy} onClick={() => void step("dry-run", () => call("POST", `${place}/dry-run`, undefined, "file"), (p) => (p.waiting?.id === file.id && p.waiting.state === "tried" ? "The dry run went well. Nothing was changed." : null))}>Dry Run</Button>
+        ) : null}
+        {ready && file.state === "tried" ? (
+          <Button size="desk" loading={doing === "load"} loadingLabel="Loading" disabled={busy} onClick={() => void step("load", () => call("POST", `${place}/load`, undefined, "file"), (p) => (p.last?.id === file.id ? `${file.course} is loaded: ${questions(report.usable)} in use. No child sees them yet.` : null))}>Load {questions(report.usable).replace("q", "Q")}</Button>
+        ) : null}
+        {choose("secondary", "Choose Another File")}
+        <Button size="desk" variant="ghost" loading={doing === "drop"} disabled={busy} onClick={() => void step("drop", () => call("POST", `${place}/drop`), (p) => (p.waiting?.id === file.id ? null : "The file is put away. Nothing was changed."))}>Put It Away</Button>
+      </div>
+      <Refused refusal={refusal} className="mt-4" />
+      {report.stops.length ? null : <Findings load={file} />}
+    </Beside>
   );
 }
 
 // ----------------------------------------------------------------- the report
-function ReportBody({ load }: { load: Load }) {
+function Figures({ report }: { report: Report }) {
+  return (
+    <dl className="kc-figures">
+      {numbersOf(report).map(({ name, value }) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{count(value)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Findings({ load }: { load: Load }) {
   const { report } = load;
   const some = (lists: typeof CHANGES) => lists.filter((l) => report.lists[l.name]);
   return (
     <>
-      <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
-        {numbersOf(report).map(({ name, value }) => (
-          <div key={name}>
-            <dt className="text-sm text-content-muted">{name}</dt>
-            <dd className="font-display text-2xl font-semibold tabular-nums">{count(value)}</dd>
-          </div>
-        ))}
-      </dl>
       <EnoughTable report={report} />
       <Lists title="What This File Does" load={load} lists={some(CHANGES)} />
       <Lists title="Worth Correcting in Curriculum Studio" load={load} lists={some(WORTH_A_LOOK)} />
@@ -199,28 +236,23 @@ function EnoughTable({ report }: { report: Report }) {
     { name: "Each question stays in the step it was written for", unlike: enough.asWritten, alike: enough.asWrittenAndAlike },
     { name: "Questions may move to a step that needs them", unlike: enough.moved, alike: enough.movedAndAlike },
   ];
+  const [unlike, alike] = ["No two checks alike", "Checks may be alike"];
+  const title = `Skills With Enough Questions, of ${count(skills)}`;
   return (
-    <div className="mt-6">
-      <table className="w-full border-collapse text-left leading-snug">
-        <caption className="mb-2 text-left font-semibold">Skills With Enough Questions, of {count(skills)}</caption>
-        <thead className="text-sm text-content-muted">
-          <tr className="border-b border-ink-200 align-bottom">
-            <td />
-            <th scope="col" className="w-[24%] py-2 pl-3 text-right font-normal">No two checks alike</th>
-            <th scope="col" className="w-[24%] py-2 pl-3 text-right font-normal">Checks may be alike</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="mt-8">
+      <h3 className="kc-h2">{title}</h3>
+      <div className="kc-named-numbers">
+        <Table label={title} heads={["", { name: unlike, end: true }, { name: alike, end: true }]}>
           {rows.map((r) => (
-            <tr key={r.name} className="border-b border-ink-200 last:border-b-0">
-              <th scope="row" className="py-2.5 font-normal">{r.name}</th>
-              <td className="py-2.5 pl-3 text-right font-semibold tabular-nums">{r.unlike}</td>
-              <td className="py-2.5 pl-3 text-right font-semibold tabular-nums">{r.alike}</td>
-            </tr>
+            <Row key={r.name}>
+              <Named className="kc-long">{r.name}</Named>
+              <Cell end label={unlike}><span className="font-bold tabular-nums">{r.unlike}</span></Cell>
+              <Cell end label={alike}><span className="font-bold tabular-nums">{r.alike}</span></Cell>
+            </Row>
           ))}
-        </tbody>
-      </table>
-      <p className="mt-2 text-sm leading-relaxed text-content-muted">Alike means the same question with new numbers. It is never the same question twice.</p>
+        </Table>
+      </div>
+      <p className="kc-soft kc-small mt-2">Alike means the same question with new numbers. It is never the same question twice.</p>
     </div>
   );
 }
@@ -228,9 +260,9 @@ function EnoughTable({ report }: { report: Report }) {
 function Lists({ title, load, lists }: { title: string; load: Load; lists: typeof CHANGES }) {
   if (!lists.length) return null;
   return (
-    <div className="mt-6">
-      <h4 className="font-semibold">{title}</h4>
-      <ul className="mt-2 border-t border-ink-200">
+    <div className="mt-8">
+      <h3 className="kc-h2">{title}</h3>
+      <ul className="mt-3">
         {lists.map((l) => <OneList key={l.name} load={load} list={l} />)}
       </ul>
     </div>
@@ -250,7 +282,7 @@ function OneList({ load, list }: { load: Load; list: (typeof CHANGES)[number] })
   };
   const rows = answer?.ok ? answer.data : [];
   return (
-    <li className="border-b border-ink-200">
+    <li>
       <button
         type="button"
         aria-expanded={open}
@@ -259,24 +291,24 @@ function OneList({ load, list }: { load: Load; list: (typeof CHANGES)[number] })
           setOpen(!open);
           if (!open && !answer?.ok) void ask();
         }}
-        className="flex min-h-14 w-full items-center gap-3 py-2.5 text-left leading-snug"
+        className="kc-open"
       >
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{list.title}</span>
-          <span className="block text-sm text-content-muted">{list.line}</span>
+        <span>
+          <span className="block font-bold">{list.title}</span>
+          <span className="kc-soft kc-small block">{list.line}</span>
         </span>
-        <span className="shrink-0 font-semibold tabular-nums">{count(load.report.lists[list.name] ?? 0)}</span>
-        <ChevronDown className={cn("h-5 w-5 shrink-0 text-content-faint transition-transform", open && "rotate-180")} aria-hidden />
+        <span className="font-bold tabular-nums">{count(load.report.lists[list.name] ?? 0)}</span>
+        <ChevronDown className={cn("h-5 w-5 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       <div id={id} hidden={!open} className="pb-4">
         {answer?.ok ? (
           <>
-            <ul className="grid gap-2 rounded-xl bg-ink-50 px-4 py-3 text-sm leading-relaxed">
+            <ul className="grid gap-2 rounded-xl bg-[#f7f5fd] px-4 py-3 text-sm leading-relaxed">
               {rows.slice(0, shown).map(([code, said]) => (
                 <li key={code} className="[overflow-wrap:anywhere]"><span className="font-mono text-content-muted">{code}</span> <span>{said}</span></li>
               ))}
             </ul>
-            {rows.length > shown ? <Button className="mt-3" size="md" variant="tinted" onClick={() => setShown(shown + 200)}>Show More, {count(rows.length - shown)} Left</Button> : null}
+            {rows.length > shown ? <Button className="mt-3" size="desk" variant="tinted" onClick={() => setShown(shown + 200)}>Show More, {count(rows.length - shown)} Left</Button> : null}
           </>
         ) : (
           <Waiting refusal={answer ? answer.refusal : null} load={() => void ask()} />
@@ -288,35 +320,36 @@ function OneList({ load, list }: { load: Load; list: (typeof CHANGES)[number] })
 
 // ------------------------------------------------------------ what is here now
 function CourseSection({ name, chapters, needed }: { name: string; chapters: ChapterRow[]; needed: number }) {
+  const [used, enough, still] = ["Questions in use", "Skills with enough questions", "Without moving a question"];
   return (
-    <Section title={name}>
-      <p className="mb-4 leading-relaxed text-content-muted">Every chapter is closed. A skill has enough when a child can go the whole way with {needed} different questions: every step once, and two more for a fresh check, with no two checks alike.</p>
-      <ul className={cn(panel, "overflow-hidden")}>
-        {chapters.map((c) => (
-          <li key={c.code} className="grid gap-x-5 gap-y-1 border-b border-ink-200 px-5 py-4 leading-relaxed last:border-b-0 sm:grid-cols-[1fr_15rem]">
-            <div className="min-w-0">
-              <h3 className="font-semibold [overflow-wrap:anywhere]">{c.number}. {c.title}</h3>
-              <p className="text-content-muted">{questions(c.questions)} in use{c.takenBack ? `, ${count(c.takenBack)} of them taken back` : ""}</p>
-            </div>
-            <div className="text-sm sm:pt-0.5">
-              <p><strong className="font-semibold tabular-nums">{c.enough} of {c.skills}</strong> skills have enough</p>
-              <p className="text-content-muted">{c.enoughAsWritten} without moving a question</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <Part title={name} line={`Every chapter is closed. A skill has enough when a child can go the whole way with ${needed} different questions: every step once, and two more for a fresh check, with no two checks alike.`}>
+      <div className="kc-chapters">
+        <Table label={name} heads={["Chapter", { name: "Questions in Use", end: true }, "Skills With Enough Questions", { name: "Without Moving a Question", end: true }, { name: "Now", end: true }]}>
+          {chapters.map((c) => (
+            <Row key={c.code}>
+              <Named className="kc-chapter font-bold">{c.number}. {c.title}</Named>
+              <Cell end label={used} className="kc-used"><span className="tabular-nums">{count(c.questions)}</span>{c.takenBack ? `, ${count(c.takenBack)} of them taken back` : ""}</Cell>
+              <Cell label={enough} className="kc-measured">
+                <span className="kc-enough">
+                  <strong className="font-bold tabular-nums">{c.enough} of {c.skills}</strong>
+                  <span className="block"><Pips done={c.enough} of={c.skills} /></span>
+                </span>
+              </Cell>
+              <Cell end label={still}><span className="tabular-nums">{c.enoughAsWritten}</span></Cell>
+              <Cell end className="kc-now-closed"><Tag>Closed</Tag></Cell>
+            </Row>
+          ))}
+        </Table>
+      </div>
+    </Part>
   );
 }
 
 function LastLoad({ load }: { load: Load }) {
   return (
-    <Section title="The Last Load">
-      <div className={cn(panel, "px-5 py-5 sm:px-6")}>
-        <h3 className="font-semibold">{load.course}</h3>
-        <p className="text-sm text-content-muted">Loaded by {load.loadedBy}, {formatMoment(load.loadedAt!)}. The file’s name ended in <span className="font-mono">{load.file}</span>.</p>
-        <ReportBody load={load} />
-      </div>
-    </Section>
+    <Part title="The Last Load" line={<><strong className="font-bold text-content">{load.course}</strong>. Loaded by {load.loadedBy}, {formatMoment(load.loadedAt!)}. The file’s name ended in <span className="font-mono">{load.file}</span>.</>}>
+      <Figures report={load.report} />
+      <Findings load={load} />
+    </Part>
   );
 }

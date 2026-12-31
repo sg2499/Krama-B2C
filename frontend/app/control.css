@@ -1,0 +1,1599 @@
+/*
+ * Krama Control, the outline's and the real one (30 Dec 2026). The same night
+ * and the same standing blocks as Krama Home (look.css), but plainer and closer
+ * together. The night holds where you are and what is waiting; one white block
+ * holds the work in hand; every count is drawn as blocks, one for each thing.
+ *   - Only /control and /desk load this file. No family's page does.
+ *   - It stands in the same layer as look.css, so a class on an element wins.
+ *   - Text fills its line here as everywhere (tests/unit/full-lines.test.mjs).
+ * The names begin with kc-.
+ */
+@layer components {
+  /* A window opens outside the page, and uses these too. */
+  :root {
+    --kc-line: #dad6ee;
+    --kc-soft: #55526e;
+  }
+  .kc {
+    --kc-side: clamp(20px, 2.7vw, 44px);
+    --kc-in: 32px;
+    --color-line: #dad6ee;
+    min-height: 100dvh;
+    color: #fff;
+    background:
+      radial-gradient(50% 60% at 88% 0%, rgba(104, 88, 196, 0.5), transparent 70%),
+      linear-gradient(165deg, #1f1955, #171338 48%, #110d29);
+  }
+
+  /* The menu. */
+  .kc-rail {
+    display: none;
+  }
+  .kc-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 68px;
+    padding-inline: var(--kc-side);
+    background: #171240;
+  }
+  .kc-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
+    font-weight: 700;
+  }
+  .kc-menu:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .kc-name {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 44px;
+    border-radius: 12px;
+    font: 600 20px / 1.2 var(--font-display);
+    letter-spacing: -0.012em;
+  }
+  .kc-place {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 10px 4px 32px;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .kc-place:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .kc-pages {
+    margin: 0 0 6px 20px;
+    border-left: 2px solid rgba(255, 255, 255, 0.2);
+  }
+  .kc-pages .kc-place {
+    padding-left: 15px;
+    border-radius: 0 10px 10px 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .kc-here {
+    color: #fddc92;
+  }
+  .kc-here::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 9px;
+    width: 13px;
+    height: 13px;
+    margin-top: -6.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fff, #ffe9b8 42%, #ffbe4a);
+    box-shadow: 0 0 14px 4px rgba(255, 196, 92, 0.55);
+  }
+  .kc-pages .kc-here::before {
+    left: -7.5px;
+  }
+  .kc-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding-inline: 7px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .kc-number-first {
+    background: #ffc44f;
+    color: #241300;
+  }
+  /* The menu of a phone stands on a white window, with every page in view. */
+  .kc-all .kc-place {
+    padding-inline: 14px;
+    color: var(--color-content);
+    font-size: 17px;
+  }
+  .kc-all .kc-place:hover {
+    background: var(--color-surface-sunken);
+  }
+  .kc-all .kc-pages {
+    margin: 0 0 4px 14px;
+    border-color: #cac6e0;
+  }
+  .kc-all .kc-here {
+    background: var(--color-surface-brand);
+    color: var(--color-content-brand);
+  }
+  .kc-all .kc-here::before {
+    display: none;
+  }
+  .kc-all .kc-number {
+    background: #ece9f8;
+    color: #2b2568;
+  }
+  .kc-all .kc-number-first {
+    background: #ffc44f;
+    color: #241300;
+  }
+  .kc-group {
+    padding: 8px 14px 2px;
+    color: var(--color-content-muted);
+    font-size: 15px;
+  }
+  .kc-foot {
+    margin-top: auto;
+    padding: 14px 10px 0;
+  }
+  .kc-foot-line {
+    font-size: 14px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .kc-foot button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: #f9ab2b;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .kc-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 44px;
+    padding-inline: var(--kc-side);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(10, 7, 30, 0.42);
+    color: #fddc92;
+    font-size: 13.5px;
+  }
+  .kc-strip button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: #f9ab2b;
+    text-underline-offset: 4px;
+  }
+
+  /* A page: its name in the night, and the work on the white block. */
+  .kc-page {
+    display: grid;
+    padding: 26px var(--kc-side) 56px;
+  }
+  .kc-page > * {
+    min-width: 0;
+  }
+  .kc-title {
+    font: 600 clamp(34px, min(3.7vw, 7.4svh), 56px) / 1.04 var(--font-display);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  .kc-lead {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.84);
+  }
+  .kc-lead strong,
+  .kc-after strong {
+    color: #fff;
+  }
+  .kc-h2 {
+    font: 600 26px / 1.14 var(--font-display);
+    letter-spacing: -0.018em;
+  }
+  .kc-count {
+    margin-left: 10px;
+    font: 700 17px / 1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+  .kc-sheet {
+    align-self: stretch;
+    min-width: 0;
+    margin: 44px 26px 0 0;
+    padding: 0 var(--kc-in) 36px;
+  }
+  .kc-part {
+    padding-top: 34px;
+  }
+  .kc-part:first-child {
+    padding-top: 26px;
+  }
+  .kc-soft {
+    color: var(--kc-soft);
+  }
+  .kc-small {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .kc-after {
+    padding-top: 28px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.84);
+  }
+  .kc-finder {
+    margin-top: 18px;
+  }
+  .kc-find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding-inline: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .kc-find:focus-within {
+    outline: 3px solid #fddc92;
+    outline-offset: 2px;
+  }
+  .kc-find input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: none;
+    color: #fff;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .kc-find input::placeholder {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* What is said at the head of the white block. */
+  .kc-notes {
+    display: grid;
+    gap: 12px;
+    padding-top: 22px;
+  }
+  .kc-notes:empty {
+    display: none;
+  }
+  .kc-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    line-height: 1.5;
+  }
+  .kc-note-night {
+    background: linear-gradient(90deg, #231c5e, #171338);
+    color: #fff;
+  }
+  .kc-note-gold {
+    background: #fff0cc;
+    color: #4d2c00;
+  }
+  .kc-done {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 6px 6px 6px 18px;
+    border-radius: 16px;
+    outline: none;
+    background: linear-gradient(90deg, #bfebd6, #a4dfc4);
+    color: #06251a;
+    font-weight: 700;
+  }
+
+  /* A small word on a plate. */
+  .kc-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 1px 11px;
+    border-radius: 8px;
+    background: #ece9f8;
+    color: #2b2568;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    /* Short words of our own, never broken in the middle in a narrow column. */
+    overflow-wrap: normal;
+  }
+  .kc-tag-waiting {
+    background: #ffe9b8;
+    color: #4d2c00;
+  }
+  .kc-tag-dark {
+    background: #1c1b29;
+    color: #fff;
+  }
+  .kc-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-content-brand);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: #f9ab2b;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .kc-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Today: a block for each thing that waits. One block has one size, so one
+     worrying message never looks small beside many of something else. Over six,
+     the top fades and the number tells the rest. */
+  .kc-towers {
+    --kc-block: 30px;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    padding: 46px 18px 0 0;
+  }
+  .kc-tower {
+    display: block;
+    border-radius: 4px;
+  }
+  .kc-pile {
+    --kc-face: linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent 14%), linear-gradient(180deg, #5a4db8, #362c82);
+    --kc-cap: linear-gradient(0deg, #9d90ee, #6f62cc);
+    --kc-end: linear-gradient(180deg, #2c236e, #1d1650);
+    --kc-edge: rgba(222, 216, 255, 0.5);
+    position: relative;
+    height: calc(var(--kc-of) * var(--kc-block));
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.34);
+  }
+  .kc-pile::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 14px;
+    transform: skewX(-52deg);
+    transform-origin: 0 100%;
+    background: var(--kc-cap);
+    box-shadow: inset 0 1px 0 var(--kc-edge);
+  }
+  .kc-pile::after {
+    content: "";
+    position: absolute;
+    top: -14px;
+    bottom: 0;
+    left: 100%;
+    width: 18px;
+    background: var(--kc-end);
+    clip-path: polygon(0 14px, 100% 0, 100% calc(100% - 14px), 0 100%);
+  }
+  .kc-pile i {
+    display: block;
+    height: var(--kc-block);
+    background: var(--kc-face);
+    box-shadow: inset 0 1.5px 0 var(--kc-edge);
+  }
+  .kc-pile-first {
+    --kc-face: linear-gradient(90deg, rgba(255, 252, 240, 0.6), transparent 14%), linear-gradient(180deg, #ffd577, #f6a92f);
+    --kc-cap: linear-gradient(0deg, #fff3d2, #ffd067);
+    --kc-end: linear-gradient(180deg, #b96a13, #6d3b15);
+    --kc-edge: rgba(255, 252, 240, 0.9);
+    filter: drop-shadow(0 0 26px rgba(255, 186, 73, 0.35));
+  }
+  .kc-pile-none::before,
+  .kc-pile-none::after {
+    display: none;
+  }
+  .kc-pile-more::before {
+    display: none;
+  }
+  .kc-pile-more i:first-child {
+    -webkit-mask-image: linear-gradient(0deg, #000, transparent);
+    mask-image: linear-gradient(0deg, #000, transparent);
+  }
+  .kc-pile-more::after {
+    -webkit-mask-image: linear-gradient(0deg, #000 calc(100% - var(--kc-block)), transparent);
+    mask-image: linear-gradient(0deg, #000 calc(100% - var(--kc-block)), transparent);
+  }
+  .kc-tower-words {
+    display: block;
+    min-height: clamp(84px, 14svh, 100px);
+  }
+  .kc-tower-number {
+    display: block;
+    margin-top: 14px;
+    font: 600 clamp(30px, 5.6svh, 42px) / 1 var(--font-display);
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.03em;
+  }
+  /* The longest word of a name is as wide as its tower at the least. */
+  .kc-tower-name {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(12.5px, 4.9cqi, 14.25px);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .kc-tower-first {
+    color: #fddc92;
+  }
+
+  /* The same things, by kind. */
+  .kc-kinds > li {
+    padding-block: 8px;
+    border-top: 1px solid var(--kc-line);
+  }
+  .kc-kinds > li:first-child {
+    border: 0;
+  }
+  .kc-kind-name {
+    padding: 10px 0 2px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .kc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 10px;
+    gap: 4px 16px;
+    align-items: center;
+    min-height: 44px;
+    margin-inline: -12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .kc-row:hover {
+    background: #f1effb;
+  }
+  .kc-row > svg {
+    color: var(--color-content-brand);
+  }
+  .kc-age {
+    color: var(--kc-soft);
+    font-size: 15px;
+  }
+  .kc-kinds > .kc-kind-first {
+    margin-inline: calc(var(--kc-in) * -1);
+    padding: 12px var(--kc-in);
+    border: 0;
+    background: linear-gradient(90deg, #231c5e, #171338);
+    color: #fff;
+  }
+  .kc-kinds > .kc-kind-first + li {
+    border: 0;
+  }
+  .kc-kind-first .kc-kind-name {
+    color: #fddc92;
+  }
+  .kc-kind-first .kc-age,
+  .kc-kind-first .kc-row > svg {
+    color: rgba(255, 255, 255, 0.86);
+  }
+  .kc-kind-first .kc-row:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .kc-calm {
+    margin-inline: calc(var(--kc-in) * -1);
+    padding: 26px var(--kc-in) 28px;
+    background: linear-gradient(90deg, #231c5e, #171338);
+    color: #fff;
+    line-height: 1.5;
+  }
+
+  /* How it is going: a small block for each one counted. */
+  .kc-pale {
+    padding: 48px var(--kc-side) 60px;
+    background: #f7f6fc;
+    color: var(--color-content);
+  }
+  .kc-pale .kc-h2 {
+    font-size: 34px;
+  }
+  .kc-counts {
+    display: grid;
+    gap: 0 24px;
+    margin-top: 18px;
+  }
+  .kc-counts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    gap: 2px 16px;
+    align-content: start;
+    padding: 18px 0 22px;
+    border-top: 1px solid #cac6e0;
+    line-height: 1.4;
+  }
+  .kc-counts dt {
+    display: contents;
+  }
+  .kc-figure {
+    grid-area: 1 / 2;
+    font: 600 24px / 1.1 var(--font-display);
+    letter-spacing: -0.014em;
+  }
+  .kc-of {
+    grid-area: 2 / 1 / 3 / 3;
+    color: var(--kc-soft);
+    font-size: 15px;
+  }
+  .kc-marks {
+    grid-area: 3 / 1 / 4 / 3;
+    align-self: end;
+    margin-top: 10px;
+  }
+  .kc-sheet > .kc-going {
+    padding-top: 26px;
+  }
+  .kc-pips {
+    display: flex;
+    gap: 3px;
+    height: 16px;
+  }
+  .kc-pips i {
+    flex: 1 1 0;
+    min-width: 1px;
+    max-width: 26px;
+    border-radius: 3px;
+    background: #dad6ee;
+  }
+  .kc-pips i.kc-pip {
+    background: linear-gradient(180deg, #5a4db8, #362c82);
+  }
+  .kc-pips i.kc-pip-missed {
+    background: linear-gradient(180deg, #e07a5f, #b3472c);
+  }
+  .kc-asides {
+    display: grid;
+    gap: 10px 24px;
+    margin-top: 8px;
+    color: var(--kc-soft);
+    line-height: 1.5;
+  }
+  .kc-asides strong {
+    color: var(--color-content);
+  }
+
+  /* What is waiting, in the night beside the block. */
+  .kc-queue {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .kc-queue button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 12px 16px 12px 38px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    text-align: left;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .kc-queue button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .kc-queue strong {
+    font-weight: 600;
+  }
+  .kc-queue-line {
+    display: block;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14.5px;
+  }
+  .kc-queue button[aria-current] {
+    border-color: rgba(253, 220, 146, 0.75);
+    background: rgba(255, 255, 255, 0.15);
+  }
+  .kc-queue button[aria-current]::before {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: 13px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fff, #ffe9b8 42%, #ffbe4a);
+    box-shadow: 0 0 14px 4px rgba(255, 196, 92, 0.55);
+  }
+  .kc-undecided {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.55);
+    border-radius: 16px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .kc-waiting {
+    display: none;
+  }
+  .kc-waiting-list {
+    display: none;
+  }
+  .kc-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline: calc(var(--kc-in) * -1);
+    padding: 8px;
+    background: #ece9f8;
+    text-align: center;
+  }
+  .kc-pager button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--color-content-brand);
+  }
+  .kc-pager button:hover {
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .kc-pager button[aria-disabled="true"] {
+    background: none;
+    opacity: 0.35;
+  }
+
+  /* The one open item. */
+  .kc-item {
+    outline-offset: 8px;
+    scroll-margin-top: 90px;
+  }
+  .kc-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-inline: calc(var(--kc-in) * -1);
+    padding: 16px var(--kc-in);
+    border-bottom: 1px solid var(--kc-line);
+    color: var(--kc-soft);
+    font-size: 15.5px;
+  }
+  .kc-item-head strong {
+    color: var(--color-content);
+    font-weight: 700;
+  }
+  .kc-item-unread {
+    border: 0;
+    background: linear-gradient(90deg, #231c5e, #171338);
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .kc-item-unread strong {
+    color: #fddc92;
+  }
+  .kc-notes + .kc-item > .kc-item-head {
+    margin-top: 22px;
+  }
+  .kc-said {
+    padding-top: 24px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .kc-who {
+    color: var(--kc-soft);
+    font-size: 15px;
+  }
+  .kc-large {
+    margin-top: 4px;
+    font: 600 clamp(24px, 2.2vw, 31px) / 1.3 var(--font-display);
+    letter-spacing: -0.016em;
+  }
+  .kc-middle {
+    margin-top: 4px;
+    font-size: 18px;
+  }
+  .kc-plain {
+    margin-top: 4px;
+  }
+  .kc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 30px calc(var(--kc-in) * -1) 0;
+    padding: 18px var(--kc-in) 0;
+    border-top: 1px solid var(--kc-line);
+  }
+  .kc-two {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .kc-two > div {
+    padding: 14px 18px 16px;
+    border: 1.5px solid #cac6e0;
+    border-radius: 14px;
+  }
+  .kc-two > .kc-ours {
+    border-color: var(--color-brand-700);
+    background: #f1effb;
+  }
+  .kc-two dd {
+    margin-top: 2px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .kc-whose {
+    margin-top: 24px;
+    padding: 14px 20px 20px;
+    border: 1px solid #cac6e0;
+    border-radius: 16px;
+    background: #f7f5fd;
+  }
+  .kc-talk {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--kc-line);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .kc-talk li > :first-child {
+    display: block;
+    color: var(--kc-soft);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* Rows of facts, in one column or two. */
+  .kc-halves {
+    display: grid;
+    gap: 0 36px;
+  }
+  .kc-halves > * {
+    min-width: 0;
+  }
+  .kc-facts {
+    margin-top: 12px;
+  }
+  .kc-fact {
+    display: grid;
+    gap: 4px 14px;
+    padding-block: 13px;
+    border-top: 1px solid var(--kc-line);
+    line-height: 1.5;
+  }
+  .kc-fact > dt {
+    color: var(--kc-soft);
+    font-size: 15.5px;
+  }
+  .kc-fact-strong > dt {
+    color: var(--color-content);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .kc-fact > dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .kc-asked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin-inline: calc(var(--kc-in) * -1);
+    padding: 16px var(--kc-in);
+    background: linear-gradient(180deg, #ffe3a3, #ffd27a);
+    color: #2b1700;
+    line-height: 1.5;
+  }
+  .kc-notes + .kc-asked {
+    margin-top: 22px;
+  }
+
+  /* A table; on a phone every row is a small card with its labels. */
+  .kc-table {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    text-align: left;
+    line-height: 1.5;
+  }
+  .kc-table thead {
+    display: none;
+  }
+  .kc-table tbody {
+    display: block;
+  }
+  .kc-table tr {
+    position: relative;
+    display: block;
+    padding-block: 12px;
+    border-top: 1px solid var(--kc-line);
+  }
+  .kc-table td,
+  .kc-table tbody th {
+    display: block;
+    font-weight: inherit;
+    overflow-wrap: anywhere;
+  }
+  .kc-table td:empty {
+    height: 0;
+  }
+  .kc-table [data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--kc-soft);
+    font-weight: 400;
+  }
+  .kc-table .kc-pips {
+    margin-block: 6px;
+  }
+  .kc-table .kc-go {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    margin-top: -10px;
+    color: var(--color-content-brand);
+  }
+  /* What it was, and what it is now: each stays together as long as it can. */
+  .kc-value {
+    display: inline-block;
+  }
+  /* The whole row opens what its name opens. */
+  .kc-table .kc-whole {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -9px;
+  }
+  .kc-table .kc-whole::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .kc-table .kc-whole:focus-visible {
+    outline: none;
+  }
+  .kc-table .kc-whole:focus-visible::after {
+    border-radius: 10px;
+    outline: 3px solid var(--color-brand-500);
+    outline-offset: -3px;
+  }
+  .kc-table tr:has(.kc-whole):hover {
+    background: #f7f5fd;
+  }
+
+  /* One setting: what it is, what everyone has now, and the one way to change it. */
+  .kc-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 24px;
+    align-items: center;
+    padding-block: 18px;
+    border-top: 1px solid var(--kc-line);
+    outline-offset: 4px;
+    scroll-margin-top: 90px;
+    line-height: 1.5;
+  }
+  .kc-settings > .kc-setting:first-child {
+    border: 0;
+  }
+  .kc-setting-words {
+    grid-column: 1 / -1;
+  }
+  .kc-setting-words p {
+    color: var(--kc-soft);
+  }
+  .kc-setting-words h3 {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .kc-now {
+    font: 600 22px / 1.2 var(--font-display);
+    letter-spacing: -0.012em;
+  }
+  .kc-wide {
+    grid-column: 1 / -1;
+  }
+  .kc-trying {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    padding: 14px 18px 16px;
+    border: 1px solid #f2c566;
+    border-radius: 14px;
+    background: #fff0cc;
+    color: #3a2100;
+  }
+  .kc-fixed {
+    margin-top: 16px;
+  }
+  .kc-fixed > div {
+    padding-block: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    line-height: 1.5;
+  }
+  .kc-fixed dt {
+    font-weight: 700;
+  }
+  .kc-fixed dd {
+    color: rgba(255, 255, 255, 0.86);
+  }
+  .kc-sides {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+    line-height: 1.4;
+  }
+  .kc-sides > div {
+    min-width: 0;
+    padding: 10px 16px 12px;
+    border: 1.5px solid #cac6e0;
+    border-radius: 14px;
+  }
+  .kc-sides > .kc-ours {
+    border-color: var(--color-brand-700);
+    background: #f1effb;
+  }
+  .kc-sides > .kc-unchosen {
+    border-style: dashed;
+    border-color: #8f8da6;
+  }
+  .kc-sides dd {
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  /* The Buddy's switch: one block, lit or dark. */
+  .kc-switch {
+    margin: 40px 26px 0 0;
+    padding: 18px 24px 26px;
+    line-height: 1.5;
+  }
+  .kc-switch-word {
+    display: block;
+    font: 600 clamp(60px, 12svh, 96px) / 1 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+
+  /* The three steps of a question file. */
+  .kc-steps {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    padding: 52px 18px 0 0;
+  }
+  .kc-step {
+    position: relative;
+    height: calc(84px + var(--kc-at) * 22px);
+    padding: 10px 8px 0 12px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent 12%), linear-gradient(180deg, #4b3fa6, #2a2170);
+    box-shadow: inset 0 1.5px 0 rgba(222, 216, 255, 0.5);
+    font: 600 clamp(16px, 6.2cqi, 20px) / 1.2 var(--font-display);
+    letter-spacing: -0.012em;
+  }
+  .kc-step::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 14px;
+    transform: skewX(-52deg);
+    transform-origin: 0 100%;
+    background: linear-gradient(0deg, #9084e4, #6257c0);
+    box-shadow: inset 0 1px 0 rgba(230, 225, 255, 0.6);
+  }
+  .kc-step::after {
+    content: "";
+    position: absolute;
+    top: -14px;
+    bottom: 0;
+    left: 100%;
+    width: 18px;
+    background: linear-gradient(180deg, #2c236e, #1d1650);
+    clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 100%);
+  }
+  .kc-step-done {
+    background: linear-gradient(90deg, rgba(255, 252, 240, 0.6), transparent 12%), linear-gradient(180deg, #ffd577, #f6a92f);
+    box-shadow: inset 0 1.5px 0 rgba(255, 252, 240, 0.9);
+    color: #241300;
+  }
+  .kc-step-done::before {
+    background: linear-gradient(0deg, #fff3d2, #ffd067);
+  }
+  .kc-step-done::after {
+    background: linear-gradient(180deg, #b96a13, #6d3b15);
+  }
+  .kc-step-stopped {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), transparent 12%), linear-gradient(180deg, #a83a26, #701d10);
+  }
+  .kc-step-line {
+    display: block;
+    margin-top: 4px;
+    font: 600 14px / 1.3 var(--font-sans);
+    letter-spacing: 0;
+  }
+  .kc-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin-top: 22px;
+  }
+  .kc-figures dt {
+    color: var(--kc-soft);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .kc-figures dd {
+    margin-top: 2px;
+    font: 600 32px / 1.1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .kc-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 20px;
+    gap: 2px 18px;
+    align-items: center;
+    width: 100%;
+    min-height: 58px;
+    padding-block: 9px;
+    border-top: 1px solid var(--kc-line);
+    line-height: 1.45;
+    text-align: left;
+  }
+  .kc-open:hover {
+    background: #f7f5fd;
+  }
+  .kc-open > svg {
+    color: var(--color-content-brand);
+  }
+
+  /* A notice, as the parent reads it. */
+  .kc-letter {
+    margin-top: 22px;
+    border: 1px solid var(--kc-line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .kc-letter > p {
+    padding: 11px 22px;
+    background: #f1effb;
+    color: var(--kc-soft);
+    font-size: 15px;
+  }
+  .kc-letter > blockquote {
+    padding: 20px 22px 24px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .kc-letter-title {
+    margin-bottom: 8px;
+    font: 600 24px / 1.25 var(--font-display);
+    letter-spacing: -0.014em;
+  }
+
+  /* Outside: signing in. */
+  .kc-out {
+    --kc-side: max(clamp(20px, 5vw, 80px), calc((100vw - 1280px) / 2));
+    display: flex;
+    flex-direction: column;
+  }
+  .kc-out > .kc-name {
+    padding: 18px var(--kc-side) 0;
+    font-size: 22px;
+  }
+  .kc-out > .kc-page {
+    flex: 1;
+    align-content: start;
+    padding-top: 22px;
+  }
+  .kc-out .kc-sheet {
+    margin-top: 40px;
+    padding-block: 28px 30px;
+  }
+  .kc-out .kc-title {
+    outline: none;
+  }
+
+  @media (width < 48rem) {
+    .kc-page > .kc-sheet,
+    .kc-page > .kc-side .kc-sheet {
+      --kc-in: var(--kc-side);
+      margin-right: calc(18px - var(--kc-side));
+      margin-left: calc(var(--kc-side) * -1);
+    }
+    .kc-sheet {
+      --k-deep: 14px;
+    }
+    .kc-pager {
+      padding-inline: 8px;
+    }
+  }
+  @media (width >= 48rem) {
+    .kc-kinds > li {
+      display: grid;
+      grid-template-columns: 172px minmax(0, 1fr);
+    }
+    .kc-kind-name {
+      padding: 10px 14px 0 0;
+    }
+    .kc-kinds .kc-row {
+      margin-inline: 0;
+    }
+    .kc-counts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kc-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kc-talk li {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 12px;
+    }
+    .kc-fact {
+      grid-template-columns: 116px minmax(0, 1fr);
+    }
+    .kc-fact-acts {
+      grid-template-columns: 116px minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+    /* With something more to say than the value, the words take the whole line and the button goes under them. */
+    .kc-fact-acts:has(dd > p) {
+      grid-template-columns: 116px minmax(0, 1fr);
+    }
+    .kc-fact-acts:has(dd > p) > .kc-buttons {
+      grid-column: 2;
+      margin-top: 4px;
+    }
+    .kc-fact-strong {
+      grid-template-columns: 230px minmax(0, 1fr);
+    }
+    .kc-figures {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .kc-table {
+      display: table;
+      margin-top: 0;
+      border-collapse: collapse;
+    }
+    .kc-table thead {
+      display: table-header-group;
+    }
+    .kc-table tbody {
+      display: table-row-group;
+    }
+    .kc-table tr {
+      display: table-row;
+      border: 0;
+    }
+    .kc-table thead :is(th, td) {
+      padding: 16px 14px 10px 0;
+      color: var(--kc-soft);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.35;
+      vertical-align: bottom;
+    }
+    .kc-table tbody :is(td, th) {
+      display: table-cell;
+      height: 50px;
+      padding: 7px 14px 7px 0;
+      border-top: 1px solid var(--kc-line);
+      vertical-align: middle;
+    }
+    .kc-table tr > :last-child {
+      padding-right: 0;
+    }
+    .kc-table [data-label]::before {
+      content: none;
+    }
+    .kc-table .kc-pips {
+      margin-block: 0;
+    }
+    .kc-table .kc-go {
+      position: static;
+      margin: 0;
+    }
+    .kc-table .kc-to-end {
+      text-align: right;
+    }
+    .kc-table-tall tbody :is(td, th) {
+      height: auto;
+      padding-block: 14px;
+      vertical-align: top;
+    }
+    .kc-when {
+      width: 8.5rem;
+    }
+    .kc-when-who {
+      width: 13rem;
+    }
+    /* A course and the end of its file's name, on one line. */
+    :is(.kc-when, .kc-when-who) + th {
+      width: 33%;
+    }
+    /* The names take all that the two numbers leave. */
+    .kc-long {
+      width: 100%;
+    }
+    .kc-out > .kc-name {
+      padding-top: 26px;
+      font-size: 24px;
+    }
+  }
+  /* A head is never on two lines above a column with room beside it. */
+  @media (width >= 60rem) {
+    .kc-table thead th {
+      white-space: nowrap;
+    }
+  }
+  @media (width >= 80rem) {
+    .kc-chapter {
+      width: 32%;
+    }
+    .kc-measured {
+      width: 27%;
+    }
+    .kc-table tbody .kc-used {
+      padding-right: 40px;
+    }
+  }
+  @media (width >= 77.5rem) {
+    .kc {
+      padding-left: 258px;
+    }
+    .kc-bar {
+      display: none;
+    }
+    .kc-rail {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      width: 258px;
+      padding: 22px 14px 18px;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(10, 7, 30, 0.42);
+      overflow-y: auto;
+    }
+    .kc-rail .kc-name {
+      padding-inline: 10px;
+      font-size: 20.5px;
+    }
+    .kc-rail nav {
+      margin-top: clamp(12px, 3svh, 28px);
+    }
+    .kc-page {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+      padding-top: clamp(18px, 4.2svh, 40px);
+      padding-bottom: clamp(40px, 7svh, 64px);
+    }
+    .kc-top,
+    .kc-page > .kc-sheet {
+      grid-column: 1 / -1;
+    }
+    .kc-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-auto-flow: dense;
+      gap: 0 32px;
+      align-items: end;
+    }
+    .kc-top > .kc-finder {
+      grid-column: 2;
+    }
+    .kc-top > .kc-lead,
+    .kc-top > .kc-buttons,
+    .kc-top > .kc-up {
+      grid-column: 1 / -1;
+    }
+    .kc-finder {
+      margin: 0;
+    }
+    .kc-finder:has(.kc-find) {
+      width: 25rem;
+    }
+    /* Beside: the night on the left, the block on the right down both rows. */
+    .kc-beside {
+      grid-template-rows: auto 1fr;
+    }
+    .kc-beside > .kc-side {
+      grid-column: 1 / 5;
+    }
+    .kc-beside > .kc-after {
+      grid-area: 2 / 1 / 3 / 5;
+      align-self: start;
+    }
+    .kc-beside > .kc-sheet {
+      grid-area: 1 / 5 / 3 / 13;
+      min-height: calc(min(100svh, 860px) - 39px - clamp(80px, 16svh, 150px));
+      margin: clamp(16px, 2.8svh, 24px) 26px 0 8px;
+    }
+    .kc-beside .kc-title {
+      font-size: clamp(34px, min(2.8vw, 7.4svh), 54px);
+    }
+    .kc-waiting {
+      display: block;
+    }
+    .kc-waiting-list {
+      display: grid;
+    }
+    .kc-pager {
+      display: none;
+    }
+    /* Today: the towers stand on the foot of the window. */
+    .kc-first {
+      grid-template-rows: auto;
+    }
+    .kc-first > .kc-side {
+      display: flex;
+      flex-direction: column;
+      align-self: start;
+      min-height: calc(min(100svh, 860px) - 39px - clamp(56px, 10svh, 96px));
+    }
+    .kc-first > .kc-sheet {
+      grid-row: 1;
+    }
+    .kc-towers {
+      --kc-block: clamp(30px, min(8.2svh, (100svh - 372px) / 6), 66px);
+      margin-top: auto;
+      padding-top: 40px;
+    }
+    .kc-steps {
+      padding-top: 60px;
+    }
+    .kc-step {
+      height: calc(clamp(74px, 15svh, 116px) + var(--kc-at) * clamp(26px, 6.4svh, 50px));
+      padding: 10px 8px 0 14px;
+    }
+    .kc-counts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .kc-sheet .kc-counts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kc-asides {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .kc-sheet .kc-asides {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kc-out {
+      padding-left: 0;
+    }
+    .kc-out > .kc-page {
+      align-content: center;
+    }
+    .kc-out > .kc-page > .kc-side {
+      grid-column: 1 / 7;
+      align-self: center;
+    }
+    .kc-out .kc-title {
+      font-size: clamp(44px, min(6.2vw, 12svh), 88px);
+      line-height: 0.98;
+    }
+    .kc-out .kc-lead {
+      margin-top: 18px;
+      font-size: 19px;
+    }
+    .kc-out > .kc-page > .kc-sheet {
+      grid-column: 7 / 13;
+      align-self: center;
+      margin: 20px 26px 0 8px;
+      padding: 32px 36px 34px;
+    }
+  }
+  @media (width >= 84rem) {
+    .kc-halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kc-halves > .kc-part:nth-child(-n + 2) {
+      padding-top: 26px;
+    }
+  }
+  /* In a half this narrow the button goes under the value, so an address is never broken in two. */
+  @media (84rem <= width < 94rem) {
+    .kc-halves .kc-fact-acts {
+      grid-template-columns: 116px minmax(0, 1fr);
+    }
+    .kc-halves .kc-fact-acts > .kc-buttons {
+      grid-column: 2;
+      margin-top: 4px;
+    }
+  }
+  @media (width >= 90rem) {
+    .kc-setting {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .kc-setting-words {
+      grid-column: auto;
+    }
+    .kc-now {
+      text-align: right;
+    }
+    .kc-setting-alone .kc-now {
+      text-align: left;
+    }
+    .kc-now-fixed {
+      grid-column: 2 / -1;
+    }
+  }
+
+  /* Two tables that turn into cards by the width of their own sheet, not of the
+     window: a name and its numbers are never squeezed side by side. */
+  .kc-named-numbers,
+  .kc-chapters {
+    container-type: inline-size;
+  }
+  .kc-enough {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    gap: 16px;
+  }
+  .kc-enough > strong {
+    order: 2;
+  }
+  .kc-named-numbers thead th {
+    white-space: nowrap;
+  }
+  @container (width < 43rem) {
+    .kc-named-numbers :is(table, tbody, tr) {
+      display: block;
+      width: auto;
+    }
+    .kc-named-numbers thead {
+      display: none;
+    }
+    .kc-named-numbers table {
+      margin-top: 12px;
+    }
+    .kc-named-numbers tr {
+      padding-block: 12px;
+      border-top: 1px solid var(--kc-line);
+    }
+    .kc-named-numbers .kc-table tbody :is(th, td, .kc-to-end) {
+      display: block;
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    .kc-named-numbers table [data-label]::before {
+      content: attr(data-label) ": ";
+    }
+    .kc-named-numbers table tbody td {
+      display: inline-block;
+      margin-right: 28px;
+    }
+  }
+  @container (width < 53.5rem) {
+    .kc-chapters :is(table, tbody, tr) {
+      display: block;
+      width: auto;
+    }
+    .kc-chapters thead {
+      display: none;
+    }
+    .kc-chapters table {
+      margin-top: 12px;
+    }
+    .kc-chapters tr {
+      padding-block: 12px;
+      border-top: 1px solid var(--kc-line);
+    }
+    .kc-chapters .kc-table tbody :is(th, td, .kc-to-end) {
+      display: block;
+      width: auto;
+      height: auto;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    .kc-chapters table [data-label]::before {
+      content: attr(data-label) ": ";
+    }
+    .kc-chapters .kc-enough {
+      display: inline;
+    }
+    .kc-chapters .kc-table tbody .kc-now-closed {
+      padding-top: 6px;
+    }
+  }
+
+  /* Printed: the words of the page, plain, on white paper. */
+  @media print {
+    .kc-rail,
+    .kc-bar,
+    .kc-strip,
+    .kc-pager,
+    .kc-waiting,
+    .kc-waiting-list,
+    .kc-steps,
+    .kc-towers,
+    .kc-finder,
+    .kc-page button,
+    .kc-sheet > .k-stand-end,
+    .kc-sheet::before {
+      display: none !important;
+    }
+    .kc,
+    .kc-page,
+    .kc-page *,
+    .kc-pale,
+    .kc-pale * {
+      background: none !important;
+      box-shadow: none !important;
+      color: #000 !important;
+    }
+    .kc {
+      padding: 0;
+    }
+    .kc-page {
+      display: block;
+      padding: 0;
+    }
+    .kc-page > .kc-sheet {
+      margin: 0;
+      padding: 0;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/app/control.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Krama Control", template: "%s | Krama Control" },

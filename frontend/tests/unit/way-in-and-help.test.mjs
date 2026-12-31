@@ -127,6 +127,7 @@ describe("the account", () => {
   });
 });
 
-test("Krama Control keeps its plain windows, boxes and lists", () => {
-  for (const f of ["components/control", "components/desk"].flatMap(under)) assert.doesNotMatch(read(f), /look="(?:home|pick)"|<(?:Field|PasswordField)[^>]*\btall\b|<CodeInput[^>]*\blarge\b/, f);
+test("Krama Control has the same windows and boxes as the home now (30 Dec)", () => {
+  const files = ["components/control", "components/desk"].flatMap(under);
+  for (const f of files) for (const [tag] of read(f).replaceAll("=>", "").matchAll(/<(?:Modal|Field|PasswordField|CodeInput)\b[^>]*>/g)) assert.match(tag, /look="home"|\btall\b|\blarge\b/, `${f}: ${tag}`);
 });

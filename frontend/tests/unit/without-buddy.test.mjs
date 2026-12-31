@@ -138,8 +138,8 @@ describe("only these files may hold the Buddy", () => {
   // Each of these shows it only when hasBuddy says so, or is a page about it.
   test("its face", () =>
     assert.deepEqual(using("BuddyFace"), ["app/(app)/(child)/plan/page.tsx", "app/(app)/(child)/today/page.tsx", "components/buddy/BuddyDock.tsx", "components/buddy/BuddySays.tsx", "components/path/Room.tsx"]));
-  test("its large picture", () => assert.deepEqual(using("BuddyLarge"), ["app/(app)/(child)/buddy/page.tsx", "app/(app)/recovery/[skillId]/page.tsx", "app/(app)/welcome/page.tsx", "components/path/Room.tsx"]));
-  test("its voice in a page", () => assert.deepEqual(using("BuddySays"), ["components/buddy/BuddyTalk.tsx", "components/buddy/InYourWords.tsx", "components/buddy/Says.tsx"]));
+  test("its large picture", () => assert.deepEqual(using("BuddyLarge"), ["app/(app)/(child)/buddy/page.tsx", "app/(app)/recovery/[skillId]/page.tsx", "app/(app)/welcome/page.tsx", "components/buddy/BuddyDock.tsx", "components/path/Room.tsx"]));
+  test("its voice in a page", () => assert.deepEqual(using("BuddySays"), ["components/buddy/InYourWords.tsx", "components/buddy/Says.tsx"]));
   test("its box to write in", () => assert.deepEqual(using("BuddyTalk"), ["app/(app)/(child)/buddy/page.tsx", "components/buddy/BuddyDock.tsx"]));
   test("every one of them on the child's side asks whether the child has the Buddy", () => {
     for (const f of new Set([...using("BuddyFace"), ...using("BuddyLarge"), ...using("BuddySays"), ...using("BuddyTalk")])) if (!f.startsWith("app/(public)/") && !["components/buddy/BuddySays.tsx", "components/buddy/BuddyTalk.tsx"].includes(f)) assert.match(code[f], /withBuddy/, f);

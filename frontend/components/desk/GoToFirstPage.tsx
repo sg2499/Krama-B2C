@@ -11,5 +11,5 @@ export function GoToFirstPage() {
   const router = useRouter();
   const to = firstPage(me);
   useEffect(() => router.replace(to), [router, to]);
-  return <p role="status" className="text-content-muted">Opening your first page</p>;
+  return <div className="on-ink kc-page"><p role="status" className="kc-lead">Opening your first page</p></div>;
 }

@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "gold" | "accent" | "secondary" | "tinted" | "ghost" | "quiet" | "danger";
-export type ButtonSize = "sm" | "md" | "lg" | "xl";
+export type ButtonSize = "sm" | "md" | "lg" | "xl" | "desk";
 
 const BASE =
   "group relative inline-flex select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full font-semibold " +
@@ -94,6 +94,8 @@ const SIZES: Record<ButtonSize, string> = {
   lg: "h-12 px-7 text-[0.9375rem]",
   // The new look: a tall button with the corners of a card.
   xl: "h-14 rounded-2xl px-7 text-base",
+  // Krama Control: the same corners, closer together.
+  desk: "h-12 rounded-[0.875rem] px-5 text-base",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

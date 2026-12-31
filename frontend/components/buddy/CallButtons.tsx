@@ -23,3 +23,23 @@ export function CallButtons({ numbers, onNight = false, className }: { numbers: 
     </div>
   );
 }
+
+/** The same numbers as blocks, the largest things in the Buddy's window. The one
+ *  the Buddy named first stands first, in gold. */
+export function CallBlocks({ numbers }: { numbers: readonly string[] }) {
+  if (numbers.length === 0) return null;
+  return (
+    <div role="group" aria-label="Call for Help" className="k-window-calls">
+      {numbers.map((number, i) => (
+        <a key={number} href={`tel:${number}`} className={cn("k-stand k-window-call", i === 0 && "k-stand-gold")}>
+          <span className="k-window-call-word">
+            <Phone className="h-4 w-4" aria-hidden />
+            Call
+          </span>{" "}
+          <span className="k-window-call-number">{number}</span>
+          {i === numbers.length - 1 ? <span aria-hidden className="k-stand-end" /> : null}
+        </a>
+      ))}
+    </div>
+  );
+}

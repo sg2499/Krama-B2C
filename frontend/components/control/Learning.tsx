@@ -8,9 +8,8 @@ import { mostDisputed, mostMissed } from "@/lib/control/insights";
 import { FIXED_RULES, PATH_SETTINGS, practiceNow } from "@/lib/control/settings";
 import { formatDay } from "@/lib/dates";
 import { COURSE_NAME } from "@/lib/sample/course";
-import { cn } from "@/lib/utils";
 import { useControl } from "./ControlStore";
-import { DoneNote, Empty, Head, panel, Section, type Done } from "./Parts";
+import { Beside, DoneNote, Empty, Part, Pips, Wide, type Done } from "./Parts";
 import { NotFollowedYet, SettingCard, Settled } from "./Settings";
 
 // -------------------------------------------------------------------- courses
@@ -25,11 +24,11 @@ function ThreeFacts({ facts }: { facts: Facts }) {
     <dl className="grid gap-x-5 gap-y-2 sm:grid-cols-3">
       {rows.map(({ name, value, ok }) => (
         <div key={name} className="pl-6.5 leading-snug">
-          <dt className="relative text-sm text-content-muted">
+          <dt className="kc-who relative">
             {ok ? <Check className="absolute -left-6.5 top-0.5 h-4 w-4 text-jade-700" aria-hidden /> : <X className="absolute -left-6.5 top-0.5 h-4 w-4 text-coral-700" aria-hidden />}
             {name}
           </dt>
-          <dd className="font-semibold tabular-nums">{value}</dd>
+          <dd className="font-bold tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
@@ -44,36 +43,32 @@ export function Courses() {
   const loaded = chapters.filter((c) => c.facts.approved.of > 0);
   const empty = chapters.filter((c) => c.facts.approved.of === 0);
   return (
-    <>
-      <Head title="Courses">A chapter opens to children only when all three are true: its questions are approved, the academic reviewer has signed it off on a date, and every skill has enough questions.</Head>
-      <DoneNote done={done} onUndone={setDone} />
-      <Section title={COURSE_NAME} className="mt-0">
-        <p className="mb-4 leading-relaxed text-content-muted">None of these {chapters.length} chapters can be opened yet. What is loaded is a draft for this outline. Enough means {questionsNeeded(practice)} different questions in a skill: every step once, and two more for a fresh check.</p>
-        <ul className="grid gap-4">
+    <Wide title="Courses" lead="A chapter opens to children only when all three are true: its questions are approved, the academic reviewer has signed it off on a date, and every skill has enough questions." notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}>
+      <Part title={COURSE_NAME} line={`None of these ${chapters.length} chapters can be opened yet. What is loaded is a draft for this outline. Enough means ${questionsNeeded(practice)} different questions in a skill: every step once, and two more for a fresh check.`}>
+        <ul className="mt-4">
           {loaded.map((c) => (
-            <li key={c.id} className={cn(panel, "p-5")}>
-              <h3 className="font-semibold">{c.name}</h3>
+            <li key={c.id} className="border-t border-line py-5">
+              <h3 className="text-[1.0625rem] font-bold">{c.name}</h3>
               <div className="mt-3"><ThreeFacts facts={c.facts} /></div>
-              <p className="mt-4 border-t border-ink-200 pt-3 leading-relaxed"><strong className="font-semibold">Closed.</strong> Missing: {missing(c.facts).join("; ")}.</p>
+              <p className="mt-3 leading-normal"><strong className="font-bold">Closed.</strong> Missing: {missing(c.facts).join("; ")}.</p>
             </li>
           ))}
         </ul>
-        <div className={cn(panel, "mt-4 p-5")}>
-          <h3 className="font-semibold">Nothing Loaded Yet</h3>
-          <ul className="mt-2 grid gap-x-6 gap-y-1 leading-relaxed text-content-muted sm:grid-cols-2">{empty.map((c) => <li key={c.id}>{c.name}</li>)}</ul>
+        <div className="border-t border-line pt-5">
+          <h3 className="text-[1.0625rem] font-bold">Nothing Loaded Yet</h3>
+          <ul className="kc-soft mt-2 grid gap-x-6 gap-y-1 leading-normal sm:grid-cols-2 xl:grid-cols-3">{empty.map((c) => <li key={c.id}>{c.name}</li>)}</ul>
         </div>
-      </Section>
-      <Section title="Two Invented Chapters">
-        <p className="mb-4 leading-relaxed text-content-muted">These show how opening works. They are not part of any course, and no child will ever see them.</p>
-        <div className="grid gap-4">
+      </Part>
+      <Part title="Two Invented Chapters" line="These show how opening works. They are not part of any course, and no child will ever see them.">
+        <div className="kc-settings mt-2">
           {INVENTED_CHAPTERS.map((c) => (
             <SettingCard key={c.id} setting={chapterSetting(c)} onDone={setDone}>
-              <div className="mt-4 border-t border-ink-200 pt-4"><ThreeFacts facts={c.facts} /></div>
+              <div className="mt-3"><ThreeFacts facts={c.facts} /></div>
             </SettingCard>
           ))}
         </div>
-      </Section>
-    </>
+      </Part>
+    </Wide>
   );
 }
 
@@ -81,18 +76,23 @@ export function Courses() {
 export function ThePath() {
   const [done, setDone] = useState<Done>(null);
   return (
-    <>
-      <Head title="The Path">How a child moves through a skill. Some of it is a promise to parents, and some of it Krama may change.</Head>
-      <DoneNote done={done} onUndone={setDone} />
-      <Section title="Fixed" className="mt-0">
-        <p className="mb-4 leading-relaxed text-content-muted">These can’t be changed here. The public pages promise them, and every Proof Page rests on them.</p>
-        <Settled rows={FIXED_RULES} />
-      </Section>
-      <Section title="May Be Changed">
+    <Beside
+      title="The Path"
+      lead="How a child moves through a skill. Some of it is a promise to parents, and some of it Krama may change."
+      notes={done ? <DoneNote done={done} onUndone={setDone} /> : null}
+      side={
+        <>
+          <h2 className="kc-h2 mt-7">Fixed</h2>
+          <p className="kc-lead">These can’t be changed here. The public pages promise them, and every Proof Page rests on them.</p>
+          <dl className="kc-fixed">{FIXED_RULES.map(({ name, line }) => <div key={name}><dt>{name}</dt><dd>{line}</dd></div>)}</dl>
+        </>
+      }
+    >
+      <Part title="May Be Changed">
         <NotFollowedYet />
-        <div className="grid gap-4">{PATH_SETTINGS.map((s) => <SettingCard key={s.id} setting={s} onDone={setDone} />)}</div>
-      </Section>
-    </>
+        <div className="kc-settings mt-1">{PATH_SETTINGS.map((s) => <SettingCard key={s.id} setting={s} onDone={setDone} />)}</div>
+      </Part>
+    </Beside>
   );
 }
 
@@ -103,47 +103,45 @@ export function Insights() {
   const disputed = mostDisputed(view.disputes);
   const children = (n: number) => `${n} ${n === 1 ? "child" : "children"}`;
   return (
-    <>
-      <Head title="Insights">Where the course, not the child, may need work. No child is named here.</Head>
-      <Section title="Skills Children Miss Most" className="mt-0">
-        {missed.length ? (
-          <>
-            <ol className={cn(panel, "overflow-hidden")}>
+    <Wide title="Insights" lead="Where the course, not the child, may need work. No child is named here.">
+      <div className="kc-halves">
+        <Part title="Skills Children Miss Most" line={missed.length ? "Counted on each child’s first check alone. With so few children it is a hint, not a finding." : null}>
+          {missed.length ? (
+            <ol className="mt-3">
               {missed.map((m) => (
-                <li key={m.skillId} className="flex items-baseline justify-between gap-4 border-b border-ink-200 px-5 py-3.5 leading-relaxed last:border-b-0">
-                  <span className="font-semibold">{m.title}</span>
-                  <span className="shrink-0 text-right tabular-nums">{m.missed} of {m.tried} missed it</span>
+                <li key={m.skillId} className="border-t border-line py-3 leading-normal">
+                  <p className="flex flex-wrap items-baseline justify-between gap-x-4 font-bold"><span>{m.title}</span><span className="tabular-nums">{m.missed} of {m.tried} missed it</span></p>
+                  <div className="mt-2"><Pips done={m.missed} of={m.tried} missed /></div>
                 </li>
               ))}
             </ol>
-            <p className="mt-3 leading-relaxed text-content-muted">Counted on each child’s first check alone. With so few children it is a hint, not a finding.</p>
-          </>
-        ) : <Empty>No check has been missed yet.</Empty>}
-      </Section>
-      <Section title="Questions Most Often Disputed">
-        {disputed.length ? (
-          <ol className={cn(panel, "overflow-hidden")}>
-            {disputed.map((d) => (
-              <li key={d.questionId} className="border-b border-ink-200 last:border-b-0">
-                <Link href={`/control/review/questions#${d.key}`} className="flex items-center gap-4 px-5 py-3.5 leading-relaxed hover:bg-surface-brand focus-visible:-outline-offset-4">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-content-muted">{d.skill}</span>
-                    <span className="line-clamp-2 font-semibold">{d.prompt}</span>
-                    <span className="mt-0.5 block">Disputed by {children(d.children)}. {d.waiting ? `${d.waiting} waiting for us.` : "All settled."}</span>
-                  </span>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-content-faint" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ol>
-        ) : <Empty>No question has been disputed yet.</Empty>}
-      </Section>
-      <Section title="Waiting for Our Lawyer">
+          ) : <Empty>No check has been missed yet.</Empty>}
+        </Part>
+        <Part title="Questions Most Often Disputed">
+          {disputed.length ? (
+            <ol className="mt-3">
+              {disputed.map((d) => (
+                <li key={d.questionId} className="border-t border-line">
+                  <Link href={`/control/review/questions#${d.key}`} className="flex items-center gap-4 py-3 leading-normal hover:bg-surface-brand focus-visible:-outline-offset-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="kc-who block">{d.skill}</span>
+                      <span className="line-clamp-2 font-bold">{d.prompt}</span>
+                      <span className="mt-0.5 block">Disputed by {children(d.children)}. {d.waiting ? `${d.waiting} waiting for us.` : "All settled."}</span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-content-brand" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          ) : <Empty>No question has been disputed yet.</Empty>}
+        </Part>
+      </div>
+      <Part title="Waiting for Our Lawyer">
         <Settled rows={[
           { name: "Where Children Stop", line: "Which step children leave and don’t come back to. Counting it may be tracking a child.", tag: "Not Counted" },
           { name: "Sunday Pages Opened", line: "How many parents open the Sunday Page. Counting it may be tracking a parent.", tag: "Not Counted" },
         ]} />
-      </Section>
-    </>
+      </Part>
+    </Wide>
   );
 }

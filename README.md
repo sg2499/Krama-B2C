@@ -23,8 +23,8 @@ browser. Joining, Sign In and Forgotten Password are there too. They come filled
 in with an invented family, send nothing and keep nothing that is typed. One
 answer is kept: the parent's yes or no to the Buddy, for the child's screens.
 
-**Krama Control** is Krama's own side, at `/control`: Today, To Review, Families,
-Learning, Settings and Change History, on invented families. This one is the
+**Krama Control** is Krama's own side, at `/control`: Today, Worrying Messages, To
+Review, Families, Learning, Settings and Change History, on invented families. This one is the
 outline: it has no lock, and opens only on the private test link. It reads the child's record in this browser and
 never writes it, keeps its own, and loads nothing of the child's store. No other page
 links to it. A setting is tried on test families, then used for everyone, and can be
@@ -220,7 +220,9 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
 | `frontend/lib/today.ts` | The one job on Today, by the same rules as the plan |
 | `frontend/lib/todayView.ts` | How Today looks for each kind of day: the heading, the word on the lit step, the week |
 | `frontend/lib/climb.ts` | The seven steps as a picture: which one the light is on, never one still to come |
-| `frontend/app/look.css` | The layout every page is moving to: 12 columns, one left edge, one set of sizes |
+| `frontend/app/look.css` | The layout of every page of a child or a parent: 12 columns, one left edge, one set of sizes |
+| `frontend/app/control.css` | The same look, plainer and closer together, for Krama Control. No family's page loads it |
+| `frontend/lib/control/oneOpen.ts` | Which message, reply or question is open. Only a person changes it |
 | `frontend/assets/look` | The pictures of the climb and the Buddy, drawn by Krama. Nothing 3D runs on a child's device |
 | `frontend/lib/lines.ts` | What the Buddy says first, moment by moment, in both languages, never the same twice running |
 | `frontend/lib/plain.ts` | What the page says instead when there is no Buddy, and the words of Talk to Someone |

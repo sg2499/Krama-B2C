@@ -4,6 +4,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { pictureOf } from "../../.test-build/lib/buddy.mjs";
 import * as path from "../../.test-build/lib/path.mjs";
 import { bookOf, begunOf, CARDS } from "../../.test-build/lib/book.mjs";
 import { countsIn } from "../../.test-build/lib/learnView.mjs";
@@ -113,11 +114,26 @@ describe("the Buddy page", () => {
     assert.match(page, /const care = helplines\(chat, dangerToday\)\.length > 0/);
     assert.match(page, /useState\(care\)/);
     assert.match(page, /\{care \? null : <BuddyLarge/);
-    assert.match(talk, /asHeading = onNight && lines\.length \+ old\.length === 0 && numbers\.length === 0/);
+    assert.match(talk, /asHeading = lines\.length \+ old\.length === 0 && numbers\.length === 0/);
   });
   test("an open check keeps old messages closed, however the page is reached", () => {
     assert.match(page, /const old = mode !== "check" && from > 0/);
     assert.match(talk, /const old = before && mode !== "check" \?/);
   });
-  test("the panel beside a question stays as it was: white, with the Buddy's face", () => assert.doesNotMatch(read("components/buddy/BuddyDock.tsx"), /onNight/));
+  test("beside a question it is the same conversation, in its window: one list decides its picture and the numbers (30 Dec)", () => {
+    const dock = read("components/buddy/BuddyDock.tsx");
+    assert.match(dock, /const numbers = helplines\(chat, dangerToday\);/);
+    assert.match(dock, /pictureOf\(numbers, mode === "check", chat\.length > from\)/);
+    assert.match(dock, /setBefore\(numbers\.length > 0\)/);
+    assert.match(talk, /const numbers = helplines\(chat, dangerToday\);/);
+    assert.match(talk, /<CallBlocks numbers=\{numbers\} \/>/);
+    assert.equal([...dock.matchAll(/<Buddy(?:Face|Large)\b/g)].length, 3, "the round button's face, and the window's two");
+    assert.match(dock, /picture === "small" \? <BuddyFace/);
+    assert.match(dock, /large=\{picture === "large"\}/);
+    assert.match(dock, /picture=\{large \? <BuddyLarge/);
+  });
+  test("no picture as soon as a number waits, whatever else is so", () => {
+    for (const inCheck of [true, false]) for (const written of [true, false]) assert.equal(pictureOf(["1098"], inCheck, written), "none");
+    assert.deepEqual([pictureOf([], true, false), pictureOf([], true, true), pictureOf([], false, true), pictureOf([], false, false)], ["small", "small", "small", "large"]);
+  });
 });

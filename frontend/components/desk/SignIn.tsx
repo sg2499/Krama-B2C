@@ -37,7 +37,7 @@ export function SignIn({ why, onIn }: { why: string | null; onIn: (me: Me) => vo
 
   if (ticket)
     return (
-      <Outside title="Now the Code" line={<>The password for <strong className="font-semibold text-content">{name.trim().toLowerCase()}</strong> is right.</>}>
+      <Outside title="Now the Code" line={<>The password for <strong className="font-bold">{name.trim().toLowerCase()}</strong> is right.</>}>
         <form
           ref={again}
           noValidate
@@ -61,10 +61,10 @@ export function SignIn({ why, onIn }: { why: string | null; onIn: (me: Me) => vo
           />
           <Refused refusal={refusal} />
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" size="lg" loading={busy} disabled={code.trim().length < 6} className="w-full sm:w-fit">Sign In</Button>
+            <Button type="submit" size="xl" loading={busy} disabled={code.trim().length < 6} className="w-full sm:w-fit">Sign In</Button>
             <Button
               variant="ghost"
-              size="lg"
+              size="xl"
               onClick={() => {
                 setTicket(null);
                 setPassword("");
@@ -89,10 +89,10 @@ export function SignIn({ why, onIn }: { why: string | null; onIn: (me: Me) => vo
           if (name.trim() && password) void first();
         }}
       >
-        <Field label="Sign-In Name" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={100} value={name} onChange={setName} />
-        <PasswordField label="Password" autoComplete="current-password" maxLength={1000} value={password} onChange={setPassword} />
+        <Field tall label="Sign-In Name" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={100} value={name} onChange={setName} />
+        <PasswordField tall label="Password" autoComplete="current-password" maxLength={1000} value={password} onChange={setPassword} />
         <Refused refusal={refusal} />
-        <Button type="submit" size="lg" loading={busy} disabled={!name.trim() || !password} className="w-full sm:w-fit">Next</Button>
+        <Button type="submit" size="xl" loading={busy} disabled={!name.trim() || !password} className="w-full sm:w-fit">Next</Button>
       </form>
       <NoPhone />
     </Outside>
@@ -101,9 +101,9 @@ export function SignIn({ why, onIn }: { why: string | null; onIn: (me: Me) => vo
 
 function NoPhone() {
   return (
-    <div className="mt-7 border-t border-ink-200 pt-4 leading-relaxed text-content-muted">
+    <div className="kc-soft mt-6 border-t border-line pt-4 leading-normal">
       <p>New here, or lost your phone or password? Ask an Owner for a start code.</p>
-      <Link href="/desk/first-time" className="inline-flex min-h-11 items-center font-semibold text-content-brand underline underline-offset-4">Use a Start Code</Link>
+      <Link href="/desk/first-time" className="kc-link">Use a Start Code</Link>
     </div>
   );
 }

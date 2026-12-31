@@ -91,6 +91,20 @@ export function numbersOf(r: Report): { name: string; value: number }[] {
   ];
 }
 
+/** The three steps of a file, from what the server says about it and nothing
+ *  else. A lost answer changes none of them until the server has been asked. */
+export type FileStep = { name: "Read" | "Dry Run" | "Load"; line: string; is: "done" | "next" | "later" | "stopped" };
+export function stepsOf(file: Pick<Load, "state" | "report">): FileStep[] {
+  const { stops, changes } = file.report;
+  const tried = file.state === "tried";
+  const goes = !stops.length && changes;
+  return [
+    { name: "Read", line: stops.length ? "Can’t be loaded" : changes ? "Done" : "Nothing new", is: stops.length ? "stopped" : "done" },
+    { name: "Dry Run", line: !goes ? "" : tried ? "Went well" : "Next", is: !goes ? "later" : tried ? "done" : "next" },
+    { name: "Load", line: goes && tried ? "Next" : "", is: goes && tried ? "next" : "later" },
+  ];
+}
+
 // --- the file, before it is sent --------------------------------------------------
 
 /** As long as the server will read (backend/app/courses/file.py). */
