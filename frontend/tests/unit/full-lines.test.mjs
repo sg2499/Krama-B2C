@@ -47,6 +47,7 @@ describe("a line is full before the next one begins", () => {
       "components/brand/Logo.tsx": "the name of the product",
       "components/public/PublicHeader.tsx": "the name of the product",
       "components/shell/ChildShell.tsx": "the name of the product",
+      "components/home/Top.tsx": "the name of the product",
       "components/control/Rail.tsx": "the name of the product",
       "components/path/Maths.tsx": "a fraction, with what touches it",
       "components/control/ControlToday.tsx": "a count",

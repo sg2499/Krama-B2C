@@ -50,9 +50,9 @@ export const NOTHING_TO_SAY: readonly Moment[] = [
 export const PLAIN_WELCOME = {
   hello: "Welcome, {name}",
   day: "Krama Home gives you one small job each day. When it is done, you are done.",
-  stuck: "Stuck is fine. Press “I’m Stuck” on a question and a hint opens.",
+  stuck: "Stuck is fine. Press “I’m Stuck” on a question for a hint.",
   parents: "Your parents can see your work in this account.",
-  someone: "This button is on every screen. It is for when something is wrong, or you want to talk to a person.",
+  someone: "This button is on every screen. It is for when something is wrong, or you want a person.",
   chapter: "Which chapter is your class on?",
   time: "Which days, and for how long?",
   test: "Is a school test coming up?",

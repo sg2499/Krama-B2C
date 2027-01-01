@@ -41,7 +41,7 @@ describe("faults the school version had, kept out of Krama Home", () => {
   test("nothing promises a thing that isn't there (A-049)", () => none(/coming soon/i, "say what is open, and what isn't"));
   test("no text is put in the page as HTML (security review)", () => none(/dangerouslySetInnerHTML|innerHTML\s*=/, "plain text only"));
   test("nothing is loaded from another company's address (B9)", () => {
-    const allowed = /https:\/\/(?:wa\.me\/|\$\{process\.env\.VERCEL_URL\})|http:\/\/localhost:3000|https:\/\/control\.home\.zetta-metrics\.com/g;
+    const allowed = /https:\/\/(?:wa\.me\/|\$\{process\.env\.VERCEL_URL\})|http:\/\/localhost:3000|https:\/\/(?:control\.)?home\.zetta-metrics\.com/g;
     const found = SOURCE.filter((f) => /https?:\/\//.test(code[f].replace(allowed, "")));
     assert.deepEqual(found, []);
   });
@@ -62,7 +62,7 @@ describe("faults the school version had, kept out of Krama Home", () => {
   const isDesk = (f) => /^(?:app|components|lib)\/desk\//.test(f);
   const isControl = (f) => /^(?:app|components|lib)\/control\/|^lib\/sample\/families\.ts$/.test(f) || isDesk(f);
   test("no child's or parent's page loads any of Krama Control, or links to it", () => {
-    const pages = SOURCE.filter((f) => /^app\/(?:\(app\)|\(public\)|[^/]+$)/.test(f) && f.endsWith(".tsx"));
+    const pages = SOURCE.filter((f) => /^app\/(?:\(app\)|\(public\)|home\/|[^/]+$)/.test(f) && f.endsWith(".tsx"));
     assert.ok(pages.length > 40);
     for (const page of pages) for (const f of reach(page)) assert.ok(!isControl(f), `${page} loads ${f}`);
     for (const f of SOURCE.filter((f) => !isControl(f))) assert.doesNotMatch(code[f], /["'`]\/(?:control|desk)/, f);
@@ -77,6 +77,22 @@ describe("faults the school version had, kept out of Krama Home", () => {
     assert.ok(pages.length > 6);
     for (const page of pages)
       for (const f of reach(page)) assert.ok(!/^lib\/(?:control|sample)\//.test(f) && !["components/control/ControlStore.tsx", "lib/forEveryone.ts", "lib/kept.ts"].includes(f), `${page} loads ${f}`);
+  });
+  test("a family's real pages load nothing of the outline's: no invented child, no store, no Buddy, nothing kept in the browser", () => {
+    const pages = SOURCE.filter((f) => f.startsWith("app/home/"));
+    assert.ok(pages.filter((f) => f.endsWith("page.tsx")).length > 5);
+    for (const page of pages)
+      for (const f of reach(page)) {
+        assert.ok(!/^lib\/(?:control|sample|desk)\/|^components\/(?:buddy|control|desk)\//.test(f) && !["lib/store.tsx", "lib/talk.ts", "lib/buddy.ts", "lib/kept.ts", "lib/forEveryone.ts", "components/public/useKept.ts"].includes(f), `${page} loads ${f}`);
+        assert.doesNotMatch(code[f], /localStorage|sessionStorage|document\.cookie|["'` ]kc-/, `${page} loads ${f}`);
+      }
+  });
+  test("Talk to Someone asks our server nothing, and no sign-in can stand in front of it", () => {
+    const reached = reach("app/home/talk-to-someone/page.tsx");
+    for (const f of ["lib/ask.ts", "lib/home/ask.ts", "lib/faults.ts", "components/home/Home.tsx"]) assert.ok(!reached.has(f), f);
+    for (const f of reached) assert.doesNotMatch(code[f], /fetch\(/, f);
+    // The way there is on the sign-in itself too, over a page that waits below.
+    assert.match(code["components/home/SignIn.tsx"], /<TalkWords \/>/);
   });
   test("a password is typed in three places of Krama's side, never in its outline, and nobody who works at Krama is named", () => {
     const asks = SOURCE.filter((f) => isControl(f) && /PasswordField|type="password"/.test(code[f])).sort();

@@ -86,7 +86,8 @@ describe("what it says now is what a child's screens use", () => {
     for (const s of all) assert.ok(s.options.includes(s.start) && s.options.length > 1, s.id);
   });
   test("and the screens use those constants, not numbers of their own", () => {
-    assert.match(src("components/PreferencesForm.tsx"), /MINUTES\.map/);
+    assert.match(src("components/Choosing.tsx"), /MINUTES\.map/);
+    assert.match(src("components/PreferencesForm.tsx"), /MinutesField \} from "@\/components\/Choosing"/);
     assert.match(src("components/path/PracticeRunner.tsx"), /QUIET_MINUTES \* 60_000/);
   });
   test("what Mastered means can't be changed: it is shown, and there is no setting for it", () => {

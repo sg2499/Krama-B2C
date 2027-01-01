@@ -542,6 +542,17 @@ def test_before_any_answer_a_child_sees_every_subject_of_the_class_and_no_other(
     assert [c["title"] for c in got["subjects"][0]["chapters"]] == ["Mathematics 1", "Mathematics 2", "Mathematics 3"]
 
 
+def test_a_subject_is_written_as_a_name(anaya_and_kabir, db):
+    for subject in ("MATHEMATICS", "SOCIAL SCIENCE", "EVS", "Hindi"):
+        course = Course(board="CBSE", class_level="5", subject=subject, name=subject)
+        db.add(course)
+        db.flush()
+        db.add(Chapter(course_id=course.id, code="CH1", number=1, title="One"))
+    db.commit()
+    got = anaya_and_kabir[0].phone.get("/api/child/choices").json()["subjects"]
+    assert {s["subject"] for s in got} == {"Mathematics", "Social Science", "EVS", "Hindi"}
+
+
 def test_a_class_with_no_course_yet_is_no_fault(anaya_and_kabir):
     anaya = anaya_and_kabir[0]
     assert anaya.phone.get("/api/child/choices").json()["subjects"] == []

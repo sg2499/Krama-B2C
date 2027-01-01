@@ -1,29 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Sheet } from "@/components/control/Look";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { CodeInput } from "@/components/ui/CodeInput";
-import type { Answer, Refusal } from "@/lib/desk/ask";
+import { Refused } from "@/components/ui/Refused";
+import type { Refusal } from "@/lib/ask";
 import { inFours, type Square } from "@/lib/desk/staff";
-import { cn } from "@/lib/utils";
 
-/** What the server said no to, in its own words. */
-export function Refused({ refusal, className }: { refusal: Refusal | null; className?: string }) {
-  return (
-    <div role="alert" className={cn("empty:hidden", className)}>
-      {refusal ? (
-        <div className="rounded-2xl border border-coral-200 bg-coral-50 px-4 py-3 leading-relaxed text-coral-800">
-          <p className="font-semibold">{refusal.message}</p>
-          {refusal.code === "BROKEN" && refusal.reference ? <p className="mt-1 text-sm">Reference: {refusal.reference}</p> : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
+export { Refused } from "@/components/ui/Refused";
+export { useSending } from "@/components/ui/useSending";
 
 /** What was just done. It takes the focus: the form that did it has gone. */
 export function Done({ children }: { children: React.ReactNode }) {
@@ -37,26 +26,6 @@ export function Done({ children }: { children: React.ReactNode }) {
       <p>{children}</p>
     </div>
   );
-}
-
-/** One thing sent at a time: a second press while the first is on its way does
- *  nothing, and an old refusal goes when a new try begins. */
-export function useSending() {
-  const [busy, setBusy] = useState(false);
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
-  const underWay = useRef(false);
-  const send = useCallback(async <T,>(asked: () => Promise<Answer<T>>): Promise<Answer<T> | null> => {
-    if (underWay.current) return null;
-    underWay.current = true;
-    setBusy(true);
-    setRefusal(null);
-    const answer = await asked();
-    underWay.current = false;
-    setBusy(false);
-    if (!answer.ok) setRefusal(answer.refusal);
-    return answer;
-  }, []);
-  return { busy, refusal, setRefusal, send };
 }
 
 /** The dark page outside: nothing of Krama Control shows behind it. */

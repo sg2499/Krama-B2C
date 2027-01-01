@@ -165,13 +165,13 @@ describe("only these files may hold the Buddy", () => {
     const OWN = ["I’m Stuck", "I’m Ready", "I’ve Got It", "I’ve Read It", "See What I Can Do", "Go to My Check", "Check My Answer", "Save My Answer", "My Answer Is Right", "See My First Day", "See My Progress", "Show Me How", "Give Me a Smaller Question"];
     // The Buddy's own first question, shown only when it is the Buddy asking.
     const BUDDY_ASKS = ["How Shall I Talk to You?"];
-    const child = files.filter((f) => (/^app\/\(app\)\/|^components\/(?!public\/|buddy\/|control\/|desk\/)|^app\/[^/]+$/.test(f)) || ["lib/today.ts", "lib/week.ts", "lib/copy.ts", "lib/path.ts", "lib/sampleMarking.ts"].includes(f));
+    const child = files.filter((f) => (/^app\/(?:\(app\)|home)\/|^components\/(?!public\/|buddy\/|control\/|desk\/)|^app\/[^/]+$/.test(f)) || ["lib/today.ts", "lib/week.ts", "lib/copy.ts", "lib/path.ts", "lib/sampleMarking.ts"].includes(f));
     assert.ok(child.length > 35);
     const found = [];
     for (const f of child) {
       const visit = (node) => {
         const words = ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node) ? node.text.trim() : "";
-        if (!words.startsWith("https://") && /(?:^|[^\w-])(?:I|I’m|I’ll|I’ve|me|my|mine|myself)(?![\w-])/i.test(words) && !/^i$/.test(words) && ![...OWN, ...BUDDY_ASKS].includes(words)) found.push(`${f}: ${words}`);
+        if (!/^(?:https:\/\/|\/api\/)/.test(words) && /(?:^|[^\w-])(?:I|I’m|I’ll|I’ve|me|my|mine|myself)(?![\w-])/i.test(words) && !/^i$/.test(words) && ![...OWN, ...BUDDY_ASKS].includes(words)) found.push(`${f}: ${words}`);
         ts.forEachChild(node, visit);
       };
       visit(ts.createSourceFile(f, readFileSync(join(ROOT, f), "utf8"), ts.ScriptTarget.ES2022, true, f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS));
