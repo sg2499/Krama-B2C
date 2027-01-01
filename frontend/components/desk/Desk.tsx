@@ -9,8 +9,6 @@ import { placesFor, rolesSaid, secondsLeft, type Me } from "@/lib/desk/staff";
 import { Outside } from "./Parts";
 import { SignIn } from "./SignIn";
 
-const IDLE_SECONDS = 30 * 60;
-
 type Desk = {
   me: Me;
   /** Asks the server something. If the answer is that nobody is signed in, the
@@ -38,6 +36,8 @@ export function DeskGate({ children }: { children: React.ReactNode }) {
   /** When twelve hours are up, and when the page has to be covered, by this
    *  computer's clock. */
   const ends = useRef(0);
+  /** How long it may go without use, as the server says. */
+  const idle = useRef(0);
   const covers = useRef(0);
   const cameFrom = useRef<HTMLElement | null>(null);
   const check = useRef<() => Promise<void>>(undefined);
@@ -57,6 +57,7 @@ export function DeskGate({ children }: { children: React.ReactNode }) {
   const open = useCallback(
     (who: Me) => {
       ends.current = Date.now() + who.endsInSeconds * 1000;
+      idle.current = who.idleAfterSeconds;
       setMe(who);
       setNow({ is: "in" });
       coverIn(secondsLeft(who));
@@ -99,7 +100,7 @@ export function DeskGate({ children }: { children: React.ReactNode }) {
         refresh,
         call: async <T,>(...asked: Parameters<typeof ask>) => {
           const answer = await ask<T>(...asked);
-          if (answer.ok) coverIn(Math.max(0, Math.min(IDLE_SECONDS, (ends.current - Date.now()) / 1000)));
+          if (answer.ok) coverIn(Math.max(0, Math.min(idle.current, (ends.current - Date.now()) / 1000)));
           else if (isSignedOut(answer.refusal)) cover(answer.refusal.message);
           return answer;
         },

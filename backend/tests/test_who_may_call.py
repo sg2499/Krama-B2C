@@ -7,10 +7,11 @@ import sys
 import pytest
 from fastapi import APIRouter, Depends, FastAPI
 
+from app.children import current_child, from_home, who_is_here
 from app.limits import LIMITS, Limit, counter
 from app.main import app
 from app.staff import Role, from_control, staff_only
-from app.who_may_call import ANYONE, AT_THE_DOOR, NoRule, rules
+from app.who_may_call import ANYONE, ASKS_WHO, AT_THE_DOOR, AT_THE_FAMILIES_DOOR, NoRule, rules
 from tests.conftest import said
 
 EVERYBODY = frozenset(Role)
@@ -35,6 +36,13 @@ SHOULD_BE = {
     ("POST", "/api/staff/phone"): EVERYBODY,
     ("POST", "/api/staff/phone/finish"): EVERYBODY,
     ("POST", "/api/staff/back-up-codes"): EVERYBODY,
+    ("POST", "/api/child/sign-in"): "at the families’ door",
+    ("GET", "/api/child/me"): "child",
+    ("POST", "/api/child/sign-out"): "child",
+    ("GET", "/api/child/choices"): "child",
+    ("POST", "/api/child/choices"): "child",
+    ("POST", "/api/child/test/skip-ahead"): "child",
+    ("POST", "/api/child/test/start-over"): "child",
     ("GET", "/api/control/people"): OWNERS,
     ("GET", "/api/control/history"): OWNERS,
     ("GET", "/api/control/faults"): OWNERS,
@@ -80,6 +88,31 @@ def test_a_route_with_no_rule_stops_the_server():
     assert rules(open_a_way(needs=[staff_only(Role.OWNER)]))[("GET", "/api/new")] == OWNERS
 
 
+def test_a_child_s_route_says_which_child_its_page_is_for_or_the_server_stops():
+    """Only the call that asks who is here may leave it out (W6)."""
+    assert rules(open_a_way(needs=[current_child]))[("GET", "/api/new")] == "child"
+    with pytest.raises(NoRule, match="compare the child"):
+        rules(open_a_way(needs=[who_is_here]))
+    # Coming from the families' address is not the same as being signed in.
+    with pytest.raises(NoRule):
+        rules(open_a_way(needs=[from_home]))
+    with pytest.raises(NoRule):
+        rules(open_a_way(needs=[current_child, staff_only(Role.OWNER)]))
+
+
+def test_a_child_s_route_that_takes_a_number_stops_the_server():
+    """Until one shared function says whose record a number is (F2, F3)."""
+    with pytest.raises(NoRule, match="whose record"):
+        rules(open_a_way("/api/child/proof/{number}", needs=[current_child]))
+
+
+def test_the_families_door_is_only_for_the_families_address():
+    more = FastAPI(openapi_url=None)
+    more.add_api_route("/api/child/sign-in", lambda: None, methods=["POST"], dependencies=[Depends(from_control)])
+    with pytest.raises(NoRule):
+        rules(more)
+
+
 def test_an_owner_may_do_whatever_any_role_may():
     for role in Role:
         assert staff_only(role).may == {role, Role.OWNER}
@@ -115,7 +148,7 @@ def test_the_check_is_made_when_the_server_starts():
 
 
 def test_the_open_ones_are_few():
-    assert len(ANYONE) == 3 and len(AT_THE_DOOR) == 4
+    assert len(ANYONE) == 3 and len(AT_THE_DOOR) == 4 and len(AT_THE_FAMILIES_DOOR) == len(ASKS_WHO) == 1
 
 
 @pytest.fixture
@@ -150,8 +183,8 @@ def test_every_staff_route_is_refused_to_each_wrong_role_and_open_to_each_right_
             asked += 1
         nobody = person.another()
         said(nobody.request(method, an_address(path), json={}), 401, "SIGNED_OUT")
-    # Every route but the open ones and signing out, once for each role.
-    assert asked == 3 * (len(RULES) - len(ANYONE) - len(AT_THE_DOOR) - 1) == 72
+    # Every route of Krama's side but the doors and signing out, once for each role.
+    assert asked == 3 * (sum(not isinstance(may, str) for may in RULES.values()) - 1) == 72
 
 
 def test_a_person_with_two_roles_may_do_what_either_may(add_person):

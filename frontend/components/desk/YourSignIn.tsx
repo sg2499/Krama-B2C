@@ -6,7 +6,7 @@ import { PasswordField } from "@/components/ui/Field";
 import { Part, Pips, Tag, Wide } from "@/components/control/Look";
 import { formatMoment } from "@/lib/dates";
 import type { Answer } from "@/lib/desk/ask";
-import { ROLE_LINES, ROLE_NAMES, type Device, type Square } from "@/lib/desk/staff";
+import { ROLE_LINES, ROLE_NAMES, lastsFor, type Device, type Square } from "@/lib/desk/staff";
 import { cn } from "@/lib/utils";
 import { useDesk } from "./Desk";
 import { PASSWORD_HINT } from "./FirstTime";
@@ -53,7 +53,7 @@ export function YourSignIn() {
 }
 
 function Devices() {
-  const { call } = useDesk();
+  const { me, call } = useDesk();
   const [answer, setAnswer] = useState<Answer<Device[]> | null>(null);
   const { busy, refusal, send } = useSending();
   const [ending, setEnding] = useState<string | null>(null);
@@ -95,7 +95,7 @@ function Devices() {
       ) : (
         <p role="status" className="kc-soft mt-3">Asking the server</p>
       )}
-      <p className="kc-soft kc-small border-t border-line pt-3">A device you don’t know? Sign it out, then change your password. A sign-in ends by itself after 30 minutes without use, and after 12 hours at most.</p>
+      <p className="kc-soft kc-small border-t border-line pt-3">A device you don’t know? Sign it out, then change your password. {lastsFor(me)}</p>
     </Part>
   );
 }

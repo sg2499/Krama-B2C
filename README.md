@@ -81,6 +81,13 @@ Render reads it from `main`.
 - **Signing in to Krama Control** takes a password and then a code
   (`app/staff_sign_in.py`). Every try is counted before it is looked at
   (`app/tries.py`). There are three roles, read again on every call (`app/staff.py`).
+  A sign-in lasts 30 minutes without use, or a working day while the database is
+  marked as holding made-up families only.
+- **A child signs in with a name and a password** (`app/children.py`,
+  `app/child_routes.py`). Who the child is comes from that sign-in and from nothing
+  else. The page also says which child it was opened for, and if the two differ
+  nothing is read or done. No child is kept without a parent's yes: the database
+  itself refuses one.
 - **The server works as a weaker user of the database** (`krama_home_app`), with only
   the rights each migration gives it. A new table needs its own `grant`. It can add a
   line to Change History and can't change or remove one.
@@ -125,13 +132,23 @@ script lists everyone, makes a new start code for a lost phone or password
 (`code nila`), changes roles (`roles nila`) and switches a person off (`off nila`).
 None of this can be done from a page, on purpose. **A start code is never sent in a chat.**
 
+A made-up family to try Krama Home with, in the same Shell:
+
+```
+python scripts/families.py add
+```
+
+It shows each child's sign-in name and password once. Run it again for another family,
+`list` to see them, and `password anaya.r` for a new password. It refuses a database
+that isn't marked as made up.
+
 To run the server's tests on your own computer you need a local Postgres with an
 empty database whose name ends in `_test`. The tests empty it.
 
 ```
 cd backend
 pip install -r requirements-dev.txt
-$env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:postgres@localhost:5432/krama_home_test"
+$env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:postgres@localhost:5432/krama_home_test"
 python -m pytest tests -q
 ```
 

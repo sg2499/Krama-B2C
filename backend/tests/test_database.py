@@ -88,6 +88,25 @@ def test_the_sign_off_step_keeps_the_rows_it_finds(from_nothing):
     command.upgrade(ALEMBIC, "head")
 
 
+def test_the_step_for_families_leaves_everything_else_as_it_was(from_nothing):
+    command.upgrade(ALEMBIC, "0004")
+    run("insert into staff (id, name, sign_in_name, roles, added_at) values ('s', 'Nila', 'nila', '{owner}', now())")
+    command.upgrade(ALEMBIC, "0005")
+    with owner_engine.begin() as db:
+        db.execute(text("insert into parents values ('p', 'Meera', true)"))
+        db.execute(text("insert into children values ('c', 'p', 'Anaya', 'CBSE', '5', now(), true, 0)"))
+        db.execute(
+            text(
+                "insert into consents (child_id, about, said_yes, wording, adult_by, at) "
+                "values ('c', 'account', true, 'w', 'declared', now())"
+            )
+        )
+    command.downgrade(ALEMBIC, "0004")
+    assert "children" not in tables() and run("select name from staff").scalar() == "Nila"
+    assert run("select count(*) from pg_proc where proname = 'child_has_a_yes'").scalar() == 0
+    command.upgrade(ALEMBIC, "head")
+
+
 def test_the_migrations_make_what_the_code_expects():
     with owner_engine.connect() as db:
         assert compare_metadata(MigrationContext.configure(db, opts={"compare_type": True}), Base.metadata) == []
@@ -158,11 +177,18 @@ def test_a_slow_question_is_stopped():
 # does a right nobody asked for (T11).
 RIGHTS = {
     "alembic_version": "",
+    "child_choices": "DELETE INSERT SELECT UPDATE",
+    "child_courses": "DELETE INSERT SELECT UPDATE",
+    "child_sessions": "DELETE INSERT SELECT",
+    "child_sign_ins": "INSERT SELECT",
+    "children": "INSERT SELECT",
     "chapters": "INSERT SELECT UPDATE",
+    "consents": "INSERT SELECT",
     "control_log": "INSERT SELECT",
     "courses": "INSERT SELECT UPDATE",
     "faults": "DELETE INSERT SELECT UPDATE",
     "loads": "DELETE INSERT SELECT UPDATE",
+    "parents": "INSERT SELECT",
     "placements": "DELETE INSERT SELECT",
     "purpose": "SELECT",
     "question_versions": "INSERT SELECT",
@@ -179,7 +205,14 @@ RIGHTS = {
     "withdrawals": "INSERT SELECT",
 }
 # A right to a few columns only. It doesn't show above, so it is looked for by itself.
-MAY_FILL_IN = {("withdrawals", column) for column in ("back_at", "back_by", "back_why", "back_version_id")}
+MAY_FILL_IN = {("withdrawals", column) for column in ("back_at", "back_by", "back_why", "back_version_id")} | {
+    ("children", "days_ahead"),
+    ("child_sign_ins", "password_hash"),
+    ("child_sign_ins", "changed_at"),
+    ("child_sessions", "last_used_at"),
+    ("child_sessions", "ended_at"),
+    ("child_sessions", "ended_why"),
+}
 
 
 def test_the_server_works_as_the_weaker_user_with_only_these_rights():

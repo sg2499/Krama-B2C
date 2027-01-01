@@ -20,16 +20,19 @@ from app.errors import refuse
 SHORTEST, LONGEST = 12, 200
 # Each one waiting holds one of the server's forty threads.
 WAITING_AT_MOST, WAIT_SECONDS = 20, 20.0
+# Of those, how many can be families. A crowd at their door never fills Krama's.
+FAMILIES_AT_MOST = 15
 
 # Argon2id. The cost is written into each hash, so it can be raised later and
 # the old ones still work. One check takes 226 thousandths of a second on Render's
 # half a processor, timed there on 25 Dec 2026. So about four people a second can
-# sign in. Think of that again before ship 6 signs children in with it.
+# sign in. That is enough for children too: each one signs in about once a fortnight.
 _hasher = PasswordHasher(time_cost=3, memory_cost=32 * 1024, parallelism=1)
 _NOBODYS = _hasher.hash("nobody has this password")
 
 _turn = threading.Lock()
 _queue = threading.BoundedSemaphore(WAITING_AT_MOST + 1)
+_families = threading.BoundedSemaphore(FAMILIES_AT_MOST)
 
 # What people choose first when they are asked for something long.
 _COMMON = (
@@ -39,7 +42,22 @@ _COMMON = (
 
 
 @contextmanager
-def _my_turn() -> Iterator[None]:
+def _my_turn(family: bool = False) -> Iterator[None]:
+    if not family:
+        with _in_line():
+            yield
+        return
+    if not _families.acquire(blocking=False):
+        refuse("SIGN_IN_BUSY")
+    try:
+        with _in_line():
+            yield
+    finally:
+        _families.release()
+
+
+@contextmanager
+def _in_line() -> Iterator[None]:
     if not _queue.acquire(blocking=False):
         refuse("SIGN_IN_BUSY")
     try:
@@ -58,12 +76,12 @@ def _as_typed(password: str) -> str:
     return unicodedata.normalize("NFC", password)
 
 
-def matches(db: Session, typed: str, kept: str | None) -> bool:
+def matches(db: Session, typed: str, kept: str | None, family: bool = False) -> bool:
     """Takes the session to hand its connection back first. With no password to
     compare with, it does the same work and says no, so the time tells nobody
     which names are real (S2)."""
     db.rollback()
-    with _my_turn():
+    with _my_turn(family):
         try:
             _hasher.verify(kept or _NOBODYS, _as_typed(typed))
         except VerifyMismatchError:

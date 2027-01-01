@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 SECRET_LENGTH = 32
 # Anything that has ever been written down as an example is no secret.
 _NOT_SECRETS = ("change-me", "changeme", "dev-secret", "example", "placeholder", "your-secret")
-_POSTGRES = re.compile(r"^postgres(?:ql)?(?:\+psycopg2)?://(.+)$")
+_POSTGRES = re.compile(r"^postgres(?:ql)?(?:\+psycopg2?)?://(.+)$")
 _REAL_ORIGIN = re.compile(r"^https://[a-z0-9]+(?:[.-][a-z0-9]+)*\.[a-z]{2,}$")
 _LOCAL_ORIGIN = re.compile(r"^http://localhost:\d{2,5}$")
 
@@ -69,8 +69,10 @@ def read_settings(env: Mapping[str, str]) -> Settings:
     # Render sets this to the commit it built.
     commit = env.get("RENDER_GIT_COMMIT") or ""
     return Settings(
-        # The driver is named, so a new SQLAlchemy can't choose another one.
-        database_url=f"postgresql+psycopg2://{address.group(1)}",
+        # The driver is named, whatever the address says. This one sends what was typed
+        # apart from the command, so a command that fails is written in Postgres's
+        # own log without it. The older one put the words into the command.
+        database_url=f"postgresql+psycopg://{address.group(1)}",
         secret_key=secret,
         families_origin=families,
         control_origin=control,

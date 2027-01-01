@@ -10,7 +10,7 @@ half a name is still a name.
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends
@@ -18,10 +18,10 @@ from sqlalchemy import CheckConstraint, Date, DateTime, Integer, String, delete,
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.clock import INDIA
 from app.database import Base, get_db
 from app.limits import limited
 
-INDIA = timezone(timedelta(hours=5, minutes=30))
 KEPT_DAYS = 90
 # After this many different faults in a day, new ones are counted together.
 KINDS_A_DAY = 500

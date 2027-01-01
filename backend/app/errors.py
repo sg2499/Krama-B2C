@@ -69,17 +69,17 @@ WORDS: dict[str, Words] = {
     # --- signing in to Krama Control ---
     "SIGN_IN_WRONG": Words(
         400,
-        None,
+        "That sign-in name and password don’t go together. Check both, then try again.",
         "That name and password don’t match. Check both, then try again. If you were given a start code, use it instead.",
     ),
     "SIGN_IN_BUSY": Words(
         503,
-        None,
+        "Many children are signing in right now. Wait half a minute, then try again.",
         "Many passwords are being checked right now, so yours was not. Wait half a minute, then try again.",
     ),
     "TOO_MANY_PASSWORDS": Words(
         429,
-        None,
+        "That was too many wrong passwords. Wait {wait}, then try again. Your parent can check it with you.",
         "That is too many wrong passwords for this name from your network. Wait {wait}, then try again.",
     ),
     "TOO_MANY_CODES": Words(
@@ -118,13 +118,47 @@ WORDS: dict[str, Words] = {
     "PASSWORD_COMMON": Words(400, None, "That password is easy to guess. Choose a few words that don’t go together."),
     "PASSWORD_HAS_NAME": Words(400, None, "That password holds your sign-in name. Choose one that doesn’t."),
     "PASSWORD_SAME": Words(400, None, "That is the password you have now. Choose a new one."),
-    # --- being signed in: only these five are a 401, so the page can tell ---
-    "SIGNED_OUT": Words(401, None, "You are not signed in to Krama Control. Sign in to go on."),
-    "IDLE": Words(401, None, "You were signed out after 30 minutes without use. Sign in again."),
+    # --- being signed in: only these are a 401, so the page can tell ---
+    "SIGNED_OUT": Words(
+        401,
+        "Nobody is signed in here. Sign in to open Krama Home.",
+        "You are not signed in to Krama Control. Sign in to go on.",
+    ),
+    "IDLE": Words(401, None, "Krama Control wasn’t used for a while. Sign in again."),
     "TWELVE_HOURS": Words(401, None, "A sign-in lasts 12 hours at most, and yours is over. Sign in again."),
-    "ENDED": Words(401, None, "This sign-in was ended, here or on another device. Sign in again."),
+    "ENDED": Words(
+        401,
+        "You were signed out. Sign in to open Krama Home again.",
+        "This sign-in was ended, here or on another device. Sign in again.",
+    ),
     "SWITCHED_OFF": Words(401, None, "Your sign-in to Krama Control is switched off. Ask an Owner about it."),
     "NOT_YOURS": Words(403, None, "This part of Krama Control is not in your role. Ask an Owner if you need it."),
+    # --- a child who is signed in ---
+    "NOT_USED": Words(
+        401,
+        "Krama Home wasn’t opened here for a while, so you were signed out. Sign in to open it again.",
+        "This child’s sign-in ended because it wasn’t used.",
+    ),
+    "LONG_AGO": Words(
+        401,
+        "Krama Home asks for your password again now and then, and today is the day. Sign in to open it.",
+        "This child’s sign-in ended because it was old.",
+    ),
+    "PASSWORD_CHANGED": Words(
+        401,
+        "Your password was changed, so the old one has stopped. Sign in with the new one to open Krama Home.",
+        "This child’s sign-in ended because the password was changed.",
+    ),
+    "OTHER_CHILD": Words(
+        409,
+        "Somebody else is signed in here now, so nothing was changed. Open Krama Home again to go on.",
+        "Another child is signed in there now, so nothing was changed.",
+    ),
+    "TEST_TOO_FAR": Words(
+        400,
+        "That test is a long way off. Choose a day in the next four months, then try again.",
+        "That test day is too far away, so nothing was changed.",
+    ),
     # --- loading questions ---
     "FILE_NOT_OURS": Words(
         400,

@@ -22,7 +22,6 @@ from app.limits import limited
 from app.network import network_of
 from app.staff import (
     AT_MOST,
-    IDLE,
     Here,
     Staff,
     StaffCode,
@@ -32,6 +31,7 @@ from app.staff import (
     end_sessions,
     forget_cookie,
     from_control,
+    idle_limit,
     live,
     lock,
     sign_in,
@@ -155,13 +155,15 @@ def _new_back_up_codes(db: Session, staff: Staff) -> list[str]:
 
 
 def _about_me(db: Session, staff: Staff, session: StaffSession) -> dict[str, Any]:
+    idle = idle_limit(db)
     return {
         "name": staff.name,
         "signInName": staff.sign_in_name,
         "roles": staff.roles,
         "backUpCodesLeft": codes_left(db, staff.id),
         # When the page has to be covered, if nothing more is asked of the server.
-        "idleInSeconds": int((session.last_used_at + IDLE - clock.now()).total_seconds()),
+        "idleInSeconds": int((session.last_used_at + idle - clock.now()).total_seconds()),
+        "idleAfterSeconds": int(idle.total_seconds()),
         "endsInSeconds": int((session.started_at + AT_MOST - clock.now()).total_seconds()),
     }
 
@@ -296,7 +298,7 @@ def sign_out(response: Response, here: Here = Depends(anyone_at_krama()), db: Se
 
 @router.get("/devices")
 def devices(here: Here = Depends(anyone_at_krama()), db: Session = Depends(get_db)) -> list[dict[str, Any]]:
-    mine = select(StaffSession).where(StaffSession.staff_id == here.staff.id, live())
+    mine = select(StaffSession).where(StaffSession.staff_id == here.staff.id, live(here.idle))
     return [
         {
             "id": s.id,
@@ -315,7 +317,7 @@ def end_device(device_id: str, here: Here = Depends(anyone_at_krama()), db: Sess
     the same "not there" (F3)."""
     ended = db.scalar(
         update(StaffSession)
-        .where(StaffSession.id == device_id, StaffSession.staff_id == here.staff.id, live())
+        .where(StaffSession.id == device_id, StaffSession.staff_id == here.staff.id, live(here.idle))
         .values(ended_at=clock.now())
         .returning(StaffSession.device)
     )

@@ -30,6 +30,8 @@ class What(StrEnum):
     NEW_PHONE = "Moved to a New Phone"
     NEW_CODES = "New Back-Up Codes Made"
     DEVICE_ENDED = "Device Signed Out"
+    TEST_FAMILY = "Test Family Made"
+    TEST_PASSWORD = "Test Child’s Password Changed"
     QUESTIONS_LOADED = "Questions Loaded"
     SIGNED_OFF = "Chapter Signed Off"
     OPENED = "Chapter Opened"

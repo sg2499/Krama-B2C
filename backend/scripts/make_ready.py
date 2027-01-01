@@ -4,8 +4,8 @@
 
 The free database on Render is replaced every 30 days, and this fills the next
 one. Today that is the tables, and the note that everything in it is made up.
-Later ships add the made-up families. The people who work here are added after it,
-with scripts/staff.py, and the questions are loaded again from the Courses page:
+The people who work here are added after it, with scripts/staff.py, the made-up
+families with scripts/families.py, and the questions are loaded again from the Courses page:
 they are never in this repository.
 
 It refuses a database it can't be sure about (T4, T17): one marked "real", or

@@ -35,9 +35,14 @@ from app import clock, keys
 from app.config import settings
 from app.database import Base, get_db
 from app.errors import refuse
+from app.purpose import MADE_UP, Purpose
 
 COOKIE = "__Host-kh_staff"
+# How long a sign-in lasts without use. While every family is made up there is
+# nobody's record to leave open on a desk, so it is a working day (his yes, 31 Dec
+# 2026). Beside a real family, and wherever the database doesn't say, it is short.
 IDLE = timedelta(minutes=30)
+IDLE_MADE_UP = timedelta(hours=12)
 AT_MOST = timedelta(hours=12)
 # "Last used" is written once a minute at most, not on every call.
 TOUCH_EVERY = timedelta(minutes=1)
@@ -121,13 +126,18 @@ def roles_said(roles: Iterable[str]) -> str:
 # --- devices ----------------------------------------------------------------------
 
 
-def live() -> ColumnElement[bool]:
+def idle_limit(db: Session) -> timedelta:
+    """Only the exact words make it long (T17)."""
+    return IDLE_MADE_UP if db.scalar(select(Purpose.holds)) == MADE_UP else IDLE
+
+
+def live(idle: timedelta) -> ColumnElement[bool]:
     """One rule for "still signed in", used by the check and by the list (S13)."""
     now = clock.now()
     return and_(
         StaffSession.ended_at.is_(None),
         StaffSession.started_at > now - AT_MOST,
-        StaffSession.last_used_at > now - IDLE,
+        StaffSession.last_used_at > now - idle,
     )
 
 
@@ -175,7 +185,7 @@ def sign_in(db: Session, staff: Staff, request: Request, response: Response) -> 
 
 def end_sessions(db: Session, staff_id: str, but: str | None = None) -> int:
     """Every device this person is signed in on, but one if it is named."""
-    those = [StaffSession.staff_id == staff_id, live()]
+    those = [StaffSession.staff_id == staff_id, live(idle_limit(db))]
     if but:
         those.append(StaffSession.id != but)
     return db.execute(update(StaffSession).where(*those).values(ended_at=clock.now())).rowcount
@@ -192,6 +202,7 @@ def forget_cookie(response: Response) -> None:
 class Here:
     staff: Staff
     session: StaffSession
+    idle: timedelta
 
 
 def from_control(request: Request) -> None:
@@ -213,16 +224,16 @@ def _signed_in(request: Request, db: Session) -> Here:
     if not found:
         refuse("SIGNED_OUT")
     session, staff = found
-    now = clock.now()
+    now, idle = clock.now(), idle_limit(db)
     if staff.switched_off_at:
         refuse("SWITCHED_OFF")
     if session.ended_at:
         refuse("ENDED")
     if session.started_at <= now - AT_MOST:
         refuse("TWELVE_HOURS")
-    if session.last_used_at <= now - IDLE:
+    if session.last_used_at <= now - idle:
         refuse("IDLE")
-    return Here(staff, session)
+    return Here(staff, session, idle)
 
 
 def staff_only(*roles: Role, counts_as_use: bool = True) -> Callable[..., Here]:
@@ -237,7 +248,9 @@ def staff_only(*roles: Role, counts_as_use: bool = True) -> Callable[..., Here]:
         now = clock.now()
         if counts_as_use and here.session.last_used_at <= now - TOUCH_EVERY:
             # Only while it is still live: another tab may have ended it meanwhile.
-            db.execute(update(StaffSession).where(StaffSession.id == here.session.id, live()).values(last_used_at=now))
+            db.execute(
+                update(StaffSession).where(StaffSession.id == here.session.id, live(here.idle)).values(last_used_at=now)
+            )
             db.commit()
         return here
 

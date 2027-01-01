@@ -84,7 +84,11 @@ def test_a_code_with_no_words_for_a_family_still_says_something():
 def test_only_not_being_signed_in_is_a_401():
     """The page covers itself on a 401. A wrong password must not do that."""
     signed_out = {code for code, words in WORDS.items() if words.status == 401}
-    assert signed_out == {"SIGNED_OUT", "IDLE", "TWELVE_HOURS", "ENDED", "SWITCHED_OFF"}
+    assert signed_out == {"SIGNED_OUT", "IDLE", "TWELVE_HOURS", "ENDED", "SWITCHED_OFF"} | {
+        "NOT_USED",
+        "LONG_AGO",
+        "PASSWORD_CHANGED",
+    }
 
 
 def test_every_code_is_used_somewhere():

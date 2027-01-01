@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app import control, faults, staff_sign_in
+from app import child_routes, control, faults, staff_sign_in
 from app.config import settings
 from app.courses import chapter_routes
 from app.courses import routes as courses
@@ -20,6 +20,7 @@ app = FastAPI(title="Krama Home", docs_url=None, redoc_url=None, openapi_url=Non
 install_front_door(app)
 app.include_router(faults.router)
 app.include_router(staff_sign_in.router)
+app.include_router(child_routes.router)
 app.include_router(control.router)
 app.include_router(courses.router)
 app.include_router(chapter_routes.router)
