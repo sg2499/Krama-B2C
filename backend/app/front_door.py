@@ -60,8 +60,8 @@ def reference_of(request: Request) -> str:
     return request.scope.setdefault("state", {}).setdefault("reference", new_reference())
 
 
-def failure(request: Request, code: str, retry_after: int | None = None) -> JSONResponse:
-    body = {"code": code, "message": sentence(request, code, retry_after), "reference": reference_of(request)}
+def failure(request: Request, code: str, retry_after: int | None = None, **fill: str) -> JSONResponse:
+    body = {"code": code, "message": sentence(request, code, retry_after, **fill), "reference": reference_of(request)}
     headers = {}
     if retry_after:
         body["retryAfterSeconds"] = retry_after
@@ -74,7 +74,7 @@ def failure(request: Request, code: str, retry_after: int | None = None) -> JSON
 
 async def _refused(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     if isinstance(exc, Refused):
-        return failure(request, exc.code, exc.retry_after)
+        return failure(request, exc.code, exc.retry_after, **exc.fill)
     response = failure(request, code_for(exc.status_code))
     response.headers.update(exc.headers or {})
     return response

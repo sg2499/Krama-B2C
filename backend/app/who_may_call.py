@@ -1,8 +1,8 @@
 """Every route says who may call it, or the server doesn't start (F4, T17).
 
-A route is behind staff_only(...) or current_child, or it is named here. This is
-a list of what may be open, so a new route that says nothing stops the server,
-and the version that is live stays live.
+A route is behind staff_only(...), current_child or current_joining, or it is
+named here. This is a list of what may be open, so a new route that says nothing
+stops the server, and the version that is live stays live.
 """
 
 from collections.abc import Iterator
@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.routing import iter_route_contexts
 
 from app.children import CHILD, from_home
+from app.joining.routes import HALFWAY
 from app.staff import Role, from_control
 
 ANYONE = {
@@ -26,7 +27,11 @@ AT_THE_DOOR = {
     ("POST", "/api/staff/start/finish"),
 }
 # The same for a child, and only from the families' own address.
-AT_THE_FAMILIES_DOOR = {("POST", "/api/child/sign-in")}
+AT_THE_FAMILIES_DOOR = {
+    ("POST", "/api/child/sign-in"),
+    ("GET", "/api/join"),
+    ("POST", "/api/join/start"),
+}
 # The one call that need not say which child its page was opened for: it is how a
 # page finds out.
 ASKS_WHO = {("GET", "/api/child/me")}
@@ -43,8 +48,8 @@ def _asked_first(dependant) -> Iterator[object]:
 
 
 def rules(app: FastAPI) -> dict[tuple[str, str], frozenset[Role] | str]:
-    """Each route, with the roles that may call it, or "child", "anyone", "at the
-    door" or "at the families' door"."""
+    """Each route, with the roles that may call it, or "child", "joining", "anyone",
+    "at the door" or "at the families' door"."""
     found: dict[tuple[str, str], frozenset[Role] | str] = {}
     named = ANYONE | AT_THE_DOOR | AT_THE_FAMILIES_DOOR
     for route in iter_route_contexts(app.routes):
@@ -57,7 +62,7 @@ def rules(app: FastAPI) -> dict[tuple[str, str], frozenset[Role] | str]:
             this = (method, route.path)
             if may == [CHILD] and hasattr(checks[0], "asks_nothing_first") != (this in ASKS_WHO):
                 raise NoRule(f"{method} {route.path} doesn’t compare the child with the page.")
-            if may == [CHILD] and "{" in route.path:
+            if may in ([CHILD], [HALFWAY]) and "{" in route.path:
                 # The first record that is asked for by its number brings one shared
                 # function that says whose it is (F2, F3). Until then there is none.
                 raise NoRule(f"{method} {route.path} takes a number, and nothing says whose record it is.")

@@ -107,6 +107,32 @@ def test_the_step_for_families_leaves_everything_else_as_it_was(from_nothing):
     command.upgrade(ALEMBIC, "head")
 
 
+def test_the_step_for_joining_keeps_the_families_it_finds(from_nothing):
+    command.upgrade(ALEMBIC, "0005")
+    run("insert into purpose values (1, 'made-up', now())")
+    with owner_engine.begin() as db:
+        db.execute(text("insert into parents values ('p', 'Meera', true), ('q', 'Farhan', true)"))
+        db.execute(text("insert into children values ('c', 'p', 'Anaya', 'CBSE', '5', now(), true, 0)"))
+        db.execute(
+            text(
+                "insert into consents (child_id, about, said_yes, wording, adult_by, at) "
+                "values ('c', 'account', true, 'w', 'declared', now())"
+            )
+        )
+    command.upgrade(ALEMBIC, "0006")
+    # Two parents with no email are two parents.
+    assert run("select id, name, email_mark from parents order by 1").all() == [
+        ("p", "Meera", None),
+        ("q", "Farhan", None),
+    ]
+    command.downgrade(ALEMBIC, "0005")
+    assert run("select count(*) from consents").scalar() == 1 and "joinings" not in tables()
+    gone = "select count(*) from pg_proc where proname in ('parent_belongs_here', 'adult_was_checked')"
+    assert run(gone).scalar() == 0
+    run("insert into parents values ('r', 'Lakshmi', true)")
+    command.upgrade(ALEMBIC, "head")
+
+
 def test_the_migrations_make_what_the_code_expects():
     with owner_engine.connect() as db:
         assert compare_metadata(MigrationContext.configure(db, opts={"compare_type": True}), Base.metadata) == []
@@ -182,12 +208,16 @@ RIGHTS = {
     "child_sessions": "DELETE INSERT SELECT",
     "child_sign_ins": "INSERT SELECT",
     "children": "INSERT SELECT",
+    "codes": "DELETE INSERT SELECT UPDATE",
     "chapters": "INSERT SELECT UPDATE",
     "consents": "INSERT SELECT",
     "control_log": "INSERT SELECT",
     "courses": "INSERT SELECT UPDATE",
     "faults": "DELETE INSERT SELECT UPDATE",
+    "invitations": "INSERT SELECT",
+    "joinings": "DELETE INSERT SELECT UPDATE",
     "loads": "DELETE INSERT SELECT UPDATE",
+    "outbox": "DELETE INSERT SELECT UPDATE",
     "parents": "INSERT SELECT",
     "placements": "DELETE INSERT SELECT",
     "purpose": "SELECT",
@@ -202,6 +232,7 @@ RIGHTS = {
     "staff": "INSERT SELECT UPDATE",
     "staff_codes": "DELETE INSERT SELECT UPDATE",
     "staff_sessions": "DELETE INSERT SELECT UPDATE",
+    "switches": "INSERT SELECT UPDATE",
     "withdrawals": "INSERT SELECT",
 }
 # A right to a few columns only. It doesn't show above, so it is looked for by itself.
@@ -212,6 +243,8 @@ MAY_FILL_IN = {("withdrawals", column) for column in ("back_at", "back_by", "bac
     ("child_sessions", "last_used_at"),
     ("child_sessions", "ended_at"),
     ("child_sessions", "ended_why"),
+    ("invitations", "used_at"),
+    ("invitations", "taken_back_at"),
 }
 
 

@@ -1,8 +1,11 @@
-"""What the server's one secret is used for. Each use has a key of its own,
-worked out from SECRET_KEY, so what one makes means nothing to another.
+"""What the server's secrets are used for. Each use has a key of its own, worked
+out from one of the two, so what one makes means nothing to another.
 
 If SECRET_KEY is ever lost or changed, everyone at Krama is signed out and their
 authenticator can't be read. A new start code (scripts/staff.py) puts each right.
+
+CONTACT_KEY seals how to reach a parent, and nothing can put that right: **if it is
+lost, no parent can be written to again.** So it has a copy outside the server.
 """
 
 import base64
@@ -56,3 +59,38 @@ def take_out(kept: str) -> str:
         return _box("kept secret").decrypt(kept.encode()).decode()
     except InvalidToken:
         raise RuntimeError("A kept secret can't be read with this SECRET_KEY.") from None
+
+
+# --- how to reach a parent --------------------------------------------------------
+
+# Written in front of everything that is sealed, so that one day there can be a
+# second key, and what the first one sealed can still be read.
+KEY_NUMBER = "1"
+
+
+def _contact_key(purpose: str) -> bytes:
+    if not settings.contact_key:
+        raise RuntimeError("CONTACT_KEY is not set.")
+    return hmac.digest(settings.contact_key.encode(), f"krama-home:contact:{purpose}".encode(), hashlib.sha256)
+
+
+def contact_mark(address: str) -> str:
+    """Finds a parent by their email, without the email being there to read."""
+    return hmac.new(_contact_key("mark"), address.encode(), hashlib.sha256).hexdigest()
+
+
+def seal_contact(purpose: str, data: Any) -> str:
+    box = Fernet(base64.urlsafe_b64encode(_contact_key(purpose)))
+    return f"{KEY_NUMBER}:{box.encrypt(json.dumps(data, ensure_ascii=False).encode()).decode()}"
+
+
+def open_contact(purpose: str, sealed: str) -> Any:
+    """Loud when it can't be read, and never says what it was."""
+    number, _, kept = sealed.partition(":")
+    box = Fernet(base64.urlsafe_b64encode(_contact_key(purpose)))
+    try:
+        if number != KEY_NUMBER:
+            raise InvalidToken
+        return json.loads(box.decrypt(kept.encode()))
+    except InvalidToken:
+        raise RuntimeError("A contact can't be read with this CONTACT_KEY.") from None

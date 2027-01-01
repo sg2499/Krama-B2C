@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Refused } from "@/components/ui/Refused";
@@ -19,5 +20,19 @@ export function SignOut({ open, onClose }: { open: boolean; onClose: () => void 
         <Button size="xl" variant="secondary" onClick={onClose}>Stay Signed In</Button>
       </div>
     </Modal>
+  );
+}
+
+/** The foot of a card: for a brother or sister who finds another child signed in. */
+export function NotMe() {
+  const { me } = useChild();
+  const [leaving, setLeaving] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setLeaving(true)} className="k-card-last flex min-h-14 w-full items-center border-t border-(--k-line) font-semibold text-content-brand underline underline-offset-4">
+        Not {me.firstName}?
+      </button>
+      <SignOut open={leaving} onClose={() => setLeaving(false)} />
+    </>
   );
 }

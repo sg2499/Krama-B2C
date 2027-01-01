@@ -6,6 +6,7 @@ that when forty children signed in together: each check slowed the others down,
 and the connections ran out.
 """
 
+import re
 import threading
 import unicodedata
 from collections.abc import Iterator
@@ -18,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.errors import refuse
 
 SHORTEST, LONGEST = 12, 200
+CHILD_SHORTEST, CHILD_LONGEST = 10, 64
 # Each one waiting holds one of the server's forty threads.
 WAITING_AT_MOST, WAIT_SECONDS = 20, 20.0
 # Of those, how many can be families. A crowd at their door never fills Krama's.
@@ -89,9 +91,9 @@ def matches(db: Session, typed: str, kept: str | None, family: bool = False) -> 
     return kept is not None
 
 
-def keep(db: Session, password: str) -> str:
+def keep(db: Session, password: str, family: bool = False) -> str:
     db.rollback()
-    with _my_turn():
+    with _my_turn(family):
         return _hasher.hash(_as_typed(password))
 
 
@@ -112,3 +114,23 @@ def problem_with(password: str, sign_in_name: str) -> str | None:
     if len(set(rest)) < 6:
         return "PASSWORD_COMMON"
     return None
+
+
+_EASY = re.compile("password|qwerty|abcdefg|letmein|iloveyou|krama|123456")
+
+
+def problem_with_a_child_s(password: str, first_name: str, sign_in_name: str) -> str | None:
+    """The same rules as the page's (frontend/lib/join.ts), and this is the one that
+    counts. Both are held to one list of examples, tests/child_passwords.json."""
+    password = _as_typed(password)
+    if len(password) < CHILD_SHORTEST:
+        return "CHILD_PASSWORD_SHORT"
+    if len(password) > CHILD_LONGEST:
+        return "CHILD_PASSWORD_LONG"
+    if re.fullmatch(r"[0-9\s+-]+", password):
+        return "CHILD_PASSWORD_NUMBERS"
+    low = password.lower()
+    if _EASY.search(low) or len(set(low)) < 5:
+        return "CHILD_PASSWORD_EASY"
+    own = (_as_typed(name).strip().lower() for name in (first_name, sign_in_name))
+    return "CHILD_PASSWORD_NAME" if any(len(name) > 2 and name in low for name in own) else None

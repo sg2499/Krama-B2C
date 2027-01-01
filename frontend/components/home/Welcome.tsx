@@ -16,6 +16,7 @@ import { emptyRecord, stepStates } from "@/lib/path";
 import { PLAIN_WELCOME as SAY, TALK_TO_SOMEONE } from "@/lib/plain";
 import { cn } from "@/lib/utils";
 import { useChild } from "./Home";
+import { NotMe } from "./SignOut";
 import { useChoices } from "./useChoices";
 
 /** The first questions, and the same ones again when something has changed. The
@@ -148,6 +149,7 @@ function Asking({ before }: { before: Choices }) {
               <Button size="xl" className="flex-1 px-3" loading={busy} onClick={() => (last ? void save() : setPage(page + 1))}>{last ? (first ? "Finish" : "Save") : "Next"}</Button>
             </div>
           </div>
+          {first && page === 0 ? <NotMe /> : null}
         </div>
       </div>
     </div>

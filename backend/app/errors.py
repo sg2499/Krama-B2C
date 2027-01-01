@@ -159,6 +159,149 @@ WORDS: dict[str, Words] = {
         "That test is a long way off. Choose a day in the next four months, then try again.",
         "That test day is too far away, so nothing was changed.",
     ),
+    # --- joining ---
+    "JOINING_CLOSED": Words(
+        403,
+        "Krama Home isn’t taking new families just now, so nothing was saved. Please try again another day.",
+        "Joining is closed, so nothing was saved.",
+    ),
+    "JOINING_GONE": Words(
+        409,
+        "What you typed was kept for a day and has gone now. Open the first step and begin again.",
+        "That joining is over, and what was typed has been wiped.",
+    ),
+    "JOINED_ALREADY": Words(
+        409,
+        "This account is open already, so nothing was changed. Go to Sign In to open it.",
+        "That account was opened already, so nothing was changed.",
+    ),
+    "STEP_BEFORE": Words(
+        409,
+        "A step before this one isn’t finished, so nothing was saved. Go back to it, then come on from there.",
+        "A step before that one isn’t finished, so nothing was saved.",
+    ),
+    "INVITATION_NEEDED": Words(
+        400,
+        "Krama Home is open by invitation just now. Type the code you were given, then try again.",
+        "That needs an invitation, and there was none.",
+    ),
+    "INVITATION_WRONG": Words(
+        400,
+        "We can’t use that invitation. Each one works once, for 14 days. Check the code, then try again.",
+        "That invitation is used, over, taken back, or was never made.",
+    ),
+    "INVITATION_GONE": Words(
+        409,
+        "Your invitation was used for another child, or taken back, while you were joining. "
+        "Ask for a new one, then open the first step again.",
+        "That invitation was used or taken back meanwhile, so no account was opened.",
+    ),
+    "TOO_MANY_INVITATIONS": Words(
+        429,
+        "That was too many codes that don’t work. Wait {wait}, then try again with the one you were given.",
+        "Too many wrong invitations came from that network. Wait {wait}.",
+    ),
+    "NAME_ODD": Words(
+        400,
+        "A name here has only letters, and 60 of them at most. Take out any numbers or signs, then try again.",
+        "That name has something in it that isn’t a letter, or is too long.",
+    ),
+    "EMAIL_ODD": Words(
+        400,
+        "That doesn’t look like a full email address. It should read like name@example.com. Check it, then try again.",
+        "That isn’t a full email address, so nothing was saved.",
+    ),
+    "EMAIL_NOT_LISTED": Words(
+        400,
+        "Krama Home is still being tried out, and can write only to the addresses it was given. "
+        "Ask the person who invited you to add yours, then try again.",
+        "That address isn’t on the list set on the server, so nothing was sent.",
+    ),
+    "TOO_MANY_EMAILS": Words(
+        429,
+        "We have sent as many codes as we can for now. Look in your spam folder, or wait {wait}, then try again.",
+        "As many codes as allowed have been sent there. Wait {wait}.",
+    ),
+    "CODE_JUST_SENT": Words(
+        429,
+        "A code is on its way already. Give it {wait}, and look in your spam folder too. Then try again.",
+        "A code was sent a moment ago. Wait {wait}.",
+    ),
+    "JOIN_CODE_WRONG": Words(
+        400,
+        "That code doesn’t match the one we sent. Check the email, then try again.",
+        "That code doesn’t match the one that was sent.",
+    ),
+    "JOIN_CODE_NEARLY_OVER": Words(
+        400,
+        "That code doesn’t match the one we sent. Check the email, then try again. You have {left} left.",
+        "That code doesn’t match the one that was sent. {left} left.",
+    ),
+    "JOIN_CODE_OVER": Words(
+        400,
+        "That code has stopped working. Send a new code, then try again with the new one.",
+        "That code is used, over, or had five wrong tries.",
+    ),
+    "WORDING_CHANGED": Words(
+        409,
+        "The words on this page have changed since you opened it, so your answer wasn’t saved. "
+        "Open the page again and read them, then answer.",
+        "The wording has changed since that page was opened, so the answer wasn’t saved.",
+    ),
+    "CLASS_CLOSED": Words(
+        400,
+        "That class isn’t open yet. Choose one that is, then try again.",
+        "That class has no course yet, so nothing was saved.",
+    ),
+    "SIGN_IN_NAME_ODD": Words(
+        400,
+        "A sign-in name has 4 to 20 small letters, numbers or single dots, and begins with a letter. "
+        "Change it, then try again.",
+        "That can’t be a child’s sign-in name.",
+    ),
+    "SIGN_IN_NAME_TAKEN": Words(
+        409,
+        "That sign-in name is taken. Try one of these, which are free: {free}.",
+        "That sign-in name is somebody’s already.",
+    ),
+    "TOO_MANY_NAMES": Words(
+        429,
+        "Those were ten sign-in names, and we can’t look up any more. Open the first step and begin again.",
+        "That joining has tried ten sign-in names.",
+    ),
+    "CHILD_PASSWORD_SHORT": Words(
+        400,
+        "That password is too short. Try three short words, 10 letters or more in all.",
+        "That password is too short for a child’s account.",
+    ),
+    "CHILD_PASSWORD_LONG": Words(
+        400,
+        "That password is too long. Keep it to 64 letters, then try again.",
+        "That password is too long for a child’s account.",
+    ),
+    "CHILD_PASSWORD_NUMBERS": Words(
+        400,
+        "Numbers alone are easy to guess. Use words as well, then try again.",
+        "That password is only numbers, which are easy to guess.",
+    ),
+    "CHILD_PASSWORD_EASY": Words(
+        400,
+        "That password is easy to guess. Try three short words that don’t belong together.",
+        "That password is too easy to guess for a child’s account.",
+    ),
+    "CHILD_PASSWORD_NAME": Words(
+        400,
+        "That password has your child’s name or sign-in name in it, which people guess first. Leave it out, then try again.",
+        "That password has the child’s own name in it.",
+    ),
+    # --- joining, in Krama Control ---
+    "JOINING_NOT_READY": Words(
+        409, None, "Joining can’t be opened yet. The page says what is missing. Nothing was changed."
+    ),
+    "SWITCH_SAME": Words(409, None, "It is set to that already. Nothing was done a second time."),
+    "INVITATION_OVER": Words(
+        409, None, "That invitation is used, over or taken back already. Nothing was done a second time."
+    ),
     # --- loading questions ---
     "FILE_NOT_OURS": Words(
         400,
@@ -230,14 +373,17 @@ class Refused(HTTPException):
     """Raised by refuse(). It is an HTTPException, so FastAPI lets it through
     from inside its own reading of a request."""
 
-    def __init__(self, code: str, retry_after: int | None = None) -> None:
+    def __init__(self, code: str, retry_after: int | None = None, **fill: str) -> None:
         super().__init__(status_code=WORDS[code].status)
         self.code = code
         self.retry_after = retry_after
+        self.fill = fill
 
 
-def refuse(code: str, retry_after: int | None = None) -> NoReturn:
-    raise Refused(code, retry_after)
+def refuse(code: str, retry_after: int | None = None, **fill: str) -> NoReturn:
+    """What a sentence leaves open is given here by name. Only words of ours: never
+    what somebody typed."""
+    raise Refused(code, retry_after, **fill)
 
 
 def code_for(status: int) -> str:
@@ -259,8 +405,10 @@ def spoken_wait(seconds: int) -> str:
     return "about an hour" if hours == 1 else f"about {hours} hours"
 
 
-def sentence(request: Request, code: str, retry_after: int | None = None) -> str:
+def sentence(request: Request, code: str, retry_after: int | None = None, **fill: str) -> str:
     words = WORDS[code]
     from_control = request.headers.get("origin") == settings.control_origin
     text = words.staff if from_control or words.family is None else words.family
-    return text.replace("{wait}", spoken_wait(retry_after or 60))
+    for name, said in {"wait": spoken_wait(retry_after or 60), **fill}.items():
+        text = text.replace("{" + name + "}", said)
+    return text

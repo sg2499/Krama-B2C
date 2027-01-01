@@ -104,9 +104,11 @@ def test_a_new_password_ends_the_old_one(home):
 
 
 def test_a_child_who_isnt_made_up_is_never_touched(db):
-    mark_database("made-up")
+    """Nothing can make one in a database of made-up families, so here the mark is
+    changed after."""
+    mark_database("real")
     with owner_engine.begin() as owner:
-        owner.execute(text("insert into parents values ('p', 'Meera', false)"))
+        owner.execute(text("insert into parents (id, name, is_test) values ('p', 'Meera', false)"))
         owner.execute(text("insert into children values ('c', 'p', 'Anaya', 'CBSE', '5', now(), false, 0)"))
         owner.execute(
             text(
@@ -115,6 +117,7 @@ def test_a_child_who_isnt_made_up_is_never_touched(db):
             )
         )
         owner.execute(text("insert into child_sign_ins values ('c', 'somebody', 'kept', now())"))
+    mark_database("made-up")
     got = run("password", "somebody", typed=["yes"])
     assert got.returncode == 1 and "No made-up child" in got.stderr
     assert "somebody" not in run("list").stdout

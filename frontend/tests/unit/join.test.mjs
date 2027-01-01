@@ -36,6 +36,15 @@ describe("what a parent types", () => {
     good(j.passwordProblem, ["paper kite river", "blue cycle", "Chaand par gaay", "नीली साइकिल पर"], about);
     bad(j.passwordProblem, ["", "short", "ninechars", "anaya loves kites", "my ANAYA.R pass", "9876543210", "98765 43210", "1234567890", "aaaaaaaaaa", "password123", "qwertyuiop", "          ", "a".repeat(65), "abababababab", "krama home", "meera 9876543210", "call 98765 43210"], about);
   });
+  test("the server and the page hold one list of passwords to the same rules", () => {
+    const { about, good: fine, ...wrong } = JSON.parse(readFileSync(new URL("../../../backend/tests/child_passwords.json", import.meta.url), "utf8"));
+    const child = { childName: "Anaya", signInName: "anaya.r" };
+    good(j.passwordProblem, fine, child);
+    const words = { CHILD_PASSWORD_SHORT: /10 characters or more/, CHILD_PASSWORD_LONG: /too long/, CHILD_PASSWORD_NUMBERS: /Numbers alone/, CHILD_PASSWORD_EASY: /easy to guess\. Try/, CHILD_PASSWORD_NAME: /your child’s name/ };
+    assert.ok(about && fine.length > 5);
+    assert.deepEqual(Object.keys(wrong).sort(), Object.keys(words).sort());
+    for (const [kind, those] of Object.entries(wrong)) for (const typed of those) assert.match(j.passwordProblem(typed, child) ?? "accepted", words[kind], `${kind}: ${typed}`);
+  });
   test("every message is a sentence for a parent, never a rule in code", () => {
     const said = [j.nameProblem(""), j.nameProblem("1"), j.emailProblem(""), j.emailProblem("x"), j.mobileProblem(""), j.mobileProblem("1"), j.signInNameProblem("", []), j.signInNameProblem("a", []), j.signInNameProblem("7abcd", []), j.passwordProblem("", {}), j.passwordProblem("a", {}), j.passwordProblem("1234567890", {})];
     for (const line of said) assert.match(line, /^[A-Z].*[.?]$/, line);

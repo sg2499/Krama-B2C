@@ -38,6 +38,9 @@ class What(StrEnum):
     CLOSED = "Chapter Closed"
     TAKEN_BACK = "Question Taken Back"
     BROUGHT_BACK = "Question Brought Back"
+    JOINING = "Joining Changed"
+    INVITED = "Invitation Made"
+    INVITATION_BACK = "Invitation Taken Back"
 
 
 # Who a line names when nobody was signed in: the script was run on the server.

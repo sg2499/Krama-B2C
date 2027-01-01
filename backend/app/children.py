@@ -52,7 +52,7 @@ TOUCH_EVERY = timedelta(hours=1)
 # How long a sign-in that is over is still known, so its page can say why.
 REMEMBERED = timedelta(days=30)
 
-# The same as the page that will ask for one (frontend/lib/join.ts).
+# The same as the page that asks for one (frontend/lib/join.ts).
 SIGN_IN_NAME = r"[a-z][a-z0-9]*(\.[a-z0-9]+)*"
 # A test child can be sent no further ahead than this.
 DAYS_AHEAD_AT_MOST = 1000
@@ -69,16 +69,25 @@ def _belongs_to_a_child() -> Mapped[str]:
 
 
 class Parent(Base):
-    """A contact, not a sign-in. The email comes in ship 7, with the first thing
-    that writes to one, and with a key of its own (D5)."""
+    """A contact, not a sign-in. The email is sealed, and found by its mark, with a
+    key of its own (D5). A family our script made has none. The database takes only
+    the kind of parent it is for (app/purpose.py)."""
 
     __tablename__ = "parents"
-    __table_args__ = (UniqueConstraint("id", "is_test"),)
+    __table_args__ = (
+        UniqueConstraint("id", "is_test"),
+        # One confirmed email is one parent, however many children.
+        UniqueConstraint("email_mark", "is_test"),
+        CheckConstraint("num_nulls(email_sealed, email_mark, confirmed_at) in (0, 3)", name="email"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_id)
     name: Mapped[str] = mapped_column(String(80))
-    # Made up, by our own script. The server's user of the database can't change it.
+    # The server's user of the database can't change it.
     is_test: Mapped[bool]
+    email_sealed: Mapped[str | None] = mapped_column(Text)
+    email_mark: Mapped[str | None] = mapped_column(String(64))
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Child(Base):
@@ -138,7 +147,8 @@ class ChildSession(Base):
 
 class Consent(Base):
     """What a parent said yes or no to, and to which words. A line is only ever
-    added, and the database keeps no child who has no yes to the account (D3)."""
+    added, and the database keeps no child who has no yes to the account (D3).
+    "declared", somebody's own word, it takes for a made-up child only."""
 
     __tablename__ = "consents"
     __table_args__ = (CheckConstraint("about in ('account', 'buddy')", name="about"),)
@@ -181,6 +191,12 @@ class ChildCourse(Base):
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"), primary_key=True)
     chapter_id: Mapped[int | None] = mapped_column(ForeignKey("chapters.id"))
     test_on: Mapped[date | None] = mapped_column(Date)
+
+
+def says_yes_to(db: Session, child_id: str, about: str) -> bool:
+    """The last answer is the one that counts. No answer is a no."""
+    last = select(Consent.said_yes).where(Consent.child_id == child_id, Consent.about == about)
+    return db.scalar(last.order_by(Consent.id.desc()).limit(1)) is True
 
 
 # --- the child's day --------------------------------------------------------------

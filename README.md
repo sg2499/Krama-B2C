@@ -93,6 +93,19 @@ Render reads it from `main`.
   else. The page also says which child it was opened for, and if the two differ
   nothing is read or done. No child is kept without a parent's yes: the database
   itself refuses one.
+- **A parent opens an account in five steps** (`app/joining`): their name and email, a
+  code to that email, what they agree to, the child, the child's sign-in. What is typed
+  waits on the server, sealed, and is wiped after a day or the moment the account
+  opens. The last step writes everything together or nothing. **Joining is closed**
+  until an Owner opens it in Krama Control, for everyone or by invitation, and it can't be
+  opened while a setting is missing. Only made-up families can join: the database itself
+  refuses a real parent until there is a way to check that they are an adult.
+- **The words a parent agrees to** are files in `app/joining/wording`. **One that has gone
+  live is never changed.** New words are a new file, and its print goes into
+  `tests/test_joining.py`.
+- **Email goes out from one worker** (`app/outbox.py`, `app/mail.py`), a thread beside the
+  server. A message that was cut off in the middle is Not Known, and never sent again by
+  itself. In the trial it writes only to the addresses in `EMAIL_ONLY_TO`, on Render.
 - **The server works as a weaker user of the database** (`krama_home_app`), with only
   the rights each migration gives it. A new table needs its own `grant`. It can add a
   line to Change History and can't change or remove one.
@@ -124,6 +137,7 @@ python scripts/make_ready.py
 ```
 
 It refuses a database that holds real families, or one that doesn't say what it holds.
+Joining is closed in a new database, so open it again in Krama Control if it was open.
 Then add the people who work here, in the same Shell, and load the questions again from
 the Courses page:
 

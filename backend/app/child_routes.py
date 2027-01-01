@@ -29,6 +29,7 @@ from app.children import (
     from_home,
     lock,
     lock_sign_in,
+    says_yes_to,
     sign_in,
     today_of,
     who_is_here,
@@ -70,7 +71,7 @@ class Ahead(Sent):
     days: Literal[1, 7]
 
 
-def _about(db: Session, child: Child) -> dict[str, Any]:
+def about(db: Session, child: Child) -> dict[str, Any]:
     return {
         "id": child.id,
         "firstName": child.first_name,
@@ -80,6 +81,8 @@ def _about(db: Session, child: Child) -> dict[str, Any]:
         # The first questions have been answered.
         "met": db.get(ChildChoices, child.id) is not None,
         "isTest": child.is_test,
+        # The parent's answer, on whichever phone this is.
+        "buddy": says_yes_to(db, child.id, "buddy"),
     }
 
 
@@ -104,14 +107,14 @@ def use_password(
         refuse("SIGN_IN_WRONG")
     tries.clear(db, "child password", name, network)
     sign_in(db, row.child_id, request, response)
-    me = _about(db, db.get_one(Child, row.child_id))
+    me = about(db, db.get_one(Child, row.child_id))
     db.commit()
     return me
 
 
 @router.get("/me")
 def me(here: Here = Depends(who_is_here), db: Session = Depends(get_db)) -> dict[str, Any]:
-    return _about(db, here.child)
+    return about(db, here.child)
 
 
 @router.post("/sign-out", status_code=204)
@@ -227,7 +230,7 @@ def skip_ahead(sent: Ahead, here: Here = Depends(current_child), db: Session = D
     child = _made_up(db, here)
     child.days_ahead = min(DAYS_AHEAD_AT_MOST, child.days_ahead + sent.days)
     db.commit()
-    return _about(db, child)
+    return about(db, child)
 
 
 @router.post("/test/start-over")
@@ -239,4 +242,4 @@ def start_over(here: Here = Depends(current_child), db: Session = Depends(get_db
     for table in (ChildCourse, ChildChoices):
         db.execute(delete(table).where(table.child_id == child.id))
     db.commit()
-    return _about(db, child)
+    return about(db, child)

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Climb, lightAt } from "@/components/path/Climb";
 import { Button } from "@/components/ui/Button";
@@ -10,14 +9,13 @@ import { formatDayLong } from "@/lib/dates";
 import { daysInWords, subjectLine } from "@/lib/home/child";
 import { emptyRecord, stepStates } from "@/lib/path";
 import { useChild } from "./Home";
-import { SignOut } from "./SignOut";
+import { NotMe } from "./SignOut";
 import { useChoices } from "./useChoices";
 
 /** There is no work on the server yet, and the page says so. */
 export function Today() {
   const { me } = useChild();
   const { choices, refusal, load } = useChoices();
-  const [leaving, setLeaving] = useState(false);
   const climb = climbOf(stepStates(emptyRecord(), me.today));
   return (
     <div className="k-stage k-under-top" style={lightAt(climb)}>
@@ -60,12 +58,9 @@ export function Today() {
               <p role="status" className="mt-1 text-content-muted">Opening what you chose</p>
             )}
           </section>
-          <button type="button" onClick={() => setLeaving(true)} className="flex min-h-14 w-full items-center gap-2 border-t border-(--k-line) px-6 font-semibold text-content-brand underline underline-offset-4 md:px-9">
-            Not {me.firstName}?
-          </button>
+          <NotMe />
         </div>
       </div>
-      <SignOut open={leaving} onClose={() => setLeaving(false)} />
     </div>
   );
 }

@@ -20,7 +20,7 @@ from app.limits import LIMITS, Limit
 from app.main import app
 from app.tries import SignInFailure
 from app.who_may_call import rules
-from tests.conftest import CONTROL, DESK, FAMILIES, HOME, said
+from tests.conftest import CONTROL, DESK, FAMILIES, HOME, mark_database, said
 
 CHILD_ROUTES = sorted(route for route, may in rules(app).items() if may == "child")
 WITH_A_CHILD = [route for route in CHILD_ROUTES if route != ("GET", "/api/child/me")]
@@ -61,6 +61,7 @@ def test_a_child_signs_in_and_is_known_on_the_next_page(add_family):
         "today": clock.today().isoformat(),
         "met": False,
         "isTest": True,
+        "buddy": True,
     }
     assert anaya.phone.get("/api/child/me").json() == got.json()
 
@@ -438,23 +439,29 @@ A_CHILD = (
 )
 A_YES = (
     "insert into consents (child_id, about, said_yes, wording, adult_by, at) "
-    "values ('c', '{}', {}, 'words', 'declared', now())"
+    "values ('c', '{}', {}, 'words', '{}', now())"
 )
+
+
+def a_yes(about="account", said_yes="true", adult_by="declared"):
+    return A_YES.format(about, said_yes, adult_by)
 
 
 def test_no_child_is_kept_without_a_yes_to_the_account():
     """D3, by the database itself, whoever writes. Asked when all of it is written."""
+    mark_database("made-up")
     parent, child = A_PARENT.format("true"), A_CHILD.format("true", 0)
-    for wrong in ([], [A_YES.format("buddy", "true")], [A_YES.format("account", "false")]):
+    for wrong in ([], [a_yes("buddy")], [a_yes(said_yes="false")]):
         with pytest.raises(IntegrityError, match="without a yes"):
             as_owner(parent, child, *wrong)
-    as_owner(parent, child, A_YES.format("account", "true"))
+    as_owner(parent, child, a_yes())
     # A no that comes later is written down, and doesn't stop anything here.
-    as_owner(A_YES.format("account", "false"))
+    as_owner(a_yes(said_yes="false"))
 
 
 def test_a_clock_of_its_own_is_only_for_a_made_up_child():
-    yes = A_YES.format("account", "true")
+    mark_database("real")
+    yes = a_yes(adult_by="a check")
     with pytest.raises(IntegrityError, match="days_ahead"):
         as_owner(A_PARENT.format("false"), A_CHILD.format("false", 7), yes)
     as_owner(A_PARENT.format("false"), A_CHILD.format("false", 0), yes)
@@ -464,8 +471,31 @@ def test_a_clock_of_its_own_is_only_for_a_made_up_child():
 
 
 def test_a_real_child_has_no_made_up_parent():
+    mark_database("made-up")
     with pytest.raises(IntegrityError, match="fk_children_parent_id_is_test"):
-        as_owner(A_PARENT.format("true"), A_CHILD.format("false", 0), A_YES.format("account", "true"))
+        as_owner(A_PARENT.format("true"), A_CHILD.format("false", 0), a_yes(adult_by="a check"))
+
+
+@pytest.mark.parametrize(
+    ("holds", "is_test"), [("made-up", "false"), ("real", "true"), (None, "true"), (None, "false")]
+)
+def test_a_parent_of_the_other_kind_is_refused(holds, is_test):
+    """T4, T17, by the database itself: a real family in the trial's database would go
+    with it in 30 days, and a made-up one among real ones is nobody's."""
+    mark_database(holds)
+    with pytest.raises(IntegrityError, match="parent of the other kind"):
+        as_owner(A_PARENT.format(is_test))
+
+
+def test_somebody_s_own_word_is_not_enough_for_a_real_child():
+    """D3. How a real parent is checked is the lawyer's to say. Until then, not at all."""
+    mark_database("real")
+    parent, child = A_PARENT.format("false"), A_CHILD.format("false", 0)
+    with pytest.raises(IntegrityError, match="nobody checked that this is an adult"):
+        as_owner(parent, child, a_yes())
+    as_owner(parent, child, a_yes(adult_by="a check"))
+    with pytest.raises(IntegrityError, match="nobody checked that this is an adult"):
+        as_owner(a_yes("buddy"))
 
 
 @pytest.mark.parametrize(

@@ -34,6 +34,8 @@ LIMITS: dict[str, Limit] = {
     "staff sign-in": Limit(20, 60),
     # A child signing in. Higher than Krama's, for the same shared addresses.
     "child sign-in": Limit(60, 60),
+    # Every step of joining, before anybody is signed in.
+    "joining": Limit(60, 60),
     # Everything one signed-in child does, on every phone together.
     "child": Limit(120, 60),
     # A new password, a new phone, new back-up codes.
@@ -54,6 +56,13 @@ TRIES: dict[str, Limit] = {
     "code": Limit(5, 15 * 60),
     # For one person from everywhere together. It takes the right password first.
     "code from everywhere": Limit(15, 60 * 60),
+    # An invitation is far too long to guess. This keeps anybody from trying.
+    "invitation": Limit(10, 15 * 60),
+    # Codes we email, so that nobody can fill a stranger's inbox, or earn five more
+    # guesses at a code for ever. For one address, whoever asks; then for one network.
+    "emailed code": Limit(5, 60 * 60),
+    "emailed code in a day": Limit(10, 24 * 60 * 60),
+    "emailed code by network": Limit(20, 60 * 60),
 }
 
 # The longest answer a child may send, in letters. The longest right answer in Class 5
