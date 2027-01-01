@@ -8,6 +8,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PAGES, REPORTS_FROM, patternOf, reportOf, tellKrama } from "../../.test-build/lib/faults.mjs";
 import { CONTROL_PAGES } from "../../.test-build/lib/control/pages.mjs";
+import { HOME_PAGES } from "../../.test-build/lib/home/pages.mjs";
 import { DESK_PAGES } from "../../.test-build/lib/desk/pages.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -52,10 +53,11 @@ describe("who may send one", () => {
     return calls;
   };
   const HOME = "https://home.example";
-  test("Krama Control's own address, and no family's: the outline promises that nothing leaves the browser", () => {
-    assert.deepEqual([...REPORTS_FROM], ["https://control.home.zetta-metrics.com"]);
+  test("Krama Control's address and the families' own, and never the outline: it promises that nothing leaves the browser", () => {
+    assert.deepEqual([...REPORTS_FROM], ["https://control.home.zetta-metrics.com", "https://home.zetta-metrics.com"]);
+    assert.equal(sent("https://home.zetta-metrics.com", "/today").length, 1);
     assert.equal(sent("https://control.home.zetta-metrics.com", "/desk/people").length, 1);
-    for (const origin of ["https://krama-home.vercel.app", "https://home.zetta-metrics.com", "http://localhost:3000", "null"]) assert.equal(sent(origin, "/today").length, 0);
+    for (const origin of ["https://krama-home.vercel.app", "http://localhost:3000", "null"]) assert.equal(sent(origin, "/today").length, 0);
   });
   test("only an address on the list, whole", () => {
     assert.equal(sent(HOME, "/today", [HOME]).length, 1);
@@ -70,8 +72,8 @@ describe("who may send one", () => {
   });
   test("every error page tells, and no other file calls the server", () => {
     const files = ["app", "components", "lib"].flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && /\.tsx?$/.test(e.name)).map((e) => relative(ROOT, join(e.parentPath, e.name)).split(sep).join("/")));
-    for (const f of files.filter((f) => /(^|\/)error\.tsx$/.test(f))) assert.match(read(f), /tellKrama\(error, (?:CONTROL_|DESK_)?PAGES\)/, f);
-    assert.deepEqual(files.filter((f) => /fetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|NEXT_PUBLIC_API/.test(read(f))).sort(), ["lib/desk/ask.ts", "lib/faults.ts"]);
+    for (const f of files.filter((f) => /(^|\/)error\.tsx$/.test(f))) assert.match(read(f), /tellKrama\(error, (?:CONTROL_|DESK_|HOME_)?PAGES\)/, f);
+    assert.deepEqual(files.filter((f) => /fetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|NEXT_PUBLIC_API/.test(read(f))).sort(), ["lib/ask.ts", "lib/faults.ts"]);
   });
   test("the browser may call our own address and our server's, and no other", async () => {
     const at = join(ROOT, "next.config.mjs");
@@ -90,7 +92,13 @@ describe("the two lists of pages, and the checks on GitHub", () => {
   const pagesUnder = (dir) => readdirSync(join(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name === "page.tsx")
     .map((e) => `/${relative(join(ROOT, "app"), e.parentPath).split(sep).filter((p) => p && !p.startsWith("(")).join("/")}`);
   test("every page is on the website's list, but the one that is never told", () => {
-    const real = pagesUnder("app").filter((p) => p !== "/talk-to-someone" && !p.includes("[..."));
+    // A family's real page is told by the address it is opened at (addresses.mjs),
+    // and each of them has a page of the outline with the same address.
+    const all = pagesUnder("app").filter((p) => !p.endsWith("/talk-to-someone") && !p.includes("[..."));
+    const real = all.filter((p) => !p.startsWith("/home/"));
+    const home = all.filter((p) => p.startsWith("/home/")).map((p) => p.slice("/home".length)).sort();
+    assert.deepEqual([...HOME_PAGES].sort(), home);
+    for (const p of home) assert.ok(PAGES.includes(p), p);
     assert.ok(real.length > 45);
     assert.deepEqual([...ALL].sort(), real.sort());
     assert.ok(CONTROL_PAGES.every((p) => p.startsWith("/control")) && DESK_PAGES.every((p) => p.startsWith("/desk")) && PAGES.every((p) => !/^\/(?:control|desk)/.test(p)));

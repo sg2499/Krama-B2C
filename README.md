@@ -37,7 +37,12 @@ People at Krama, Change History, Pages That Broke, and your own sign-in. The
 outline's pages move there one part at a time. Which address opens which pages is
 in `frontend/addresses.mjs`, and every other address answers 404.
 
-- **The families' pages use no server, no accounts and no AI yet.** Everything is kept in
+**The families' real pages** are in `frontend/app/home`, and open on
+`home.zetta-metrics.com`: Sign In, the first questions, Today, the account and Talk to
+Someone. Each has the server behind it, and keeps nothing in the browser but the
+sign-in. Everything a family sees beyond those five is still the outline:
+
+- **The outline's pages use no server, no accounts and no AI.** Everything is kept in
   the browser that opens it. The Buddy's replies are written in advance and chosen by rules.
 - **The Buddy is on every screen,** checks included. While a check is open it
   answers a worry and never a sum. `BUDDY_BESIDE_CHECKS` in
@@ -72,10 +77,10 @@ Render reads it from `main`.
   caller can't make up (`app/network.py`).
 - **A database error's row never reaches the log** (`app/log_safety.py`).
 - **A page that breaks can be reported** (`app/faults.py`): which page, which build,
-  which kind. No name, answer, message or address. **On for Krama Control's own
-  address only,** in `REPORTS_FROM` in `frontend/lib/faults.ts`. The families' pages
-  promise that nothing leaves the browser, so none of them sends one. It is never
-  sent from Talk to Someone.
+  which kind. No name, answer, message or address. **On for Krama Control's
+  address and the families' own,** in `REPORTS_FROM` in `frontend/lib/faults.ts`. The
+  outline promises that nothing leaves the browser, so it never sends one. It is
+  never sent from Talk to Someone.
 - **Every route says who may call it** (`app/who_may_call.py`), or the server doesn't
   start.
 - **Signing in to Krama Control** takes a password and then a code
@@ -192,6 +197,9 @@ $env:KRAMA_CONTROL_HOST = "localhost"
 npm run dev -- -p 3001
 ```
 
+The families' real pages the same way, with `KRAMA_HOME_HOST` in place of
+`KRAMA_CONTROL_HOST` and `FAMILIES_ORIGIN` in place of `CONTROL_ORIGIN`.
+
 ## How a change goes live
 
 There is one way, for every change, from this folder:
@@ -227,6 +235,7 @@ and the site changes at https://krama-home.vercel.app. If it stops, it says
 | `backend/app` | The server. Each file says at the top what it is for |
 | `frontend/addresses.mjs` | Which address opens which pages |
 | `frontend/lib/desk`, `frontend/components/desk` | The real Krama Control. It loads nothing of the outline's |
+| `frontend/lib/home`, `frontend/components/home` | The families' real pages. They load nothing of the outline's |
 | `frontend/lib/path.ts` | The rules of the path: order, the two checks, the 7-day wait, when help is closed |
 | `frontend/lib/public.ts` | What the public pages may show from the course. Only the server reads it |
 | `frontend/tests/unit/never-again.test.mjs` | The school version's faults, held shut by a script |

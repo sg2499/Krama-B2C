@@ -79,7 +79,7 @@ WORDS: dict[str, Words] = {
     ),
     "TOO_MANY_PASSWORDS": Words(
         429,
-        "That was too many wrong passwords. Wait {wait}, then try again. Your parent can check it with you.",
+        "That was too many wrong passwords. Wait {wait}, then try again with your parent.",
         "That is too many wrong passwords for this name from your network. Wait {wait}, then try again.",
     ),
     "TOO_MANY_CODES": Words(

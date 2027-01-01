@@ -8,13 +8,12 @@
  */
 
 /**
- * The addresses whose pages may send a report. Only Krama Control's own: the
- * people there are Krama's. Every family's page is still an outline that promises
- * that nothing leaves the browser. Their address is added with the first page of
- * theirs that has a server behind it, and the same day the words for parents are
- * read again.
+ * The addresses whose pages may send a report: Krama Control's, and the families'
+ * own (his yes, 31 Dec 2026). The outline stays off it: its pages promise that
+ * nothing leaves the browser. When a page for parents comes to the families'
+ * address, its words say that a page that broke is reported.
  */
-export const REPORTS_FROM: readonly string[] = ["https://control.home.zetta-metrics.com"];
+export const REPORTS_FROM: readonly string[] = ["https://control.home.zetta-metrics.com", "https://home.zetta-metrics.com"];
 
 export const PAGES: readonly string[] = [
   "/", "/account", "/buddy", "/learn", "/learn/[chapterId]", "/lesson/[skillId]", "/plan", "/progress",

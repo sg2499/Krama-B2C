@@ -117,7 +117,7 @@ const orNot = (part: string, otherwise: string) => (part === "other" ? otherwise
 function BrokenList() {
   const { answer, load } = useAnswer<Broken[]>("/api/control/faults");
   return (
-    <Wide title="Pages That Broke" lead="Which page of Krama Control broke, and how. Never who was using it. The families’ pages don’t report yet.">
+    <Wide title="Pages That Broke" lead="Which page broke, Krama Control’s or a family’s, and how. Never who was using it.">
       {answer?.ok ? (
         answer.data.length ? (
           <Table tall label="Pages That Broke" heads={["Page", "Fault", "Version", { name: "When", end: true }]}>

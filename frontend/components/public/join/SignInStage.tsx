@@ -13,14 +13,15 @@ const SOMEWHERE = {
 const PICTURE = { ...SOMEWHERE, steps: SOMEWHERE.steps.map((s, i) => ({ ...s, lit: i <= SOMEWHERE.at })) };
 
 /** Where a child signs in, and where a parent chooses a new password: a place on
- *  the steps, and one white card. */
-export function SignInStage({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
+ *  the steps, and one white card. `say` is the large line: never "saved" where
+ *  something may not be. */
+export function SignInStage({ children, foot, say = ["Your place is", "saved."] }: { children: React.ReactNode; foot?: React.ReactNode; say?: readonly [string, string] }) {
   return (
     <div className="k-night k-stage k-under-top k-signing" style={lightAt(PICTURE)}>
       <div className="k-stage-climb"><Climb climb={PICTURE} where="" /></div>
       <div className="k-row">
         <p className="k-stage-words k-display">
-          Your place is <span className="k-goldword">saved.</span>
+          {say[0]} <span className="k-goldword">{say[1]}</span>
         </p>
         <div className="k-stage-card k-sheet">
           <div className="k-card-in">{children}</div>

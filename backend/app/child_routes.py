@@ -124,6 +124,11 @@ def sign_out(response: Response, here: Here = Depends(current_child), db: Sessio
 # --- how the child likes to work --------------------------------------------------
 
 
+def _in_words(subject: str) -> str:
+    """The school's file has "MATHEMATICS". A short one, like "EVS", is its own name."""
+    return subject.title() if subject.isupper() and len(subject) > 4 else subject
+
+
 def _choices(db: Session, child: Child) -> dict[str, Any]:
     """With every subject of the child's class, and the chapters school can be on."""
     chosen = db.get(ChildChoices, child.id)
@@ -141,7 +146,7 @@ def _choices(db: Session, child: Child) -> dict[str, Any]:
             course.id,
             {
                 "courseId": course.id,
-                "subject": course.subject,
+                "subject": _in_words(course.subject),
                 "chapterId": at.chapter_id if at else None,
                 # A test that is over is no longer said to be coming.
                 "testOn": at.test_on if at and at.test_on and at.test_on >= today else None,

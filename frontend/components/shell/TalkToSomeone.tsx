@@ -47,15 +47,17 @@ export function TalkWords() {
 /** Where the Buddy's button would be, for a child who doesn't have the Buddy.
  *  It opens over the page, so an answer half typed is still there after.
  *  `room`: it stands in the bar of a room. `startOpen` is for a child in danger
- *  whose Buddy has just gone. */
-export function TalkButton({ room = false, startOpen = false }: { room?: boolean; startOpen?: boolean }) {
+ *  whose Buddy has just gone. `fills`: the page fills the window. A page that knows
+ *  says so itself: on a family's real address the server sees another path than the
+ *  browser does (addresses.mjs), and the two would draw two different buttons. */
+export function TalkButton({ room = false, startOpen = false, fills }: { room?: boolean; startOpen?: boolean; fills?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const path = usePathname();
   if (path === "/talk-to-someone") return null;
   // Beside a question it stays in the top bar, with its words where they fit. A
   // page that fills the window has an empty corner only on a wider screen, and
   // room for the words later still.
-  const whole = isWhole(path);
+  const whole = fills ?? isWhole(path);
   return (
     <>
       <button
