@@ -36,8 +36,10 @@ from app.control_log import What, write
 from app.database import Base, SessionLocal, engine, owner_engine
 from app.limits import counter
 from app.main import app
+from app.purpose import Purpose
 from app.staff import Role, Staff
 from app.staff_sign_in import make_start_code
+from scripts import families
 
 ALEMBIC = Config("alembic.ini")
 HOME = {"Origin": FAMILIES, "X-Krama-Home": "1", "CF-Connecting-IP": "203.0.113.7"}
@@ -182,6 +184,69 @@ def owner(add_person) -> Person:
     person = add_person()
     person.set_up()
     return person
+
+
+# --- the families ------------------------------------------------------------------
+
+
+def mark_database(holds: str | None) -> None:
+    """As make_ready.py does, or as the real database will be."""
+    with owner_engine.begin() as db:
+        db.execute(text("delete from purpose"))
+        if holds:
+            db.execute(Purpose.__table__.insert().values(id=1, holds=holds, written_at=clock.now()))
+
+
+class Kid:
+    """A made-up child, with a phone. Everything goes through the server (T10)."""
+
+    def __init__(self, time: Clock, sign_in_name: str, password: str) -> None:
+        self.time, self.sign_in_name, self.password = time, sign_in_name, password
+        self.me: dict = {}
+        self.phone = self.another()
+
+    def another(self, network: str = "203.0.113.7", device: str = "Chrome/143 Android") -> TestClient:
+        """Another phone, signed in to nothing."""
+        headers = {**HOME, "CF-Connecting-IP": network, "User-Agent": device}
+        return TestClient(app, base_url="https://api.test", headers=headers)
+
+    def sign_in(self, phone: TestClient | None = None, password: str | None = None):
+        """What a page does: it signs in, and then says which child it is for."""
+        phone = phone or self.phone
+        got = phone.post(
+            "/api/child/sign-in", json={"signInName": self.sign_in_name, "password": password or self.password}
+        )
+        if got.status_code == 200:
+            self.me = got.json()
+            phone.headers["X-Krama-Child"] = self.me["id"]
+        return got
+
+    def is_in(self, phone: TestClient | None = None) -> bool:
+        return (phone or self.phone).get("/api/child/me").status_code == 200
+
+
+@pytest.fixture
+def add_family(time, monkeypatch):
+    """The next made-up family, added as scripts/families.py does. Nobody is signed in."""
+    monkeypatch.setattr(families, "sure", lambda what: None)
+
+    def add() -> list[Kid]:
+        made: list[tuple[str, str]] = []
+        monkeypatch.setattr(families, "show", made.extend)
+        with SessionLocal() as db:
+            families.add(db)
+        return [Kid(time, name, password) for name, password in made]
+
+    return add
+
+
+@pytest.fixture
+def anaya_and_kabir(add_family) -> list[Kid]:
+    """A sister and a brother, each signed in on a phone."""
+    both = add_family()
+    for kid in both:
+        assert kid.sign_in().status_code == 200
+    return both
 
 
 def said(response, status: int, code: str) -> str:

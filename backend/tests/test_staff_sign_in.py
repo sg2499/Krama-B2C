@@ -13,7 +13,7 @@ from app.database import SessionLocal
 from app.limits import LIMITS, TRIES, Limit
 from app.staff import COOKIE, Role, Staff, StaffCode, StaffSession
 from app.staff_sign_in import make_start_code
-from tests.conftest import FAMILIES, PASSWORD, said
+from tests.conftest import FAMILIES, PASSWORD, mark_database, said
 
 NEW = "eleven paper boats float"
 ELSEWHERE = "198.51.100.4"
@@ -40,7 +40,7 @@ def test_a_start_code_a_password_and_a_phone_and_then_in(add_person, db):
     me = nila.browser.get("/api/staff/me").json()
     assert me == done.json()["me"]
     assert (me["name"], me["signInName"], me["roles"], me["backUpCodesLeft"]) == ("Nila", "nila", ["owner"], 10)
-    assert (me["idleInSeconds"], me["endsInSeconds"]) == (1800, 43200)
+    assert (me["idleInSeconds"], me["idleAfterSeconds"], me["endsInSeconds"]) == (1800, 1800, 43200)
     assert history(db) == [
         ("Krama’s server", "Person Added", "Nila", "", ""),
         ("Nila", "Sign-In Set Up", "Nila", "", ""),
@@ -420,7 +420,24 @@ def test_thirty_minutes_without_use_and_it_is_over(owner):
     owner.time.go(minutes=29, seconds=59)
     assert owner.is_in(), "it was used in between"
     owner.time.go(seconds=1)
-    assert "30 minutes" in said(owner.browser.get("/api/staff/devices"), 401, "IDLE")
+    said(owner.browser.get("/api/staff/devices"), 401, "IDLE")
+
+
+@pytest.mark.parametrize(("holds", "hours"), [("made-up", 12), ("real", 0.5), (None, 0.5)])
+def test_it_is_a_working_day_only_while_every_family_is_made_up(owner, holds, hours):
+    """His yes, 31 Dec 2026. A real family makes it short again by itself, and so
+    does a database that doesn't say (T17)."""
+    mark_database(holds)
+    me = owner.browser.get("/api/staff/me").json()
+    assert me["idleAfterSeconds"] == me["idleInSeconds"] == hours * 3600
+    owner.time.go(minutes=30, seconds=1)
+    here = owner.browser.get("/api/staff/devices")
+    if hours == 12:
+        assert here.status_code == 200 and len(here.json()) == 1
+        owner.time.go(hours=12)
+        said(owner.browser.get("/api/staff/devices"), 401, "TWELVE_HOURS")
+    else:
+        said(here, 401, "IDLE")
 
 
 def test_the_question_the_page_asks_by_itself_is_not_use(owner):

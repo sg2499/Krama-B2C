@@ -27,12 +27,15 @@ class Limit:
 
 LIMITS: dict[str, Limit] = {
     # Any call at all, from one network. High, because many homes on one mobile
-    # company can share an address. Once a child is signed in (ship 6), a call
-    # counts against the child instead.
+    # company can share an address. A child who is signed in has a count of their own.
     "everything": Limit(600, 60),
     "faults": Limit(20, 60),
     # Every step of signing in to Krama Control, whoever the name is.
     "staff sign-in": Limit(20, 60),
+    # A child signing in. Higher than Krama's, for the same shared addresses.
+    "child sign-in": Limit(60, 60),
+    # Everything one signed-in child does, on every phone together.
+    "child": Limit(120, 60),
     # A new password, a new phone, new back-up codes.
     "staff security": Limit(10, 60),
     # Counted before the file is taken in, so nobody can fill the memory with them.
@@ -46,6 +49,7 @@ TRIES: dict[str, Limit] = {
     # For one name from one network, so nobody can shut a person out from
     # somewhere else (S3).
     "password": Limit(5, 15 * 60),
+    "child password": Limit(5, 15 * 60),
     "start code": Limit(5, 15 * 60),
     "code": Limit(5, 15 * 60),
     # For one person from everywhere together. It takes the right password first.

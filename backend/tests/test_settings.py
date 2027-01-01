@@ -16,10 +16,17 @@ GOOD = {
 
 def test_real_settings_start():
     got = read_settings(GOOD)
-    assert got.database_url == "postgresql+psycopg2://someone:pass%40word@db.internal/krama"
+    assert got.database_url == "postgresql+psycopg://someone:pass%40word@db.internal/krama"
     assert (got.development, got.build) == (False, "local")
-    assert read_settings({**GOOD, "DATABASE_URL": "postgres://a@b/c"}).database_url == "postgresql+psycopg2://a@b/c"
+    assert read_settings({**GOOD, "DATABASE_URL": "postgres://a@b/c"}).database_url == "postgresql+psycopg://a@b/c"
     assert read_settings({**GOOD, "RENDER_GIT_COMMIT": "7f1f439b28d2491c9dfe35dce9679c0900506543"}).build == "7f1f439"
+
+
+@pytest.mark.parametrize("said", ["postgres", "postgresql", "postgresql+psycopg2", "postgresql+psycopg"])
+def test_the_driver_is_ours_whatever_the_address_says(said):
+    """This one keeps what was typed out of Postgres's own log. Our checks on GitHub
+    still write the older name."""
+    assert read_settings({**GOOD, "DATABASE_URL": f"{said}://a@b/c"}).database_url == "postgresql+psycopg://a@b/c"
 
 
 @pytest.mark.parametrize("name", list(GOOD))

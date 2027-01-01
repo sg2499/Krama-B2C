@@ -26,6 +26,8 @@ logger = logging.getLogger(LOGGER)
 
 REFERENCE_HEADER = "X-Request-ID"
 KRAMA_HEADER = "X-Krama-Home"
+# The child a family's page was opened for (app/children.py).
+CHILD_HEADER = "X-Krama-Child"
 BODY_LIMIT = 64 * 1024
 # The few that may send more, each with a limit of its own in app/limits.py. A whole
 # class in one packed file is half a megabyte today.
@@ -202,7 +204,7 @@ def install_front_door(app: FastAPI) -> None:
         allow_origins=[settings.families_origin, settings.control_origin],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", KRAMA_HEADER],
+        allow_headers=["Content-Type", KRAMA_HEADER, CHILD_HEADER],
         expose_headers=[REFERENCE_HEADER, "Retry-After"],
         # Our header makes the browser ask first. It need not ask each time.
         max_age=7200,

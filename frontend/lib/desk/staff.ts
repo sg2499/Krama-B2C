@@ -1,7 +1,7 @@
 import type { Place } from "../menu";
 
 export type Role = "owner" | "message reader" | "academic reviewer";
-export type Me = { name: string; signInName: string; roles: Role[]; backUpCodesLeft: number; idleInSeconds: number; endsInSeconds: number };
+export type Me = { name: string; signInName: string; roles: Role[]; backUpCodesLeft: number; idleInSeconds: number; idleAfterSeconds: number; endsInSeconds: number };
 export type Square = { ticket: string; secret: string; square: string };
 export type Device = { id: string; device: string; startedAt: string; lastUsedAt: string; here: boolean };
 export type Person = { id: string; name: string; signInName: string; roles: Role[]; state: "ready" | "not set up" | "off"; lastSignedInAt: string | null };
@@ -26,6 +26,11 @@ export const firstPage = (me: Me): string => (isOwner(me) ? "/desk/people" : see
 
 /** Seconds until the page has to be covered, if nothing more is asked. */
 export const secondsLeft = (me: Me): number => Math.max(0, Math.min(me.idleInSeconds, me.endsInSeconds));
+
+/** How long a sign-in lasts, as the server has it today. While every family is made
+ *  up it lasts a working day whether it is used or not. */
+export const lastsFor = (me: Pick<Me, "idleAfterSeconds">): string =>
+  me.idleAfterSeconds < 12 * 3600 ? `A sign-in ends by itself after ${me.idleAfterSeconds / 60} minutes without use, and after 12 hours at most.` : "A sign-in ends by itself after 12 hours.";
 
 /** "ABCD EFGH ...": how the app's own key is read out, four at a time. */
 export const inFours = (secret: string): string => secret.replace(/(.{4})(?=.)/g, "$1 ");
