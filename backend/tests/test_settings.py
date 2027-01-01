@@ -69,3 +69,42 @@ def test_this_computer_is_allowed_only_when_told_so_exactly():
     for almost in ["Development", "dev", "true", "developments"]:
         with pytest.raises(UnsafeSettings):
             read_settings({**local, "ENVIRONMENT": almost})
+
+
+MAIL = {
+    "EMAIL_HOST": "mail.krama.example",
+    "EMAIL_NAME": "AKIA-NOT-REAL",
+    "EMAIL_PASSWORD": "kept-to-itself",
+    "EMAIL_FROM": "codes@home.krama.example",
+}
+
+
+def test_it_starts_without_what_joining_needs():
+    """Render adds the key when it reads render.yaml, and that may be after this version."""
+    got = read_settings(GOOD)
+    assert (got.contact_key, got.mail) == (None, None)
+    assert read_settings({**GOOD, "CONTACT_KEY": "  "}).contact_key is None
+
+
+@pytest.mark.parametrize("value", ["tiny-9", "a" * 64, "a-CHANGEME-key-0123456789-qwertyuiop", GOOD["SECRET_KEY"]])
+def test_an_unsafe_key_for_contacts_stops_it(value):
+    with pytest.raises(UnsafeSettings) as said:
+        read_settings({**GOOD, "CONTACT_KEY": value})
+    assert "CONTACT_KEY" in str(said.value) and value not in str(said.value)
+
+
+def test_email_is_set_up_whole_or_not_at_all():
+    whole = read_settings({**GOOD, **MAIL, "EMAIL_ONLY_TO": " Meera@Example.com; farhan@example.com,\nnot-one "}).mail
+    assert (whole.host, whole.sender) == (MAIL["EMAIL_HOST"], MAIL["EMAIL_FROM"])
+    assert whole.only_to == {"meera@example.com", "farhan@example.com"}
+    assert read_settings({**GOOD, **MAIL}).mail.only_to == frozenset()
+    for name in MAIL:
+        assert read_settings({**GOOD, **MAIL, name: ""}).mail is None
+    assert read_settings({**GOOD, **MAIL, "EMAIL_FROM": "Krama <codes@krama.example>"}).mail is None
+
+
+def test_settings_written_out_say_no_secret():
+    """One could be in a line of the log, or in an error."""
+    written = str(read_settings({**GOOD, **MAIL, "CONTACT_KEY": "k" + GOOD["SECRET_KEY"], "EMAIL_ONLY_TO": "m@x.com"}))
+    for secret in (GOOD["SECRET_KEY"], "pass%40word", "AKIA", "kept-to-itself", "m@x.com"):
+        assert secret not in written

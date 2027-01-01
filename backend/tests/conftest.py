@@ -24,6 +24,12 @@ os.environ.update(
     FAMILIES_ORIGIN=FAMILIES,
     CONTROL_ORIGIN=CONTROL,
     ENVIRONMENT="production",
+    CONTACT_KEY=secrets.token_urlsafe(48),
+    EMAIL_HOST="mail.krama.example",
+    EMAIL_NAME="nobody",
+    EMAIL_PASSWORD="only-here",
+    EMAIL_FROM="codes@home.krama.example",
+    EMAIL_ONLY_TO="meera@example.com, farhan@example.com",
 )
 
 from alembic.config import Config
@@ -31,9 +37,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from alembic import command
-from app import clock, two_step
+from app import clock, mail, outbox, two_step
 from app.control_log import What, write
 from app.database import Base, SessionLocal, engine, owner_engine
+from app.joining.gate import SWITCH
+from app.joining.tables import Switch
 from app.limits import counter
 from app.main import app
 from app.purpose import Purpose
@@ -57,6 +65,12 @@ def tables():
     empty_database()
     command.upgrade(ALEMBIC, "head")
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_worker(monkeypatch):
+    """A test does the worker's work itself, when it wants it done."""
+    monkeypatch.setattr(outbox.Worker, "start", lambda self: None)
 
 
 @pytest.fixture(autouse=True)
@@ -228,6 +242,7 @@ class Kid:
 @pytest.fixture
 def add_family(time, monkeypatch):
     """The next made-up family, added as scripts/families.py does. Nobody is signed in."""
+    mark_database("made-up")
     monkeypatch.setattr(families, "sure", lambda what: None)
 
     def add() -> list[Kid]:
@@ -255,3 +270,31 @@ def said(response, status: int, code: str) -> str:
     error = response.json()["error"]
     assert error["code"] == code, error
     return error["message"]
+
+
+# --- parents who are joining -------------------------------------------------------
+
+
+def set_switch(to: str) -> None:
+    with SessionLocal() as db:
+        db.merge(Switch(name=SWITCH, set_to=to, changed_at=clock.now()))
+        db.commit()
+
+
+@pytest.fixture
+def joining_open(time, monkeypatch):
+    """A database of made-up families where anybody may join, and an inbox."""
+    from tests.a_parent import Inbox
+
+    mark_database("made-up")
+    set_switch("everyone")
+    inbox = Inbox()
+    monkeypatch.setattr(mail, "send", inbox.send)
+    return inbox
+
+
+@pytest.fixture
+def meera(joining_open, time):
+    from tests.a_parent import A_Parent
+
+    return A_Parent(joining_open, time)

@@ -307,6 +307,9 @@
 .k-card-in {
   padding: clamp(22px, 4svh, 36px) 36px clamp(20px, 3.4svh, 30px);
 }
+.k-card-last {
+  padding-inline: 36px;
+}
 .k-card-foot {
   padding: 16px 36px;
   border-top: 1px solid var(--k-line);
@@ -517,7 +520,8 @@
   .k-card-in {
     padding-inline: 24px;
   }
-  .k-card-foot {
+  .k-card-foot,
+  .k-card-last {
     padding-inline: 24px;
   }
   .k-stage ol.k-climb {
@@ -569,6 +573,9 @@
   }
   .k-card-in {
     padding: 22px 24px 22px;
+  }
+  .k-card-last {
+    padding-inline: 24px;
   }
   .k-card-foot {
     padding: 16px 24px 22px;
@@ -4205,6 +4212,11 @@
 }
 .k-gate-list :is(button, a):hover strong {
   color: var(--color-content-brand);
+}
+/* Two or three rows never have to be squeezed, however low the window is. */
+.k-gate-list.k-gate-few :is(button, a) {
+  min-height: 76px;
+  padding-block: 8px;
 }
 .k-gate-list strong {
   display: block;

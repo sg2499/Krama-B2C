@@ -61,6 +61,10 @@ def new_start_code() -> str:
     return _made_up(5)
 
 
+def new_invitation_code() -> str:
+    return _made_up(4)
+
+
 def new_back_up_codes() -> list[str]:
     return [_made_up(3) for _ in range(BACK_UP_CODES)]
 

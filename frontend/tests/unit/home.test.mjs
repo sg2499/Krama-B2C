@@ -82,6 +82,23 @@ describe("what these pages may say", () => {
   });
 });
 
+describe("a brother or sister at the same phone", () => {
+  test("whoever finds another child signed in can sign them out, before the first question too", () => {
+    for (const f of ["Today", "Welcome"]) assert.match(read(`components/home/${f}.tsx`), /<NotMe \/>/, f);
+    // Under the hello, and not under a question that is being answered.
+    assert.match(read("components/home/Welcome.tsx"), /\{first && page === 0 \? <NotMe \/> : null\}/);
+    assert.match(read("components/home/SignOut.tsx"), /Not \{me\.firstName\}\?/);
+    // Its edge is the card's, at every width the card changes at.
+    assert.match(read("components/home/SignOut.tsx"), /className="k-card-last /);
+    assert.equal(read("app/look.css").match(/\.k-card-last\b/g).length, 3);
+  });
+  test("the two rows of the account have room on a low window", () => {
+    assert.match(read("components/home/Account.tsx"), /className="k-gate-list k-gate-few"/);
+    const css = read("app/look.css");
+    assert.match(css, /\.k-gate-list\.k-gate-few :is\(button, a\) \{\s*min-height: 76px;\s*padding-block: 8px;\s*\}/);
+  });
+});
+
 describe("what a child chose, in words", () => {
   test("the days", () => {
     for (const [days, said] of [

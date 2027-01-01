@@ -8,6 +8,7 @@ import pytest
 from fastapi import APIRouter, Depends, FastAPI
 
 from app.children import current_child, from_home, who_is_here
+from app.joining.routes import current_joining
 from app.limits import LIMITS, Limit, counter
 from app.main import app
 from app.staff import Role, from_control, staff_only
@@ -43,6 +44,18 @@ SHOULD_BE = {
     ("POST", "/api/child/choices"): "child",
     ("POST", "/api/child/test/skip-ahead"): "child",
     ("POST", "/api/child/test/start-over"): "child",
+    ("GET", "/api/join"): "at the families’ door",
+    ("POST", "/api/join/start"): "at the families’ door",
+    ("POST", "/api/join/new-code"): "joining",
+    ("POST", "/api/join/confirm"): "joining",
+    ("POST", "/api/join/say"): "joining",
+    ("POST", "/api/join/child"): "joining",
+    ("POST", "/api/join/finish"): "joining",
+    ("POST", "/api/join/leave"): "joining",
+    ("GET", "/api/control/joining"): OWNERS,
+    ("POST", "/api/control/joining/switch"): OWNERS,
+    ("POST", "/api/control/joining/invitations"): OWNERS,
+    ("POST", "/api/control/joining/invitations/{invitation_id}/take-back"): OWNERS,
     ("GET", "/api/control/people"): OWNERS,
     ("GET", "/api/control/history"): OWNERS,
     ("GET", "/api/control/faults"): OWNERS,
@@ -106,6 +119,15 @@ def test_a_child_s_route_that_takes_a_number_stops_the_server():
         rules(open_a_way("/api/child/proof/{number}", needs=[current_child]))
 
 
+def test_a_step_of_joining_finds_it_by_the_cookie_alone():
+    """F1. One that takes a number could be somebody else's."""
+    assert rules(open_a_way(needs=[current_joining]))[("GET", "/api/new")] == "joining"
+    with pytest.raises(NoRule, match="whose record"):
+        rules(open_a_way("/api/join/{number}", needs=[current_joining]))
+    with pytest.raises(NoRule):
+        rules(open_a_way(needs=[current_joining, current_child]))
+
+
 def test_the_families_door_is_only_for_the_families_address():
     more = FastAPI(openapi_url=None)
     more.add_api_route("/api/child/sign-in", lambda: None, methods=["POST"], dependencies=[Depends(from_control)])
@@ -148,7 +170,8 @@ def test_the_check_is_made_when_the_server_starts():
 
 
 def test_the_open_ones_are_few():
-    assert len(ANYONE) == 3 and len(AT_THE_DOOR) == 4 and len(AT_THE_FAMILIES_DOOR) == len(ASKS_WHO) == 1
+    assert len(ANYONE) == 3 and len(AT_THE_DOOR) == 4
+    assert len(AT_THE_FAMILIES_DOOR) == 3 and len(ASKS_WHO) == 1
 
 
 @pytest.fixture
@@ -184,7 +207,7 @@ def test_every_staff_route_is_refused_to_each_wrong_role_and_open_to_each_right_
         nobody = person.another()
         said(nobody.request(method, an_address(path), json={}), 401, "SIGNED_OUT")
     # Every route of Krama's side but the doors and signing out, once for each role.
-    assert asked == 3 * (sum(not isinstance(may, str) for may in RULES.values()) - 1) == 72
+    assert asked == 3 * (sum(not isinstance(may, str) for may in RULES.values()) - 1) == 84
 
 
 def test_a_person_with_two_roles_may_do_what_either_may(add_person):

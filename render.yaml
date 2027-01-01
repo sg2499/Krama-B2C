@@ -23,7 +23,8 @@ projects:
             # The tables change before the new version starts. If that fails, the
             # version that is live stays live.
             preDeployCommand: alembic upgrade head
-            # One process: app/limits.py counts in its memory. --no-proxy-headers:
+            # One process: app/limits.py counts in its memory. The worker that sends email
+            # is a thread of it (app/outbox.py). --no-proxy-headers:
             # the caller's address is read in one place only, app/network.py.
             startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers --no-access-log --no-server-header --timeout-graceful-shutdown 20
             healthCheckPath: /api/health
@@ -40,6 +41,18 @@ projects:
               # Render makes this one up. Nobody ever types or sees it.
               - key: SECRET_KEY
                 generateValue: true
+              # Seals how to reach a parent. Render makes it up, once. If it is lost no
+              # parent can be written to, so Shailesh keeps a copy in his password manager.
+              - key: CONTACT_KEY
+                generateValue: true
+              # Who carries our email: Amazon, in Mumbai. Three more are set by hand in the
+              # dashboard and are never in this file, which anyone can read: EMAIL_NAME,
+              # EMAIL_PASSWORD, and EMAIL_ONLY_TO, the addresses the trial may write to.
+              # Until they are there nothing is sent, and joining can't be opened.
+              - key: EMAIL_HOST
+                value: email-smtp.ap-south-1.amazonaws.com
+              - key: EMAIL_FROM
+                value: codes@home.zetta-metrics.com
               - key: FAMILIES_ORIGIN
                 value: https://home.zetta-metrics.com
               - key: CONTROL_ORIGIN

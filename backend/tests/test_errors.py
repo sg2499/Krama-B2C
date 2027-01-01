@@ -8,6 +8,8 @@ from fastapi import HTTPException, Request
 
 from app.errors import WORDS, Refused, code_for, refuse, sentence, spoken_wait
 
+# What a route fills in, and nothing else may be left open.
+LEFT_OPEN = re.compile(r"\{(?:wait|left|free)\}")
 CODE = "\n".join(p.read_text(encoding="utf-8") for p in Path("app").rglob("*.py"))
 
 
@@ -33,7 +35,7 @@ def test_the_framework_can_give_no_status_without_words():
 def test_the_words_are_for_a_person(code):
     for words in filter(None, (WORDS[code].family, WORDS[code].staff)):
         assert len(words) > 30 and words.endswith(".")
-        assert not re.search(r"[_{}]|\b(?:error|invalid|request|null|HTTP|API|\d{3})\b", words.replace("{wait}", ""))
+        assert not re.search(r"[_{}]|\b(?:error|invalid|request|null|HTTP|API|\d{3})\b", LEFT_OPEN.sub("", words))
         assert "'" not in words, "the curly one, as on every page"
     if WORDS[code].family is None:
         return
@@ -59,6 +61,14 @@ def test_the_wait_is_said_and_never_too_short(seconds, said):
     assert spoken_wait(seconds) == said
 
 
+@pytest.mark.parametrize("code", [c for c, w in WORDS.items() if re.search(r"\{(left|free)\}", w.family or "")])
+def test_what_a_sentence_leaves_open_is_filled_in_wherever_it_is_used(code):
+    wanted = set(re.findall(r"\{(left|free)\}", WORDS[code].family))
+    # Each call of refuse() that can give this code, up to its last bracket.
+    calls = [call for call in re.findall(r"refuse\((?:[^()]|\([^()]*\))*\)", CODE) if f'"{code}"' in call]
+    assert calls and all(f"{name}=" in call for call in calls for name in wanted)
+
+
 def test_refused_passes_through_the_framework():
     assert issubclass(Refused, HTTPException)
 
@@ -70,6 +80,8 @@ def test_a_code_with_no_words_for_a_family_is_used_only_where_no_family_can_be()
         if file.name in ("staff.py", "staff_sign_in.py", "passwords.py", "errors.py"):
             continue
         if file.parent.name == "courses" and file.name in ("load.py", "routes.py", "sign_off.py", "chapter_routes.py"):
+            continue
+        if file.parent.name == "joining" and file.name == "control_routes.py":
             continue
         used = set(re.findall(r"\"([A-Z_]{4,})\"", file.read_text(encoding="utf-8")))
         assert not used & only_staff, file

@@ -33,7 +33,7 @@ export function Account() {
         <section aria-labelledby="here" className="k-flat k-gate self-start">
           <h2 id="here" className="k-gate-title">On This Phone or Computer</h2>
           <p className="mt-2 leading-normal text-content-muted">{me.firstName} stays signed in here. If others use it too, sign out when you finish.</p>
-          <ul className="k-gate-list">
+          <ul className="k-gate-list k-gate-few">
             <li>
               <Link href="/welcome">
                 <span className="min-w-0">
